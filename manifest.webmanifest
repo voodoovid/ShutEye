@@ -1,0 +1,17 @@
+{
+  "name": "ShutEye",
+  "short_name": "ShutEye",
+  "description": "The house only moves when you're not looking. A papercraft puzzle game. Chapter 1 prototype.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#0e0b09",
+  "theme_color": "#0e0b09",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
