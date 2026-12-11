@@ -2,7 +2,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: forty-three rooms, six house rules. Current version: v3.4 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: forty-six rooms, six house rules. Current version: v3.5 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -108,6 +108,12 @@ Every room states its aim in plain words about a second after you enter (the hin
 - **Sun Room** (dawn): a beam from the window, six looking-glasses on posts, and a lock that wants the sun. A glass turns a quarter if it was looked at last. Three turns from the start; one glass is a decoy.
 - **Wallpaper Room** (dawn): bare walls. One wall has a door under its paper, and for four seconds after the eyes open that wall has its eyes open too. Touch it before they close. The wall changes every blink (the first time it is the one behind you).
 - **Footprints** (night): a guest you cannot see walks one stride toward you on every blink and leaves prints. The dresser opens one drawer per blink spent beside it; the key is in the third. Lead the prints away first (two to four blinks at the far end), then go back.
+
+## Packing, lost property, hide and seek (v3.5)
+
+- **Packing Room** (day): Pour with two crates and two loose boards wired to one latch; you tip the floor from a gallery. From the start: right, away, right, towards you, left. No dead ends, and a bell on the rail puts the crates back at the next blink. Rooms opt in with `R.pourMove(dx, dz)`.
+- **Lost Property** (day): a key under one of six floorboards, picked at random. Walk, blink, and the House says warmer or colder; blink within 0.9 m of the spot and the board lifts.
+- **Hide and Seek** (day): the Lodger hides behind a different piece of furniture on every blink, on the side nearest the wall. Walk round and touch him, three times.
 
 ## The House's voice
 
