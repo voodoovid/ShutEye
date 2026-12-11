@@ -4,7 +4,7 @@
   const T = THREE, A = window.Art, $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const now = () => performance.now() / 1000;
-  const VERSION = 'v3.8';   // shown in the game; bump on every release
+  const VERSION = 'v4.0';   // shown in the game; bump on every release
   const TOUCH = window.matchMedia && matchMedia('(pointer:coarse)').matches;
 
   // ------------------------------------------------------------------ state
@@ -29,8 +29,8 @@
   function load() { try { return JSON.parse(localStorage.getItem('shuteye.v1') || 'null'); } catch (e) { return null; } }
 
   // ------------------------------------------------------------------ how each phase is lit, and what the House says in it
-  const DAY = { clear: 0xf3ead8, theme: '#f3ead8', hemi: [0xfff6e6, 0xd9c7ae, .34, 1], spot: [0xfff1d2, .5], pt: .45, glow: 0xfff0c0, glow2: 0xfff0c0, glowK: .5, beyond: 0xfff3d0 };
-  const DAWN = Object.assign({}, DAY, { clear: 0xf4e4d8, theme: '#f4e4d8', hemi: [0xffe9de, 0xd2bcae, .27, 1], spot: [0xffe4cc, .5] });
+  const DAY = { clear: 0xf3ead8, theme: '#f3ead8', hemi: [0xfff6e6, 0xcdb898, .27, 1], spot: [0xffedc8, .72], pt: .45, glow: 0xfff0c0, glow2: 0xfff0c0, glowK: .5, beyond: 0xfff3d0 };
+  const DAWN = Object.assign({}, DAY, { clear: 0xf4e4d8, theme: '#f4e4d8', hemi: [0xffe6da, 0xc4aaa0, .22, 1], spot: [0xffdcc4, .7] });
   const SKIN = {
     day: DAY,
     night: { clear: 0x0a0806, theme: '#0e0b09', hemi: [0x8d7c68, 0x2a1c12, 0, 1], spot: [0xffe0ad, 1], pt: 1, glow: 0xb7cc66, glow2: 0x9bb34a, glowK: 1, beyond: 0x000000 },
@@ -266,7 +266,7 @@
   addEventListener('resize', resize); resize();
 
   // ------------------------------------------------------------------ shared textures and builders
-  let Tex = null; const mkTex = () => ({ wall: A.wall(3), wall2: A.wall(8, '#b9b08e', 'rgba(111,127,58,.24)'), wall3: A.wall(12, '#c2ae8e', 'rgba(110,44,24,.22)'), wall4: A.wall(15, '#b9b08e', 'rgba(162,71,42,.20)'), wall5: A.wall(18, '#c2ae8e', 'rgba(111,127,58,.24)'), wall6: A.wall(21, '#cbbd99', 'rgba(111,127,58,.22)'), wall7: A.wall(24, '#b9b08e', 'rgba(110,44,24,.20)'), wall8: A.wall(27, '#c2ae8e', 'rgba(162,71,42,.20)'), glow: A.glow(), floor: A.floor(5), ceil: A.card('#2a2019', 2), bone: A.card('#d8ccae', 4), wood: A.card('#7a5334', 6), panel: A.panel(), torn: A.tornEdge(), crease: A.crease() });
+  let Tex = null; const mkTex = () => ({ wall: A.wall(3), wall2: A.wall(8, '#b9b08e', 'rgba(111,127,58,.24)'), wall3: A.wall(12, '#c2ae8e', 'rgba(110,44,24,.22)'), wall4: A.wall(15, '#b9b08e', 'rgba(162,71,42,.20)'), wall5: A.wall(18, '#c2ae8e', 'rgba(111,127,58,.24)'), wall6: A.wall(21, '#cbbd99', 'rgba(111,127,58,.22)'), wall7: A.wall(24, '#b9b08e', 'rgba(110,44,24,.20)'), wall8: A.wall(27, '#c2ae8e', 'rgba(162,71,42,.20)'), glow: A.glow(), blob: A.blob(), mote: A.mote(), floor: A.floor(5), ceil: A.ceiling(), bone: A.card('#d8ccae', 4), wood: A.card('#7a5334', 6), panel: A.panel(), torn: A.tornEdge(), crease: A.crease() });
   let artCache = {};
   // put the chosen skin on everything that is drawn or lit. The room itself is rebuilt by whoever calls this.
   let curLook = null;
@@ -275,6 +275,7 @@
     if (Tex) { Object.keys(Tex).forEach(n => Tex[n].dispose()); Object.keys(artCache).forEach(n => artCache[n].tex.dispose()); }
     A.setSkin(k, { fig: torn() ? 'torn' : 'lodger', wrong: phase() === 'night' || fright() ? 'holes' : 'asleep', open: phase() === 'dawn' && fright() }); Tex = mkTex(); artCache = {};
     renderer.setClearColor(S.clear); scene.fog.color.set(S.clear).convertSRGBToLinear();
+    dustSkin(); document.body.dataset.phase = phase();
     document.body.classList.toggle('calm', k === 'calm'); $('themeColor').setAttribute('content', S.theme);
     $('begin').textContent = G.ix > 0 ? 'Go back on shift' : 'Begin the day shift';
     Snd.setSkin();
@@ -295,7 +296,7 @@
   function flat(g, w, d, x, y, z, map, up) { const m = new T.Mesh(new T.PlaneGeometry(w, d), mat(map)); m.rotation.x = up ? Math.PI / 2 : -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = !up; g.add(m); return m; }
   function shell(g, x0, x1, z0, z1, tex) {
     const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-    flat(g, w, d, cx, 0, cz, rep(Tex.floor, w / 2, d / 2)); flat(g, w, d, cx, 3, cz, rep(Tex.ceil, w, d), true);
+    flat(g, w, d, cx, 0, cz, rep(Tex.floor, w / 2, d / 2)); flat(g, w, d, cx, 3, cz, rep(Tex.ceil, w / 2, d / 2), true);
     addWall(g, x0, z0, x1, z0, tex); addWall(g, x1, z0, x1, z1, tex); addWall(g, x1, z1, x0, z1, tex); addWall(g, x0, z1, x0, z0, tex);
     [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].forEach(p => { const s = new T.Mesh(new T.BoxGeometry(.05, 3, .05), mat(Tex.bone)); s.position.set(p[0], 1.5, p[1]); g.add(s); });
   }
@@ -303,7 +304,20 @@
   function standing(a, rot) {
     const n = new T.Group(), m = cutMesh(a); m.rotation.y = rot || 0; n.add(m);
     const b = new T.Mesh(new T.CircleGeometry(Math.min(.28, a.W * .4), 18), mat(Tex.bone)); b.rotation.x = -Math.PI / 2; b.position.y = .006; b.scale.y = .6; b.rotation.z = rot || 0; b.receiveShadow = true; n.add(b);
+    n.add(under(Math.max(.5, a.W * 1.25), Math.max(.34, a.W * .6), rot));
     return n;
+  }
+  // Soft shadows that cost nothing: a blurred patch under anything that stands, and a slip of shade behind anything hung on a wall.
+  // Neither can be looked at or touched, so they never change what a tap or a glance lands on.
+  const noHit = () => { };
+  function under(w, d, rot) {
+    const m = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshBasicMaterial({ map: Tex.blob, transparent: true, depthWrite: false, opacity: light() ? .34 : .6 }));
+    m.rotation.x = -Math.PI / 2; m.rotation.z = rot || 0; m.position.y = .004; m.renderOrder = 1; m.raycast = noHit; return m;
+  }
+  function slip(m) {
+    const a = m.userData.a; if (!a || a.W * a.H > 6) return m;
+    const s = new T.Mesh(m.geometry, new T.MeshBasicMaterial({ map: a.tex, color: 0x1a0f06, transparent: true, alphaTest: .05, depthWrite: false, opacity: light() ? .2 : .42 }));
+    s.position.set(.022, -.034, -.021); s.renderOrder = 1; s.raycast = noHit; m.add(s); return m;
   }
   function hanging(a, y) {
     const n = new T.Group(), m = cutMesh(a); m.position.y = y; n.add(m);
@@ -314,14 +328,14 @@
     const S = sk();
     g.add(new T.HemisphereLight(S.hemi[0], S.hemi[1], (o.amb == null ? .5 : o.amb) * S.hemi[3] + S.hemi[2]));
     const s = new T.SpotLight(S.spot[0], (o.spot[6] || 1.1) * S.spot[1], 16, o.spot[7] || 1.05, .65, 1.1); s.position.set(o.spot[0], o.spot[1], o.spot[2]); s.target.position.set(o.spot[3], o.spot[4], o.spot[5]);
-    s.castShadow = true; s.shadow.mapSize.set(1024, 1024); s.shadow.bias = -.0015; s.shadow.camera.near = .5; s.shadow.camera.far = 16; g.add(s); g.add(s.target);
+    s.castShadow = true; s.shadow.mapSize.set(1024, 1024); s.shadow.bias = -.0015; s.shadow.camera.near = .5; s.shadow.camera.far = 16; g.add(s); g.add(s.target); g.userData.lamp = s; s.userData.base = s.intensity;
     (o.points || []).forEach(p => { const l = new T.PointLight(light() && p[3] === 0x9bb34a ? S.glow : p[3], p[4] * S.pt, p[5], 1.6); l.position.set(p[0], p[1], p[2]); g.add(l); });
   }
   // ---- dressing helpers
   const H2 = Math.PI / 2;
   // things hung flat on the four walls of a box room: n/s take x, e/w take z, then the height of the bottom edge
   function walls(g, x0, x1, z0, z1) {
-    return { n: (a, x, y) => deco(g, a, x, y, z0 + .03, 0), s: (a, x, y) => deco(g, a, x, y, z1 - .03, Math.PI), e: (a, z, y) => deco(g, a, x1 - .03, y, z, -H2), w: (a, z, y) => deco(g, a, x0 + .03, y, z, H2) };
+    return { n: (a, x, y) => slip(deco(g, a, x, y, z0 + .03, 0)), s: (a, x, y) => slip(deco(g, a, x, y, z1 - .03, Math.PI)), e: (a, z, y) => slip(deco(g, a, x1 - .03, y, z, -H2)), w: (a, z, y) => slip(deco(g, a, x0 + .03, y, z, H2)) };
   }
   function glow(g, x, y, z, size, k) {
     const m = new T.Sprite(new T.SpriteMaterial({ map: Tex.glow, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: (light() ? .2 : .7) * (k || 1), fog: false }));
@@ -2591,7 +2605,7 @@
     'Keep them shut. Up we go. The attic keeps its own time.', 'Keep them shut. Nearly morning. One more room. I have mixed it up a little.',
     'First floor, walked. Keep them shut. There are more rooms than there were. I have been busy.', 'Keep them shut. The pantry next. I am owed something in there.', 'Keep them shut. Square. Now, the gate room. Bring both hands.', 'Keep them shut. The music room. I have been practising.', 'Keep them shut. Something for a steady hand next. Hold the telephone as if it were full.', 'Keep them shut. Steady hands. Now your feet. I have waxed the next floor.', 'Keep them shut. Steady. Now the clock shop. None of them agree, and all of them are mine.', 'Keep them shut. Twelve. Now, a safe. I have forgotten the numbers, so I shall have to tell you them.', 'Keep them shut. The library. Somebody has put my ledgers back in the wrong order. It may have been me.', 'Keep them shut. In order. The packing room next. You may stay on the gallery and give orders.', 'Keep them shut. Packed. The gallery next. Do not touch anything. Well. Touch everything.', 'Keep them shut. You have earned a sit down. The conservatory. Nothing in it bites.', 'Keep them shut. The Lodger is in the next room. He wants a game. Humour him.', 'Keep them shut. I shall turn the next room for you. Several times.', 'Keep them shut. Lost property next. Something was handed in. I have mislaid it.', 'Keep them shut. A passage next. Do pay attention in it.', 'Keep them shut. You have a good eye. It has got dark again. Mind the doors.',
     'Keep them shut, and climb. The night nursery. Somebody is asleep in it. Use your ears.', 'Keep them shut. The counting room. Its lock has ears. So do count.', 'Keep them shut. Down to the boiler. Mind your hands. It is hot, and it has company.', 'Keep them shut. We shall take the lift. It is shy. It only runs in the dark.', 'Keep them shut. Fourth floor. The lamp is out in the next room. You will manage.', 'Keep them shut. You found your way. The next door is shy. Do not stare.', 'Keep them shut. Out. Now meet the family. They change when they are not watched.', 'Keep them shut. The long gallery. You will have to wait for the door. You will not be waiting alone.', 'Keep them shut. The next room is let already. You will not see the guest. Watch the floor.', 'Keep them shut while you can. The air is dry in the long room. You will see.', 'Keep them shut. Dinner is served again. You are on the wrong side of it.', 'Keep them shut. It is nearly morning. I was cleaning a door, and it came apart.', 'Keep them shut. The sun is up. I have let some of it in next door. Do not waste it.', 'Keep them shut. Warm. I could not settle on a size for the next room. Nor for you.', 'Keep them shut. Mind the next room. I have not finished the floor.', 'Keep them shut. Across. Down to the cellar now. It is a little damp at this hour.', 'Keep them shut. Up again. I made a copy of you while you were crossing. Come and meet it.', 'Keep them shut. A plain room next. Nothing in it but my paper. Do admire it.', 'Keep them shut. I ran short of rooms after that, so I hung a glass.', 'Keep them shut. One more before the ledger. I made it twice, to be sure.', 'Keep them shut. Last of all, the ledger room. Bring a pen.'];
-  function nextRoom() { if (room) { G.done[room.id] = 1; } G.loop = null; G.mode = 'moving'; hint(''); forceDark(9, () => { loadRoom(G.ix + 1); Snd.box(.035, G.ix === ROOMS.length - 1 ? 6 : -1); }, BETWEEN[G.ix]); }
+  function nextRoom() { if (room) { G.done[room.id] = 1; } document.body.classList.add('folding'); G.loop = null; G.mode = 'moving'; hint(''); forceDark(9, () => { loadRoom(G.ix + 1); Snd.box(.035, G.ix === ROOMS.length - 1 ? 6 : -1); }, BETWEEN[G.ix]); }
   function finish() {
     G.mode = 'end'; G.walk = null; if (room) G.done[room.id] = 1;
     forceDark(8.5, () => { Snd.box(.06, 6); }, 'Signed, and filed. That is the house walked, as far as it goes today. I am still building. Do come back. Bring your eyes.');
@@ -2655,6 +2669,7 @@
     setTimeout(() => forceDark(5.5, () => { const said = room.said, keep = G.loop; G.wrong++; G.caught++; loadRoom(G.ix); G.loop = keep; Object.assign(room.said, said); G.mode = 'moving'; }, 'Too close. Let me fold that back for you. I have kept one small thing for my trouble.'), 1250);
   }
   function onOpen(ts) {
+    document.body.classList.remove('folding');
     if (G.mode === 'moving' && Upd && Upd.ready) { Voice.stop(); Upd.apply(); return; }   // a new build is waiting: take it now, in the dark, with the room just saved
     document.body.classList.remove('shut'); Voice.stop(); Snd.dark(false);
     if (B.lineId) room.said[B.lineId] = true;   // it counts as said even on a short blink: the words are shown again now
@@ -2682,6 +2697,11 @@
       if (room.exchange && hit.sw && hit !== G.swB && hit !== G.seat) { G.swA = G.swB; G.swB = hit; hint(G.seat ? 'First ' + G.seat.name + ', with you in it. Then ' + hit.name + '.' : G.swA ? 'First ' + G.swA.name + '. Then ' + hit.name + '.' : 'First ' + hit.name + '.', 6000); }
     }
     $('reticle').classList.toggle('on', !!hit);
+    // can it be used? Only things that already say what they are when tapped from across the room, so the mark gives nothing away.
+    let u = null; v2.set(0, 0); ray.setFromCamera(v2, cam);
+    const us = ray.intersectObjects(room.hits, false);
+    for (let k = 0; k < us.length && k < 3; k++) { const t = us[k].object.userData.thing; if (!shown(us[k].object)) continue; if (t.use && t.far && !t.gone && t !== G.seat && (t.ng !== 2 || t.ghostUse)) u = t; break; }
+    const rc = $('reticle').classList; rc.toggle('use', !!u); rc.toggle('near', !!u && distTo(u) <= u.reach);
   }
   function inRects(x, z) { return room.walk.some(r => !r.off && x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1); }
   function blockedBy(x, z) { return room.things.some(t => { if (!t.solid || t.hang || t.gone || t.ng === 2) return false; const d = Math.hypot(x - t.x, z - t.z); return d < t.r && d < Math.hypot(G.x - t.x, G.z - t.z); }); }   // you can always back out of something that slid onto you
@@ -2938,6 +2958,42 @@
   // paper grain over the whole picture
   (function () { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), d = g.createImageData(128, 128); for (let i = 0; i < d.data.length; i += 4) { const v = 90 + Math.random() * 120; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); $('grain').style.backgroundImage = 'url(' + c.toDataURL() + ')'; })();
 
+  // ------------------------------------------------------------------ small life: dust in the light, a lamp that breathes, a room that unfolds
+  const DUST_N = 64, dustGeo = new T.BufferGeometry(), dustP = new Float32Array(DUST_N * 3), dustV = [];
+  for (let i = 0; i < DUST_N; i++) { dustP[i * 3] = (Math.random() - .5) * 7; dustP[i * 3 + 1] = .2 + Math.random() * 2.6; dustP[i * 3 + 2] = (Math.random() - .5) * 7; dustV.push([(Math.random() - .5) * .05, .012 + Math.random() * .03, (Math.random() - .5) * .05, Math.random() * 6.28]); }
+  dustGeo.setAttribute('position', new T.BufferAttribute(dustP, 3));
+  const dust = new T.Points(dustGeo, new T.PointsMaterial({ size: .03, transparent: true, depthWrite: false, opacity: .5, sizeAttenuation: true })); dust.frustumCulled = false; dust.raycast = () => { }; scene.add(dust);
+  function dustSkin() { const m = dust.material, p = phase(); m.map = Tex.mote; m.color.set(p === 'night' ? 0xffd9a0 : p === 'dawn' ? 0xffe9e0 : 0xfffaf0); m.opacity = p === 'night' ? .34 : .6; m.size = p === 'night' ? .026 : .032; m.blending = p === 'night' ? T.AdditiveBlending : T.NormalBlending; m.needsUpdate = true; }
+  function dustUpdate(dt, n) {
+    const cx = cam.position.x, cz = cam.position.z;
+    for (let i = 0; i < DUST_N; i++) {
+      const v = dustV[i], k = i * 3; dustP[k] += (v[0] + Math.sin(n * .4 + v[3]) * .02) * dt; dustP[k + 1] += v[1] * dt; dustP[k + 2] += (v[2] + Math.cos(n * .33 + v[3]) * .02) * dt;
+      if (dustP[k + 1] > 2.9) dustP[k + 1] = .15;
+      if (dustP[k] - cx > 3.5) dustP[k] -= 7; else if (dustP[k] - cx < -3.5) dustP[k] += 7;
+      if (dustP[k + 2] - cz > 3.5) dustP[k + 2] -= 7; else if (dustP[k + 2] - cz < -3.5) dustP[k + 2] += 7;
+    }
+    dustGeo.attributes.position.needsUpdate = true;
+  }
+  const STILL = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let popRoom = null, popT = -1, dip = 0, dipAt = 0;
+  function lifeUpdate(dt, n) {
+    // a room that has just been folded stands up out of the floor the first time it is seen, like a page in a pop-up book
+    if (room !== popRoom) { popRoom = room; popT = STILL ? -1 : 0; }
+    if (popT >= 0 && B.phase !== 'shut' && B.phase !== 'closing') {
+      popT += dt; const k = Math.min(1, popT / .62), c = 1.6, e = 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2);
+      room.group.scale.y = k >= 1 ? 1 : Math.max(.02, e); if (k >= 1) popT = -1;
+    }
+    // the lamp: steady by day, never quite steady at night, and at dawn it gives one small shiver now and then
+    const lamp = room && room.group.userData.lamp;
+    if (lamp && !STILL) {
+      const p = phase(); let f = 1;
+      if (p === 'night') { if (n > dipAt) { dip = .25 + Math.random() * .3; dipAt = n + 5 + Math.random() * 11; } dip *= .86; f = 1 + .035 * Math.sin(n * 9.1) + .025 * Math.sin(n * 23.7) - dip; }
+      else if (p === 'dawn' && fright()) { if (n > dipAt) { dip = .16; dipAt = n + 9 + Math.random() * 14; } dip *= .9; f = 1 - dip; }
+      lamp.intensity = lamp.userData.base * f;
+    }
+    if (!STILL) dustUpdate(dt, n);
+  }
+
   // ------------------------------------------------------------------ loop
   let lastT = now();
   function frame() {
@@ -2951,8 +3007,9 @@
       goalTick(); if (room.tick) room.tick();
     } else if (room && room.tick && B.phase !== 'shut') room.tick();
     if (B.phase === 'shut') return;
-    if (G.mode === 'title' || G.mode === 'card') { cam.position.set(1.2, 1.5, 2.9); cam.rotation.set(-.02, .28, 0); }
+    if (G.mode === 'title' || G.mode === 'card') { const w = STILL ? 0 : n; cam.position.set(1.2 + Math.sin(w * .16) * .22, 1.5 + Math.sin(w * .11) * .04, 2.9 + Math.cos(w * .13) * .12); cam.rotation.set(-.02 + Math.sin(w * .09) * .012, .28 + Math.sin(w * .16) * .05, 0); }
     else { G.eye = (G.eye || 1.6) + ((G.seat ? 1.12 : (room && room.eyeH) || 1.6) - (G.eye || 1.6)) * .15; cam.position.set(G.x, G.eye + Math.sin(G.bob) * .018, G.z); cam.rotation.set(G.pitch, G.yaw, 0); }
+    lifeUpdate(dt, n);
     renderer.render(scene, cam);
   }
 
