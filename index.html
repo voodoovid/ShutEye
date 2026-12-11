@@ -28,7 +28,7 @@
   --fg:#e6dcc3; --fg-dim:#b9ad8f; --tsh:0 1px 0 #000,0 0 12px #000; --chipbg:rgba(14,11,9,.55); --chipbd:rgba(230,220,195,.45); --veil:rgba(14,11,9,.72); --lid:#050403; --drop:rgba(0,0,0,.55);
   color-scheme:dark;
 }
-/* calm skin: the same paper model on the same desk, early in the morning */
+/* daylight rooms (day and dawn): the same paper model on the same desk, with the curtains open */
 body.calm{--bone:#fdf9ee; --bone-dim:#8a7d72; --rust:#d98a6a; --green:#8fbf9f; --ink:#4a403a; --night:#f3ead8; --lamp:#f3cd77;
   --fg:#4a403a; --fg-dim:#7a6e64; --tsh:0 1px 0 #fffaf0,0 0 12px #fffaf0; --chipbg:rgba(255,251,240,.72); --chipbd:rgba(74,64,58,.4); --veil:rgba(243,234,216,.74); --lid:#35140c; --drop:rgba(90,70,50,.3);
   color-scheme:light}
@@ -163,11 +163,10 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
   <div class="block">
     <h1 aria-label="ShutEye"><span>S</span><span>h</span><span>u</span><span>t</span><span>E</span><span>y</span><span>e</span></h1>
     <p class="tag" id="tag">The house only moves when you're not looking. So stop looking.</p>
-    <div class="mood" role="group" aria-label="Mood">
-      <button id="skinE" class="moodb" aria-pressed="true">Eerie<small>night shift</small></button>
-      <button id="skinC" class="moodb" aria-pressed="false">Calm<small>morning round</small></button>
+    <div class="mood">
+      <button id="gentleT" class="moodb" aria-pressed="false">Gentle<small id="gentleTS">off: a few real frights</small></button>
     </div>
-    <button id="begin" class="go">Begin the night shift</button>
+    <button id="begin" class="go">Begin the day shift</button>
     <p class="fine"><b>Headphones on, sound up.</b> On iPhone or iPad, turn silent mode off. Chapter 1 prototype, three rooms, about ten minutes.</p>
   </div>
 </section>
@@ -175,9 +174,9 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
 <section id="card" class="overlay">
   <div class="paper">
     <h2>Wrenfold Boarding House</h2>
-    <p class="sub" id="cardSub">Night caretaker's terms</p>
+    <p class="sub" id="cardSub">Caretaker's terms</p>
     <ol>
-      <li id="term1">Walk every floor once before morning.</li>
+      <li id="term1">Walk every floor once before dark.</li>
       <li id="term2">The house has had no guests for forty years. Send the bills anyway.</li>
     </ol>
     <p class="law" id="law">While your eyes are open, nothing moves. While they are shut, the house does.</p>
@@ -199,13 +198,13 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
   <div class="paper">
     <h2>Paused</h2>
     <p class="sub" id="menuSub">Nothing moves while you read this</p>
-    <div class="row"><span>Mood <small style="opacity:.7">(restarts this room)</small></span><button id="optSkin">Eerie</button></div>
+    <div class="row"><span>Gentle <small style="opacity:.7">(softens the frights)</small></span><button id="optGentle">Off</button></div>
     <div class="row"><span>Sound</span><button id="optSound">On</button></div>
     <div class="row"><span>Words in the dark</span><button id="optSub">On</button></div>
     <div class="row"><span>The House's voice</span><button id="optVoice">Default</button></div>
     <div class="row"><span>Face-down sensing</span><button id="optTilt">Turn on</button></div>
     <div class="row"><span>This room</span><button id="optRoom">Start over</button></div>
-    <div class="row" style="margin-bottom:16px"><span>The whole night</span><button id="optNight">Start over</button></div>
+    <div class="row" style="margin-bottom:16px"><span>The whole shift</span><button id="optNight">Start over</button></div>
     <button class="go" data-close="menu">Back to the house</button>
   </div>
 </section>

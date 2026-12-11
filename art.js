@@ -6,7 +6,7 @@ window.Art = (function () {
 
   function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   // ---- skins. Every piece is drawn in the eerie (night) palette; the calm (morning) skin recolours it on the way to the paper.
-  let SK = 'eerie';
+  let SK = 'eerie', FIG = 'torn', WR = 'holes', OPEN = false; // palette, who the tall figure is, how a wrong portrait looks, whether the wallpaper is watching
   const CALM = {
     '#1d1712': '#5a4e48', '#e6dcc3': '#fbf5e6', '#a2472a': '#e09a7c', '#9bb34a': '#9fc4a8', '#c39a45': '#e6c06a', '#8a5f3b': '#d2b089', '#6b4a2f': '#b89470',
     '#cbbd99': '#f3ebd4', '#b9b08e': '#e3ecdd', '#c2ae8e': '#f3e4d8', '#5a3924': '#c3d5bd', '#3d2718': '#a3b99d', '#6a4329': '#d6bb96', '#6f4a2e': '#ecdcbc',
@@ -100,6 +100,10 @@ window.Art = (function () {
     // motif: a small shut eye, stamped in rust
     g.strokeStyle = 'rgba(122,48,26,.55)'; g.lineWidth = 2; g.lineCap = 'round';
     for (let y = 30, row = 0; y < 330; y += 58, row++) for (let x = 48 + (row % 2) * 32; x < S; x += 64) {
+      if (OPEN && (row * 3 + Math.floor(x / 64)) % 7 === 2) { // at dawn a few of them have opened
+        g.beginPath(); g.moveTo(x - 11, y + 3); g.quadraticCurveTo(x, y - 7, x + 11, y + 3); g.quadraticCurveTo(x, y + 12, x - 11, y + 3); g.stroke();
+        g.fillStyle = 'rgba(122,48,26,.75)'; g.beginPath(); g.arc(x, y + 3, 3.2, 0, 7); g.fill(); continue;
+      }
       g.beginPath(); g.moveTo(x - 11, y); g.quadraticCurveTo(x, y + 9, x + 11, y); g.stroke();
       for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(x + k * 6, y + 5 - Math.abs(k)); g.lineTo(x + k * 8, y + 10 - Math.abs(k)); g.stroke(); }
     }
@@ -209,7 +213,7 @@ window.Art = (function () {
     circ(g, 50, 56, 17, '#cdb892', 1.3, INK, 22);
     poly(g, [[32, 52], [35, 34], [50, 28], [65, 34], [68, 52], [62, 42], [50, 38], [38, 42]], '#231b16', 1);
     if (SK === 'calm') { g.beginPath(); g.moveTo(45, 69); g.quadraticCurveTo(50, 73, 55, 69); g.strokeStyle = INK; g.lineWidth = 1.2; g.stroke(); } else line(g, 46, 70, 54, 70, 1.2);
-    if (wrong && SK === 'calm') { [43, 57].forEach(x => { g.beginPath(); g.moveTo(x - 4, 55); g.quadraticCurveTo(x, 59, x + 4, 55); g.strokeStyle = INK; g.lineWidth = 1.2; g.stroke(); }); } // dozed off
+    if (wrong && WR === 'asleep') { [43, 57].forEach(x => { g.beginPath(); g.moveTo(x - 4, 55); g.quadraticCurveTo(x, 59, x + 4, 55); g.strokeStyle = INK; g.lineWidth = 1.2; g.stroke(); }); } // dozed off
     else if (wrong) hole(g, () => { circ(g, 43, 56, 4.6, '#000', 0); circ(g, 57, 56, 4.6, '#000', 0); });
     else { circ(g, 43, 56, 1.5, INK, 0); circ(g, 57, 56, 1.5, INK, 0); if (SK === 'calm') { line(g, 39, 50.5, 47, 50, 1); line(g, 53, 50, 61, 50.5, 1); } else { line(g, 39, 51, 47, 52, 1); line(g, 53, 52, 61, 51, 1); } }
   }, { seed: seed || 15, pad: 3, bw: 1.4 });
@@ -336,7 +340,7 @@ window.Art = (function () {
     g.restore();
     hole(g, () => { circ(g, 46, 21, 2.7, '#000', 0); circ(g, 57, 20, 3.2, '#000', 0, null, 2.6); });
   }, { seed: 99, border: false, pad: 4 });
-  const tenant = () => SK === 'calm' ? lodger() : tenantTorn();
+  const tenant = () => FIG === 'lodger' ? lodger() : tenantTorn();
 
   // Ledger glyph for the Approach rule: a shut eye, and a thing that has come closer. No words.
   function approachGlyph(c) {
@@ -348,5 +352,5 @@ window.Art = (function () {
     g.beginPath(); g.moveTo(78, 30); g.lineTo(69, 30); g.moveTo(73, 26); g.lineTo(69, 30); g.lineTo(73, 34); g.stroke();
   }
 
-  return { setSkin(k) { SK = k === 'calm' ? 'calm' : 'eerie'; }, col: C, rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, approachGlyph, BONE, INK, RUST, GREEN };
+  return { setSkin(k, o) { o = o || {}; SK = k === 'calm' ? 'calm' : 'eerie'; FIG = o.fig || (SK === 'calm' ? 'lodger' : 'torn'); WR = o.wrong || (SK === 'calm' ? 'asleep' : 'holes'); OPEN = !!o.open; }, col: C, lodger, rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, approachGlyph, BONE, INK, RUST, GREEN };
 })();

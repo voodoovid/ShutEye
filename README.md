@@ -6,7 +6,7 @@ A papercraft puzzle game. This is the Chapter 1 web prototype: three rooms, abou
 
 Play: https://voodoovid.github.io/ShutEye/
 
-Two moods, same rooms and rules, picked on the title screen or in the pause menu and remembered: **Eerie** (the night shift, with the Tenant) and **Calm** (the morning round, with the Lodger, a paper crane; no frights and no hurry). Add `?skin=calm` or `?skin=eerie` to the link to open one directly.
+One shift in three phases, one per room: **Day** (calm, you meet the Lodger, a paper crane), **Night** (the Lodger is the Tenant and the House stops being straight with you), **Dawn** (calm again, with small things wrong). The **Gentle** setting on the title screen and in the pause menu softens the frights: no stings, nothing creeps up while your eyes are shut, and at dawn the Lodger is itself again.
 
 On iPad or iPhone, open the link in Safari, tap Share, then "Add to Home Screen" to play full screen. Lay the device face-down to shut your eyes.
 
