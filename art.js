@@ -683,6 +683,19 @@ window.Art = (function () {
   const sign = (text) => cut(.7, .2, (g, H) => {
     rect(g, 0, 0, 100, H, BRASS, 1.4); rect(g, 3, 3, 94, H - 6, BONE, .8); g.fillStyle = INK; g.font = 'bold 9.5px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(text), 50, H / 2 + .5, 88);
   }, { pad: 3, bw: 1.4 });
+  // v3.9: the folding table. A sheet at each stage, and what three folds can make of it
+  const sheet = (n) => cut(.5, .5, (g, H) => {
+    if (!n) { poly(g, [[8, 8], [92, 8], [92, 92], [8, 92]], BONE, 2.4); g.setLineDash([5, 5]); line(g, 8, 8, 92, 92, 1.2); line(g, 92, 8, 8, 92, 1.2); g.setLineDash([]); }
+    else if (n === 1) { poly(g, [[8, 88], [92, 88], [50, 14]], BONE, 2.4); g.setLineDash([5, 5]); line(g, 50, 14, 50, 88, 1.2); g.setLineDash([]); }
+    else { poly(g, [[22, 88], [78, 88], [64, 40], [36, 40]], BONE, 2.4); poly(g, [[36, 40], [64, 40], [50, 18]], '#d6caa9', 2); }
+  }, { bw: 3, den: 420 });
+  const fold3 = (k) => cut(.6, .42, (g, H) => {
+    if (k === 'boat') { poly(g, [[4, 40], [96, 40], [76, 64], [24, 64]], BONE, 2.4); poly(g, [[34, 40], [66, 40], [50, 8]], '#d6caa9', 2.2); }
+    else if (k === 'hat') { poly(g, [[10, 62], [90, 62], [50, 6]], BONE, 2.4); poly(g, [[4, 62], [96, 62], [90, 50], [10, 50]], '#d6caa9', 2.2); }
+    else if (k === 'dart') { poly(g, [[4, 30], [96, 20], [40, 44]], BONE, 2.4); poly(g, [[40, 44], [96, 20], [52, 62]], '#d6caa9', 2.2); }
+    else if (k === 'key') { circ(g, 20, 34, 15, BONE, 2.4); circ(g, 20, 34, 5, '#d6caa9', 1.6); poly(g, [[34, 29], [92, 29], [92, 39], [84, 39], [84, 52], [76, 52], [76, 39], [68, 39], [68, 48], [60, 48], [60, 39], [34, 39]], BONE, 2.4); }
+    else { poly(g, [[14, 40], [26, 14], [48, 22], [66, 8], [86, 26], [80, 48], [92, 58], [62, 66], [40, 58], [20, 64]], BONE, 2.4); line(g, 26, 14, 40, 58, 1.2); line(g, 48, 22, 80, 48, 1.2); line(g, 66, 8, 62, 66, 1.2); }
+  }, { bw: 3, den: 420 });
   // v3.6: a blank paper copy of the guest
   const echo = () => cut(.62, 1.72, (g, H) => {
     poly(g, [[30, 62], [70, 62], [84, 150], [72, 152], [66, H - 4], [52, H - 4], [50, 190], [48, H - 4], [34, H - 4], [28, 152], [16, 150]], BONE, 2.4); circ(g, 50, 34, 22, BONE, 2.4);
@@ -743,5 +756,5 @@ window.Art = (function () {
     g.beginPath(); g.moveTo(78, 30); g.lineTo(69, 30); g.moveTo(73, 26); g.lineTo(69, 30); g.lineTo(73, 34); g.stroke();
   }
 
-  return { setSkin(k, o) { o = o || {}; SK = k === 'calm' ? 'calm' : 'eerie'; FIG = o.fig || (SK === 'calm' ? 'lodger' : 'torn'); WR = o.wrong || (SK === 'calm' ? 'asleep' : 'holes'); OPEN = !!o.open; }, col: C, lodger, rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, noteCard, approachGlyph, bookshelf, dresser, sideboard, sofa, stool, plant, umbrellas, longClock, mirror, picture, stove, shelfJars, potRack, candles, vase, teaset, books, pigeonholes, trunk, boots, pendant, chandelier, cobweb, sack, crate, cat, noticeboard, telephone, radio, coatHooks, letters, bowl, bread, mop, cloche, plate, runner, board, tableSet, wardrobe, linen, dome, pear, bed, stairs, post, hatbox, moth, hatch: trapdoor, ladder, sign, jar, weight, sprig, bud, pot, shears, valve, feet, dial, tome, candle, eye, echo, glow, BONE, INK, RUST, GREEN };
+  return { setSkin(k, o) { o = o || {}; SK = k === 'calm' ? 'calm' : 'eerie'; FIG = o.fig || (SK === 'calm' ? 'lodger' : 'torn'); WR = o.wrong || (SK === 'calm' ? 'asleep' : 'holes'); OPEN = !!o.open; }, col: C, lodger, rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, noteCard, approachGlyph, bookshelf, dresser, sideboard, sofa, stool, plant, umbrellas, longClock, mirror, picture, stove, shelfJars, potRack, candles, vase, teaset, books, pigeonholes, trunk, boots, pendant, chandelier, cobweb, sack, crate, cat, noticeboard, telephone, radio, coatHooks, letters, bowl, bread, mop, cloche, plate, runner, board, tableSet, wardrobe, linen, dome, pear, bed, stairs, post, hatbox, moth, hatch: trapdoor, ladder, sign, jar, weight, sprig, bud, pot, shears, valve, feet, dial, tome, candle, eye, echo, sheet, fold3, glow, BONE, INK, RUST, GREEN };
 })();
