@@ -1,13 +1,14 @@
 {
-  "version": "587adc7e0715",
-  "built": "2026-12-11T16:02:28Z",
+  "version": "51e080bacada",
+  "built": "2026-12-11T16:58:27Z",
   "files": {
-    "index.html": "6ea53b8573e0478af651b4ee1850f8ff4ce9799411b1438188fa5b689dba319e",
+    "index.html": "2fbff8cc4662dc18ff72752de96cc0a817a24610b74980924d8318a8792cd526",
     "update.js": "02016b67cc28d7fadc8306c911d3e634127667062108cd6929c68efd0b04873e",
-    "game.js": "390b2ff725a7105f42d347eed0e3e1edf4ec720d4cacb9e8bb70afb0f4ea80ab",
-    "art.js": "bf00767e2f82f6388873c9c89a7ea967a61c4cd03621f0fe71fdde19fe0fa39e",
+    "game.js": "dd845b857874e3cd24248c170bab2e9d043280b37d3d5f92ee1aed912558fa3e",
+    "art.js": "a61e6ca474538a1e629b02ce6d0d5eb4d2c70dc48a275e6e30da7a9b9caa5d8d",
     "three.min.js": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2",
     "manifest.webmanifest": "d34f0aa0e96144f11984898512ea408721233bb70b650b726ea0793e3ebab8a0",
+    "voice/lines.js": "48bb5c0fa201b57b87937845a104d2ef4ff90b032cecfee4c94313702dd7003d",
     "icons/apple-touch-icon.png": "8184134c3849063154b66481fda7b263346d94d1bae03e07f5f310f6e47aec59",
     "icons/icon-192.png": "d362315a37b9d55deddeba3a34f5c88985cb72ce912c0859d18c49311642a503",
     "icons/icon-512.png": "d3cd47a37363bd2bc1c2a68a243bcdf73fa8beda77f0aa9af9422ed03dc138b0"
