@@ -1,8 +1,10 @@
-# ShutEye
+# Blinkfold
+
+*No peeking. Solve the house.* (Working title was ShutEye; the repository, the address and the save keys keep that name so nobody loses progress or their Home Screen link.)
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: forty-nine rooms, six house rules. Current version: v3.6 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: forty-nine rooms, six house rules. Current version: v3.7 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -121,6 +123,10 @@ Every room states its aim in plain words about a second after you enter (the hin
 - **The Long Stare** (night): after six seconds open the eyes shut on their own (a bar above the eye button shows it). On every blink the Tenant comes half the distance to you. Fetch the key from the far end and get back.
 - **Yesterday's Guest** (dawn): a paper copy of you stands wherever you stood one blink ago. Two gates, each open only while the copy stands on its loose board.
 - The room chooser has Day, Night and Dawn headings.
+
+## The name (v3.7)
+
+The game is called **Blinkfold**, with the line "No peeking. Solve the house." Changed on the title screen, the page title, the Home Screen name and manifest, the pause menu build line and the landscape notice. Not changed: the repository, the URL, `localStorage` keys (`shuteye.v1`, `shuteye.build`) and the `ShutEyeUpdate` global.
 
 ## The House's voice
 

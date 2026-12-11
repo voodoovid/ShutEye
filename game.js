@@ -1,10 +1,10 @@
-/* ShutEye: Chapter 1, the ground floor. One law: while your eyes are open, nothing moves. */
+/* Blinkfold (working title was ShutEye; save keys and globals keep the old name on purpose): Chapter 1, the ground floor. One law: while your eyes are open, nothing moves. */
 (function () {
   'use strict';
   const T = THREE, A = window.Art, $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const now = () => performance.now() / 1000;
-  const VERSION = 'v3.6';   // shown in the game; bump on every release
+  const VERSION = 'v3.7';   // shown in the game; bump on every release
   const TOUCH = window.matchMedia && matchMedia('(pointer:coarse)').matches;
 
   // ------------------------------------------------------------------ state
@@ -2800,7 +2800,7 @@
 
   // ------------------------------------------------------------------ screens
   function overlay(id, on) { $(id).classList.toggle('on', on); }
-  function syncUpdate() { $('rowUpdate').style.display = Upd && Upd.ready ? '' : 'none'; $('build').textContent = 'ShutEye ' + VERSION + (Upd && Upd.current ? ' \u00B7 build ' + Upd.current : ''); }
+  function syncUpdate() { $('rowUpdate').style.display = Upd && Upd.ready ? '' : 'none'; $('build').textContent = 'Blinkfold ' + VERSION + (Upd && Upd.current ? ' \u00B7 build ' + Upd.current : ''); }
   function openMenu() { G.mode = 'pause'; syncTilt(); syncOpts(); syncUpdate(); $('aim').textContent = room && GOALS[room.id] ? (ROOM_NAMES[G.ix] || 'This room') + ': ' + GOALS[room.id] : ''; overlay('menu', true); }
   function drawLedger() {
     const s = $('slots'); s.textContent = '';

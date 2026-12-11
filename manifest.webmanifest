@@ -1,7 +1,7 @@
 {
-  "name": "ShutEye",
-  "short_name": "ShutEye",
-  "description": "The house only moves when you're not looking. A papercraft puzzle game. Chapter 1 prototype.",
+  "name": "Blinkfold",
+  "short_name": "Blinkfold",
+  "description": "No peeking. Solve the house. A papercraft puzzle game where the house only moves when you're not looking.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
