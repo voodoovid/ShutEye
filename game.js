@@ -146,7 +146,10 @@
       rattle() { [0, .09, .2].forEach(t => nz({ t, dur: .06, type: 'lowpass', f0: 520, gain: .3 })); },
       creak() { if (light()) { tone({ type: 'triangle', f: 110, f1: 150, dur: .6, gain: .04, lp: 700 }); nz({ dur: .5, f0: 700, f1: 1000, q: 5, gain: .035 }); return; } tone({ type: 'sawtooth', f: 88, f1: 172, dur: .75, gain: .09, lp: 900 }); nz({ dur: .7, f0: 700, f1: 1200, q: 6, gain: .08 }); },
       sting() { if (!fright()) { [D5, Fs5, A5, D6].forEach((f, i) => { tone({ t: i * .11, f, dur: 2.4, gain: .07, att: .01, pan: i % 2 ? .3 : -.3 }); tone({ t: i * .11, f: f * 2, dur: .8, gain: .012, att: .01 }); }); return; } [110, 116.5, 233.1, 659, 698].forEach((f, i) => tone({ type: 'sawtooth', f, f1: f * .97, dur: 1.7, gain: .13, att: .004, lp: 2400, pan: i % 2 ? .4 : -.4 })); nz({ dur: .55, f0: 1400, f1: 300, q: .6, gain: .9, rough: 16 }); tone({ f: 46, dur: 1.4, gain: .5 }); },
-      snip() { const pan = Math.random() * 1.6 - .8;
+      tick() { tone({ f: 1900, dur: .05, gain: .07, att: .002 }); nz({ dur: .03, type: 'highpass', f0: 3000, gain: .08 }); },
+      // something made of paper, breathing: only ever in one ear
+      breath(pan, vol) { nz({ dur: .95, f0: 480, f1: 900, q: 1.3, gain: .13 * vol, pan, rough: 18 }); nz({ t: 1.15, dur: 1.05, f0: 820, f1: 420, q: 1.3, gain: .09 * vol, pan, rough: 18 }); },
+      snip(at) { const pan = at == null ? Math.random() * 1.6 - .8 : at;
         if (light() && !(fright() && Math.random() < .3)) { const f = 2300 + Math.random() * 900, n = 2 + (Math.random() * 3 | 0); for (let k = 0; k < n; k++) tone({ t: k * .13, f: f * (k % 2 ? 1.12 : 1), f1: f * 1.3, dur: .09, gain: .022, att: .01, pan }); return; }
         nz({ dur: .05, f0: 4200, q: 9, gain: .07, pan }); nz({ t: .13, dur: .05, f0: 3700, q: 9, gain: .06, pan }); },
       scratch() { nz({ dur: .4, f0: 2500, q: 1.5, gain: .2, rough: 14 }); },
@@ -348,12 +351,21 @@
     const lint = new T.Mesh(new T.PlaneGeometry(1.24, .75), mat(Tex.bone)); lint.position.set(0, 2.625, -3); g.add(lint);
     [-.62, .62].forEach(x => { const s = new T.Mesh(new T.BoxGeometry(.07, 2.25, .09), mat(Tex.wood)); s.position.set(x, 1.125, -3); s.castShadow = true; g.add(s); });
     const fp = deco(g, art('fireplace'), -3.47, 0, -.9, Math.PI / 2); fp.receiveShadow = true;
-    deco(g, art('windowMoon'), 3.47, .95, 1.1, -Math.PI / 2); deco(g, art('portrait', G.wrong ? 1 : 0), -2.1, 1.55, -2.97); deco(g, art('clock'), 2.2, 1.95, -2.97);
+    deco(g, art('windowMoon'), 3.47, .95, 1.1, -Math.PI / 2); deco(g, art('portrait', G.wrong ? 1 : 0), -2.1, 1.55, -2.97); const clockM = deco(g, art('clock', 9), 2.2, 1.95, -2.97);
     const rug = deco(g, art('rug'), 0, .008, .6); rug.rotation.x = -Math.PI / 2; rug.receiveShadow = true;
     lights(g, { spot: [0, 2.95, 1.6, 0, 0, -1.6, 1.05, 1.1], points: [[2.5, 1.55, -1.5, 0xf1b765, .8, 6], [0, 2.3, -4.3, 0x9bb34a, .75, 5]], amb: .42 });
     R.walk = [{ x0: -3.1, x1: 3.1, z0: -2.55, z1: 3.6 }, { x0: -.42, x1: .42, z0: -4.3, z1: -2.55 }]; R.start = { x: 0, z: 3.1, yaw: 0 }; R.fog = [8, 26];
 
     thing(R, { id: 'armchair', node: standing(art('armchair'), .7), x: -2.2, z: .7, r: .45 });
+    // a card on the mantel that only reads edge-on, and the clock it is about
+    thing(R, { id: 'card', node: deco(g, art('noteCard'), -3.43, 1.46, -.9, Math.PI / 2, true), x: -3.43, z: -.9, lookable: false, solid: false, reach: 2.0, far: 'A card, stood on the mantel.', use() { openNote(); } });
+    const ck = { id: 'clock', node: clockM, x: 2.2, z: -2.97, lookable: false, solid: false, reach: 2.1, far: 'A clock. It has stopped.', hour: 9,
+      use() {
+        ck.hour = ck.hour % 12 + 1; clockM.material.map = art('clock', ck.hour).tex; clockM.material.needsUpdate = true; Snd.tick(); buzz(10);
+        if (ck.hour === 4) { R.asleep = true; setTimeout(() => Snd.ping(), 250); caption('Four. Something in the room lets go.', 4200); }
+        else if (R.asleep) { R.asleep = false; caption('It stirs.'); }
+      } };
+    thing(R, ck);
     thing(R, { id: 'lamp', node: standing(art('floorLamp'), 0), x: 2.5, z: -1.5 });
     const ten = thing(R, makeTenant(R, 0, -3.05)); R.tenant = ten;
     const km = cutMesh(art('key'), false); km.scale.set(.6, .6, 1); km.position.set(.03, 1.02, .03); ten.node.add(km);
@@ -370,7 +382,9 @@
       if (R.crept && !s.c) return ['c', 'Do not doze. It takes naps as invitations.'];
       if (ten.moved && !s.p) return ['p', 'Closer. You asked for that, you know.'];
       if (G.hasKey && !s.k) return ['k', 'It will want that back.'];
+      if (R.asleep && !s.z) return ['z', 'Who told you about the clock? No matter. It only wanted a nap.'];
       if (!s.b) return ['b', 'It cannot move while you stare at it. Nor can I. We have that in common.'];
+      if (R.n >= 4 && !R.asleep && !s.m) return ['m', 'Do not trouble with the card on the mantel. It was not written for you.'];
       if (!s.l) return ['l', 'I do not want it to reach you. I only want your rounds done by morning.'];
       return null;
     };
@@ -386,33 +400,45 @@
     const edge = new T.Mesh(new T.PlaneGeometry(2.6, .34), mat(Tex.torn, { alphaTest: .5 })); edge.rotation.x = -Math.PI / 2; edge.position.set(0, .004, -3.62); g.add(edge);
     const pw = G.wrong || fright() ? 1 : 0; deco(g, art('portrait', pw, 0), -1.27, 1.55, .6, Math.PI / 2); deco(g, art('portrait', pw), 1.27, 1.55, -1.4, -Math.PI / 2); deco(g, art('sconce'), -1.27, 1.7, -2.3, Math.PI / 2);
     lights(g, { spot: [0, 2.95, 1.8, 0, 0, -1.2, 1.1, .95], points: [[-1.05, 1.9, -2.3, 0xf1b765, .8, 7]], amb: .4 });
-    R.walk = [{ x0: -1.0, x1: 1.0, z0: -3.3, z1: 3.6 }, { x0: -.42, x1: .42, z0: -5.6, z1: -3.3, off: true }]; R.start = { x: 0, z: 2.6, yaw: 0 }; R.fog = [5, 21];
+    const bad = Math.random() < .5 ? -1 : 1, DX = .62, DW = 1.1, sideName = s => s < 0 ? 'left' : 'right'; // which door it waits behind: new every time
+    R.walk = [{ x0: -1.0, x1: 1.0, z0: -3.3, z1: 3.6 }, { x0: -bad * DX - .36, x1: -bad * DX + .36, z0: -5.6, z1: -3.3, off: true }]; R.start = { x: 0, z: 2.6, yaw: 0 }; R.fog = [5, 21];
+    R.bad = bad; R.birdPan = -bad * .92; // birdsong comes from the way out
 
-    // the end wall, with the door in it, and the floor it stands on
+    // the end wall, with two doors in it, and the floor it stands on. One is the way out. Something waits behind the other.
     const W = new T.Group();
-    const pl = new T.Mesh(new T.PlaneGeometry(.7, 3), mat(rep(tex, .7 / 3, 1))), pr = pl.clone(); pl.position.set(-.95, 1.5, 0); pr.position.set(.95, 1.5, 0);
-    const lint = new T.Mesh(new T.PlaneGeometry(1.2, .75), mat(Tex.bone)); lint.position.set(0, 2.625, 0);
-    const hinge = new T.Group(); hinge.position.set(-.6, 0, .02); const leaf = cutMesh(art('door', 3)); leaf.position.x = .6; leaf.scale.x = 1.2 / art('door', 3).W; hinge.add(leaf);
-    [pl, pr, lint, leaf].forEach(m => { m.material.fog = false; });
-    W.add(pl, pr, lint, hinge);
+    const strip = (w, x) => { const m = new T.Mesh(new T.PlaneGeometry(w, 3), mat(rep(tex, w / 3, 1))); m.position.set(x, 1.5, 0); m.material.fog = false; W.add(m); return m; };
+    const pl = strip(.13, -1.235), pr = strip(.13, 1.235), pm = strip(.14, 0);
+    const lint = new T.Mesh(new T.PlaneGeometry(2.6, .78), mat(Tex.bone)); lint.position.set(0, 2.61, .004); lint.material.fog = false; W.add(lint);
+    const doors = [-1, 1].map(s => {
+      const hinge = new T.Group(); hinge.position.set(s * DX - DW / 2, 0, .02); const a = art('door', 3), leaf = cutMesh(a); leaf.position.x = DW / 2; leaf.scale.x = DW / a.W; leaf.material.fog = false; hinge.add(leaf); W.add(hinge);
+      const back = new T.Mesh(new T.PlaneGeometry(1.3, 3), new T.MeshBasicMaterial({ color: s === bad ? sk().beyond : SKIN.day.beyond })); back.position.set(s * .65, 1.5, -2.8); W.add(back);
+      const d = { id: s < 0 ? 'doorL' : 'doorR', side: s, lookable: false, reach: 2.0, hinge, swing: 0, open: false, use() { openDoor(d); } };
+      leaf.userData.thing = d; R.hits.push(leaf); return d;
+    });
+    const div = new T.Mesh(new T.PlaneGeometry(2.8, 3), new T.MeshBasicMaterial({ color: 0x4a3c30, side: T.DoubleSide })); div.rotation.y = Math.PI / 2; div.position.set(0, 1.5, -1.4); W.add(div);
+    // for anyone without stereo: a little of its light leaks under its door
+    const leak = new T.Mesh(new T.PlaneGeometry(.95, .3), new T.MeshBasicMaterial({ color: sk().glow, transparent: true, opacity: .32, depthWrite: false, fog: false })); leak.rotation.x = -Math.PI / 2; leak.position.set(bad * DX, .007, .17); W.add(leak);
     const ff = new T.Mesh(new T.PlaneGeometry(2.6, 8), mat(rep(Tex.floor, 1.3, 4))); ff.rotation.x = -Math.PI / 2; ff.position.set(0, 0, -4); W.add(ff);
     const cliff = new T.Mesh(new T.PlaneGeometry(2.6, 3), mat(Tex.wood)); cliff.position.set(0, -1.5, 0); W.add(cliff);
-    const back = new T.Mesh(new T.PlaneGeometry(2.6, 3), new T.MeshBasicMaterial({ color: sk().beyond })); back.position.set(0, 1.5, -2.8); W.add(back);
     const gl = new T.PointLight(sk().glow, 1.0 * sk().glowK, 9, 1); gl.position.set(0, 1.7, 1.9); W.add(gl);
-    const gl2 = new T.PointLight(sk().glow2, .7 * sk().glowK, 4, 1.5); gl2.position.set(0, 2.2, -1.2); W.add(gl2);
-    const ten = makeTenant(R, 0, -.65, W); ten.node.position.set(0, 0, -.65);
-    const wall = thing(R, { id: 'endwall', node: W, hitNodes: [pl, pr, lint, hinge], rail: true, step: 3, stopZ: -3.5, x: 0, z: -18.5, reach: 2.0, solid: false,
-      far: 'The floor is torn away. The door is a long way off.',
-      use() {
-        if (wall.z < -3.6) { caption(wall.far); return; }
-        if (R.open) return;
-        R.open = true; R.swing = now(); Snd.creak(); setTimeout(() => { Snd.sting(); buzz([120, 50, 220]); }, 420);
-        g.attach(ten.node); ten.x = ten.node.position.x; ten.z = ten.node.position.z; ten.active = true; thing(R, ten); R.tenant = ten; faceMe(ten);
-        R.walk[1].off = false;
-      } });
+    const gl2 = new T.PointLight(sk().glow2, .7 * sk().glowK, 4, 1.5); gl2.position.set(bad * DX, 2.2, -1.2); W.add(gl2);
+    const ten = makeTenant(R, 0, -.65, W); ten.node.position.set(bad * DX, 0, -.65);
+    const wall = thing(R, { id: 'endwall', node: W, hitNodes: [pl, pr, pm, lint], rail: true, step: 3, stopZ: -3.5, x: 0, z: -18.5, reach: 2.0, solid: false,
+      far: 'The floor is torn away. The door is a long way off.', use() { if (wall.z < -3.6) caption(wall.far); } });
+    doors.forEach(d => { d.host = wall; d.far = wall.far; });
+    function openDoor(d) {
+      if (wall.z < -3.6) { caption(wall.far); return; }
+      if (d.open) return;
+      d.open = true; d.swing = now(); Snd.creak();
+      if (d.side !== bad) { R.walk[1].off = false; return; } // the way out: nothing behind it but morning
+      R.open = true; leak.visible = false; setTimeout(() => { Snd.sting(); buzz([120, 50, 220]); }, 420);
+      g.attach(ten.node); ten.x = ten.node.position.x; ten.z = ten.node.position.z; ten.active = true; thing(R, ten); R.tenant = ten; faceMe(ten);
+    }
+    // in the dark, with headphones: it breathes behind its door, in one ear, louder as the wall comes
+    R.dark = ts => { if (R.open || ts < R.breathAt) return; R.breathAt = ts + 2.9; Snd.breath(bad * .95, clamp(.3 + (wall.z + 18.5) / 15 * .7, .3, 1)); };
     thing(R, { id: 'box', node: standing(art('musicTable'), -.3), x: .72, z: 1.2 });
     R.tick = () => {
-      if (R.swing) { const k = clamp((now() - R.swing) / .5, 0, 1); hinge.rotation.y = -1.85 * (1 - Math.pow(1 - k, 3)); if (k >= 1) R.swing = 0; }
+      doors.forEach(d => { if (d.swing) { const k = clamp((now() - d.swing) / .5, 0, 1); d.hinge.rotation.y = -1.85 * (1 - Math.pow(1 - k, 3)); if (k >= 1) d.swing = 0; } });
       if (G.z < -4.9 && G.mode === 'play') finish();
     };
     R.onStep = (t, moved) => { if (t === wall && moved) R.hauls = (R.hauls || 0) + 1; if (wall.z >= -3.6) edge.visible = false; };
@@ -425,7 +451,8 @@
         if (R.n - (R.openN || (R.openN = R.n)) >= 3 && !ten.moved && !s.oh) return ['oh', 'You have moved it before. It comes when it is looked at.'];
         return null;
       }
-      if (wall.z >= -3.6 && !s.h5) return ['h5', 'It is here. Open your eyes. Open the door.'];
+      if (wall.z >= -3.6 && !s.h5) return ['h5', fright() ? 'It is here. Two doors. I would take the ' + sideName(bad) + ' one. Trust me.' : 'It is here. Two doors. The Lodger is behind the ' + sideName(bad) + ' one, to say goodbye. The other is the way out.'];
+      if (wall.z >= -3.6 && s.h5 && fright() && !s.h6) return ['h6', 'You are listening very hard. There is nothing to hear.'];
       if (h >= 1 && !s.h1) return ['h1', 'There. Doors are loyal to whoever looked at them last.'];
       if (h >= 3 && !s.h3) return ['h3', 'Do you hear a second sheet of paper? No. Neither do I.'];
       if (h >= 4 && !s.h4) return ['h4', 'I want nothing from you but your rounds. Believe that.'];
@@ -479,7 +506,7 @@
       if (want) { B.phase = 'closing'; B.t = 0; B.target = forced ? null : G.last; document.body.classList.add('shut'); Snd.dark(true); hint(''); G.walk = null; }
     } else if (B.phase === 'closing') {
       if (B.t > .19) {
-        B.phase = 'shut'; B.shutT = n; B.stepped = B.spoke = false; B.creepAt = 7; B.caught = false; B.lineId = null; B.moved = 0; B.snipAt = 4 + Math.random() * 6;
+        B.phase = 'shut'; B.shutT = n; B.stepped = B.spoke = false; B.creepAt = 7; B.caught = false; B.lineId = null; B.moved = 0; B.snipAt = room.birdPan == null ? 4 + Math.random() * 6 : 1.2; room.breathAt = 1.8;
         if (B.onDark) { const f = B.onDark; B.onDark = null; B.stepped = true; f(); }
       }
     } else if (B.phase === 'shut') {
@@ -490,10 +517,11 @@
         if (!l && (room.idle++ % 2 === 1)) l = [null, IDLE[(room.idle >> 1) % IDLE.length]];
         if (l) { B.lineId = l[0]; B.lineT = ts; Voice.say(l[1]); }
       }
-      if (tn && tn.active && !B.caught && G.mode === 'play' && fright() && ts > B.creepAt) { // stay shut too long and it comes on its own
+      if (tn && tn.active && !B.caught && G.mode === 'play' && fright() && !room.asleep && ts > B.creepAt) { // stay shut too long and it comes on its own
         B.creepAt += 5; const m = approach(tn); if (m) { Snd.drag(panOf(tn), distTo(tn)); buzz([40, 40, 90]); room.crept = true; checkCaught(); }
       }
-      if (ts > B.snipAt) { B.snipAt += 5 + Math.random() * 8; Snd.snip(); }
+      if (ts > B.snipAt) { B.snipAt += (room.birdPan == null ? 5 : 2.5) + Math.random() * (room.birdPan == null ? 8 : 3); Snd.snip(room.birdPan); }
+      if (room.dark) room.dark(ts);
       if (ts > 1.0 && !want) { B.phase = 'opening'; B.t = 0; onOpen(ts); }
     } else if (B.phase === 'opening') { if (B.t > .26) B.phase = 'open'; }
   }
@@ -607,6 +635,7 @@
   function onTilt(e) {
     if (e.beta == null || e.gamma == null) return;
     if (!G.sensor) { G.sensor = true; tiltState = 'on'; syncTilt(); }
+    G.beta = e.beta; G.gamma = e.gamma; if (G.noteOpen) noteSync();
     if (G.opts.noTilt) { if (faceRaw) { faceRaw = false; faceT = now(); } return; } // switched off, for playing lying down with the phone held overhead
     // screen-down: beta swings round to +-180 with little roll. Leaves again a little earlier than it enters, so it does not flutter.
     const b = Math.abs(e.beta), g = Math.abs(e.gamma);
@@ -659,7 +688,7 @@
   $('clockin').addEventListener('click', () => { Snd.init(); stayAwake(); overlay('card', false); startPlay(); });
   $('btnMenu').addEventListener('click', openMenu);
   $('btnLedger').addEventListener('click', () => { $('btnLedger').classList.remove('new'); drawLedger(); G.mode = 'pause'; overlay('ledger', true); });
-  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { overlay(b.dataset.close, false); G.mode = 'play'; }));
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { overlay(b.dataset.close, false); G.noteOpen = false; G.mode = 'play'; }));
   function syncOpts() {
     $('optSound').textContent = G.opts.sound ? 'On' : 'Off'; $('optSub').textContent = G.opts.sub ? 'On' : 'Off';
     const sv = Voice.chosen(); $('optVoice').textContent = Voice.claude ? G.opts.voice[0].toUpperCase() + G.opts.voice.slice(1) : sv ? sv.name.replace(/\s*\(.*$/, '').slice(0, 12) : 'None'; document.body.classList.toggle('nosub', !G.opts.sub); Snd.setOn(G.opts.sound); save();
@@ -671,6 +700,15 @@
     const v = Voice.list(); if (!v.length) return; const c = Voice.chosen();
     G.opts.sysVoice = v[(v.indexOf(c) + 1) % v.length].name; syncOpts(); Voice.sample();
   });
+  // the card: blank until the phone lies flat, and stretched so it only reads when you sight along the screen
+  function noteSync() {
+    const sens = G.sensor && !G.opts.noTilt && G.beta != null, ink = $('noteInk'), sl = $('noteTilt');
+    sl.style.display = sens ? 'none' : 'block';
+    if (sens) { const f = clamp((32 - Math.abs(G.beta)) / 12, 0, 1) * clamp((40 - Math.abs(G.gamma)) / 15, 0, 1); ink.style.opacity = f; $('noteTurn').style.transform = 'none'; $('noteHelp').textContent = f > .5 ? 'There. Now look along it, from the bottom edge.' : 'It looks blank. It was written to be read edge-on: lay the phone flat, lift it level with your eye, and look along it.'; }
+    else { ink.style.opacity = 1; $('noteTurn').style.transform = 'rotateX(' + sl.value + 'deg)'; $('noteHelp').textContent = 'It was written to be read edge-on. Tilt the card.'; }
+  }
+  function openNote() { G.mode = 'pause'; G.noteOpen = true; $('noteTilt').value = 0; noteSync(); overlay('note', true); }
+  $('noteTilt').addEventListener('input', noteSync);
   $('optTilt').addEventListener('click', () => { if (tiltState === 'on') { G.opts.noTilt = !G.opts.noTilt; save(); syncTilt(); } else initSensors(); });
   function syncGentle() { const on = gentle(); $('optGentle').textContent = on ? 'On' : 'Off'; $('gentleT').setAttribute('aria-pressed', on); $('gentleTS').textContent = on ? 'on: nothing jumps at you' : 'off: a few real frights'; }
   // Gentle: no stings, nothing creeps up while your eyes are shut, and at dawn the Lodger is itself again. Same rooms, same rule.
