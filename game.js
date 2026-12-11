@@ -4,15 +4,15 @@
   const T = THREE, A = window.Art, $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const now = () => performance.now() / 1000;
-  const VERSION = 'v3.1';   // shown in the game; bump on every release
+  const VERSION = 'v3.2';   // shown in the game; bump on every release
   const TOUCH = window.matchMedia && matchMedia('(pointer:coarse)').matches;
 
   // ------------------------------------------------------------------ state
   const G = { ix: 0, wrong: 0, ledger: 0, blinks: 0, caught: 0, elapsed: 0, mode: 'title', hasKey: false,
     yaw: 0, pitch: 0, x: 0, z: 0, walk: null, pending: null, bob: 0, stepAcc: 0, last: null, gaze: null, gazeT: 0,
-    opts: { sound: true, sub: true, voice: 'airy', gentle: false }, sensor: false, heard: [], moths: {} };
+    opts: { sound: true, sub: true, voice: 'airy', gentle: false }, sensor: false, heard: [], moths: {}, done: {} };
   // One shift, three phases: day (calm), night (eerie), dawn (calm again, but not quite right). One entry per room.
-  const PHASES = ['day', 'day', 'night', 'night', 'dawn', 'day', 'day', 'night', 'night', 'night', 'dawn', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'night', 'night', 'night', 'night', 'night', 'night', 'night', 'night', 'dawn', 'dawn', 'dawn', 'dawn', 'dawn'];   // ground floor, then upstairs
+  const PHASES = ['day', 'day', 'night', 'night', 'dawn', 'day', 'day', 'night', 'night', 'night', 'dawn', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'night', 'night', 'night', 'night', 'night', 'night', 'night', 'night', 'dawn', 'dawn', 'dawn', 'dawn', 'dawn', 'dawn'];   // ground floor, then upstairs
   const phase = () => PHASES[G.ix] || 'day';
   const gentle = () => !!G.opts.gentle;                                   // the Gentle setting softens the frights
   const light = () => phase() !== 'night';                                // daylight look and sound
@@ -25,7 +25,7 @@
   const P = { sx: 0, sy: 0, ax: 0, ay: 0 };   // which way the house is being tipped by a swipe or a key, for Pour
   let room = null;
 
-  function save() { try { localStorage.setItem('shuteye.v1', JSON.stringify({ v: 2, ix: G.ix, wrong: G.wrong, ledger: G.ledger, blinks: G.blinks, caught: G.caught, elapsed: Math.round(G.elapsed), opts: G.opts, moths: G.moths })); } catch (e) { } }
+  function save() { try { localStorage.setItem('shuteye.v1', JSON.stringify({ v: 2, ix: G.ix, wrong: G.wrong, ledger: G.ledger, blinks: G.blinks, caught: G.caught, elapsed: Math.round(G.elapsed), opts: G.opts, moths: G.moths, done: G.done })); } catch (e) { } }
   function load() { try { return JSON.parse(localStorage.getItem('shuteye.v1') || 'null'); } catch (e) { return null; } }
 
   // ------------------------------------------------------------------ how each phase is lit, and what the House says in it
@@ -2021,7 +2021,43 @@
     return R;
   }
 
-  const ROOMS = [roomDesk, roomKitchen, roomParlour, roomDining, roomHall, roomLanding, roomLinen, roomNine, roomStairs, roomAttic, roomBox, roomLamps, roomScales, roomGates, roomMusic, roomShelf, roomClocks, roomSafe, roomGallery, roomGarden, roomTurn, roomLoop, roomTwelve, roomDrawers, roomBoiler, roomLift, roomDark, roomPortraits, roomWatchers, roomSettings, roomView, roomBridge, roomMirror, roomTwin, roomLedger];
+  // Room: the flooded cellar (dawn). The tide goes out one step for every beat your eyes are shut, and comes back in, in real time, while they are open.
+  // Three stepping stones, the nearest the lowest. The one thing in the house that moves while you watch.
+  function roomTide() {
+    const R = newRoom('tide'), g = R.group, W = walls(g, -3, 3, -6, 4); R.beat = 1.2; R.noCreep = true;
+    shell(g, -3, 3, -6, 4, Tex.wall5);
+    W.s(art('coatHooks'), 1.4, 1.0); odd(R, W.s(art('picture', 0), -1.2, 1.5), { flip: true }); W.w(art('windowMoon'), 2.8, .95); W.e(art('crate'), 2.8, 0); W.w(art('windowMoon'), -2.0, 1.2); W.e(art('windowMoon'), -2.0, 1.2); W.n(art('sconce'), 2.2, 1.8); odd(R, W.n(art('picture', 2), -1.8, 1.7), { flip: true });
+    deco(g, art('boots'), -2.3, 0, 3.2, .5, true); deco(g, art('umbrellas'), 2.5, 0, 3.3, -.5, true); deco(g, art('sack'), -2.5, 0, -5.3, .4, true); pendant(g, 0, 2.6); pendant(g, 0, -4.9);
+    secret(R, odd(R, W.s(art('door', 5), -2.4, 0), { off: true }), 'cat', 'tide');
+    lights(g, { spot: [.3, 2.95, 3.0, 0, 0, -1.6, 1.2, 1.15], points: [[0, 2.2, -4.6, 0xf1b765, .8, 7]], amb: .58 });
+    R.start = { x: 0, z: 2.8, yaw: 0 }; R.fog = [10, 30];
+    const bed = new T.Mesh(new T.PlaneGeometry(6, 5.5), new T.MeshBasicMaterial({ color: 0x2b221b })); bed.rotation.x = -H2; bed.position.set(0, .011, -1.25); g.add(bed);
+    const water = new T.Mesh(new T.PlaneGeometry(6, 5.5), new T.MeshBasicMaterial({ color: 0x7d9cb0, transparent: true, opacity: .82, depthWrite: false })); water.rotation.x = -H2; water.position.set(0, .4, -1.25); g.add(water);
+    const DEF = [[-.3, 1.5], [-2.1, -.3], [-4.0, -2.1]], stones = DEF.map((d, k) => { const l = d[1] - d[0], h = .06 + k * .12, m = new T.Mesh(new T.BoxGeometry(1.3, h, l - .08), mat(Tex.bone, { color: 0xcdb892 })); m.position.set(0, h / 2, (d[0] + d[1]) / 2); m.receiveShadow = true; g.add(m); return { x0: -.55, x1: .55, z0: d[0], z1: d[1], off: true }; });
+    R.walk = [{ x0: -2.7, x1: 2.7, z0: 1.5, z1: 3.6 }, { x0: -2.7, x1: 2.7, z0: -5.5, z1: -4.0 }].concat(stones);
+    let level = 3, tRise = now();
+    const on = k => G.z < stones[k].z1 && G.z >= stones[k].z0 && Math.abs(G.x) < .7 && G.z < 1.5 && G.z > -4;
+    thing(R, { id: 'door', node: standing(art('door', 36), 0), x: 0, z: -5.55, r: .4, reach: 1.8, solid: false, lookable: false, far: 'The door is on the far side of the water.', use() { Snd.creak(); nextRoom(); } });
+    R.onBeat = () => { if (level > 0) { level--; R.ebbs = (R.ebbs || 0) + 1; Snd.slide(0, 3); } };
+    R.onOpen = () => { tRise = now(); };
+    R.tick = () => {
+      if (B.phase === 'open' && G.mode === 'play' && level < 3 && now() - tRise > 2.4) { level++; tRise = now(); Snd.flick(0); R.rose = true; }
+      water.position.y += (.02 + level * .12 - water.position.y) * .08;
+      stones.forEach((s, k) => { const wet = level > k; if (wet && on(k) && G.mode === 'play') { G.x = R.start.x; G.z = R.start.z; G.walk = null; R.wet = (R.wet || 0) + 1; buzz([60, 40, 60]); caption('The water closes over the stone. You wade back to the steps.', 4200); } s.off = wet; });
+    };
+    R.debug = () => level;
+    R.line = () => {
+      const s = R.said;
+      if (!s.a) return ['a', 'The cellar floods at dawn. The tide goes out while your eyes are shut, one step for every beat. It comes back in while you look. The tide is not mine. It does not keep my rule.'];
+      if (G.z < -4 && !s.w) return ['w', 'Dry feet. Or nearly. I shall not tell the tide you got across.'];
+      if (R.wet && !s.t) return ['t', 'Too slow. Keep your eyes shut until all three stones are bare. Then go at once, and do not stop to admire the view.'];
+      if (R.ebbs && R.rose && !s.b) return ['b', 'Three beats bares all three stones. The nearest stone is the lowest. It is the first to go under again.'];
+      return null;
+    };
+    return R;
+  }
+
+  const ROOMS = [roomDesk, roomKitchen, roomParlour, roomDining, roomHall, roomLanding, roomLinen, roomNine, roomStairs, roomAttic, roomBox, roomLamps, roomScales, roomGates, roomMusic, roomShelf, roomClocks, roomSafe, roomGallery, roomGarden, roomTurn, roomLoop, roomTwelve, roomDrawers, roomBoiler, roomLift, roomDark, roomPortraits, roomWatchers, roomSettings, roomView, roomBridge, roomTide, roomMirror, roomTwin, roomLedger];
 
   function loadRoom(ix) {
     if (room) scene.remove(room.group);
@@ -2038,10 +2074,10 @@
     'Keep them shut. You have been at it all day. It has got dark again. Room Nine has a guest.', 'Keep them shut. The stairwell next. Hold on to something.',
     'Keep them shut. Up we go. The attic keeps its own time.', 'Keep them shut. Nearly morning. One more room. I have mixed it up a little.',
     'First floor, walked. Keep them shut. There are more rooms than there were. I have been busy.', 'Keep them shut. The pantry next. I am owed something in there.', 'Keep them shut. Square. Now, the gate room. Bring both hands.', 'Keep them shut. The music room. I have been practising.', 'Keep them shut. Something for a steady hand next. Hold the telephone as if it were full.', 'Keep them shut. Steady. Now the clock shop. None of them agree, and all of them are mine.', 'Keep them shut. Twelve. Now, a safe. I have forgotten the numbers, so I shall have to tell you them.', 'Keep them shut. The gallery next. Do not touch anything. Well. Touch everything.', 'Keep them shut. You have earned a sit down. The conservatory. Nothing in it bites.', 'Keep them shut. I shall turn the next room for you. Several times.', 'Keep them shut. A passage next. Do pay attention in it.', 'Keep them shut. You have a good eye. It has got dark again. Mind the doors.',
-    'Keep them shut, and climb. The night nursery. Somebody is asleep in it. Use your ears.', 'Keep them shut. Down to the boiler. Mind your hands. It is hot, and it has company.', 'Keep them shut. We shall take the lift. It is shy. It only runs in the dark.', 'Keep them shut. Fourth floor. The lamp is out in the next room. You will manage.', 'Keep them shut. You found your way. Now meet the family. They change when they are not watched.', 'Keep them shut. The long gallery. You will have to wait for the door. You will not be waiting alone.', 'Keep them shut. Dinner is served again. You are on the wrong side of it.', 'Keep them shut. It is nearly morning. I was cleaning a door, and it came apart.', 'Keep them shut. Mind the next room. I have not finished the floor.', 'Keep them shut. Across. I ran short of rooms after that, so I hung a glass.', 'Keep them shut. One more before the ledger. I made it twice, to be sure.', 'Keep them shut. Last of all, the ledger room. Bring a pen.'];
-  function nextRoom() { G.loop = null; G.mode = 'moving'; hint(''); forceDark(9, () => { loadRoom(G.ix + 1); Snd.box(.035, G.ix === ROOMS.length - 1 ? 6 : -1); }, BETWEEN[G.ix]); }
+    'Keep them shut, and climb. The night nursery. Somebody is asleep in it. Use your ears.', 'Keep them shut. Down to the boiler. Mind your hands. It is hot, and it has company.', 'Keep them shut. We shall take the lift. It is shy. It only runs in the dark.', 'Keep them shut. Fourth floor. The lamp is out in the next room. You will manage.', 'Keep them shut. You found your way. Now meet the family. They change when they are not watched.', 'Keep them shut. The long gallery. You will have to wait for the door. You will not be waiting alone.', 'Keep them shut. Dinner is served again. You are on the wrong side of it.', 'Keep them shut. It is nearly morning. I was cleaning a door, and it came apart.', 'Keep them shut. Mind the next room. I have not finished the floor.', 'Keep them shut. Across. Down to the cellar now. It is a little damp at this hour.', 'Keep them shut. Up again. I ran short of rooms after that, so I hung a glass.', 'Keep them shut. One more before the ledger. I made it twice, to be sure.', 'Keep them shut. Last of all, the ledger room. Bring a pen.'];
+  function nextRoom() { if (room) { G.done[room.id] = 1; } G.loop = null; G.mode = 'moving'; hint(''); forceDark(9, () => { loadRoom(G.ix + 1); Snd.box(.035, G.ix === ROOMS.length - 1 ? 6 : -1); }, BETWEEN[G.ix]); }
   function finish() {
-    G.mode = 'end'; G.walk = null;
+    G.mode = 'end'; G.walk = null; if (room) G.done[room.id] = 1;
     forceDark(8.5, () => { Snd.box(.06, 6); }, 'Signed, and filed. That is the house walked, as far as it goes today. I am still building. Do come back. Bring your eyes.');
   }
   function showEnd() {
@@ -2354,13 +2390,15 @@
     view: 'Find the spot where the three hanging pieces line up into one door.', bridge: 'Cross the gap. A plank stays only if it is near you and in front of you when you shut your eyes.',
     clocks: 'Make all three clocks say twelve. They run only while your eyes are shut. Touch a clock to stop or start it.', portraits: 'One portrait changes on every blink. Touch the one that changed. Three times.', mirror: 'The key is on the other side of the glass. Bring it through.',
     safe: 'Open the safe. The House tells you one number each time you shut your eyes. Touch the dial left or right to turn it, the middle to set.', watchers: 'The door opens after five blinks. Each figure stays still only if it is in view when you shut your eyes.',
+    tide: 'Cross on the stepping stones. The water goes down while your eyes are shut and comes back up while they are open, so be quick.',
     twin: 'Touch the one thing that does not match its twin. Three times.', ledger: 'Get past the Tenant in the doorway. Pull one cord. One bargain only.'
   };
   function goalTick() { if (!room || room.goalShown || G.mode !== 'play' || B.phase !== 'open') return; room.t0 = room.t0 || now(); if (now() - room.t0 < (room.id === 'desk' ? 16 : 1.2) || $('said').classList.contains('on')) return; room.goalShown = true; if (room.id === 'stairs' || room.id === 'loop' || !GOALS[room.id]) return; hint('Aim: ' + GOALS[room.id], 11000); }
-  const ROOM_NAMES = ['Front Desk', 'Kitchen', 'Parlour', 'Dining Room', 'Long Hall', 'Landing', 'Linen Room', 'Room Nine', 'Stairwell', 'Attic', 'Box Room', 'Lamp Room', 'Pantry', 'Gate Room', 'Music Room', 'Sloping Shelf', 'Clock Shop', 'Safe Room', 'Gallery', 'Conservatory', 'Turning Room', 'The Passage', 'Twelve Doors', 'Night Nursery', 'Boiler Room', 'Lift', 'Dark Room', 'Portrait Room', 'Long Gallery', 'Place Settings', 'The Long View', 'Bridge', 'Looking-Glass Room', 'Twin Room', 'Ledger Room'];
+  const ROOM_IDS = ROOMS.map(f => f.name.replace(/^room/, '').toLowerCase());   // only used to tick off finished rooms in the chooser
+  const ROOM_NAMES = ['Front Desk', 'Kitchen', 'Parlour', 'Dining Room', 'Long Hall', 'Landing', 'Linen Room', 'Room Nine', 'Stairwell', 'Attic', 'Box Room', 'Lamp Room', 'Pantry', 'Gate Room', 'Music Room', 'Sloping Shelf', 'Clock Shop', 'Safe Room', 'Gallery', 'Conservatory', 'Turning Room', 'The Passage', 'Twelve Doors', 'Night Nursery', 'Boiler Room', 'Lift', 'Dark Room', 'Portrait Room', 'Long Gallery', 'Place Settings', 'The Long View', 'Bridge', 'Flooded Cellar', 'Looking-Glass Room', 'Twin Room', 'Ledger Room'];
   $('optRooms').addEventListener('click', () => {
     const L = $('roomList'); L.textContent = '';
-    ROOMS.forEach((f, i) => { const d = document.createElement('div'); d.className = 'row'; const sp = document.createElement('span'); sp.textContent = (i + 1) + '. ' + (ROOM_NAMES[i] || 'Room') + ' '; const sm = document.createElement('small'); sm.style.opacity = .7; sm.textContent = '(' + PHASES[i] + ')'; sp.appendChild(sm);
+    ROOMS.forEach((f, i) => { const d = document.createElement('div'); d.className = 'row'; const sp = document.createElement('span'); const rid = ROOM_IDS[i]; sp.textContent = (G.done[rid] ? '\u2713 ' : '') + (i + 1) + '. ' + (ROOM_NAMES[i] || 'Room') + ' '; const sm = document.createElement('small'); sm.style.opacity = .7; sm.textContent = '(' + PHASES[i] + ')'; sp.appendChild(sm);
       const b = document.createElement('button'); b.textContent = i === G.ix ? 'Here' : 'Go'; b.addEventListener('click', () => { overlay('rooms', false); G.loop = null; G.seat = null; G.mode = 'moving'; hint(''); forceDark(1.6, () => { loadRoom(i); save(); }); }); d.appendChild(sp); d.appendChild(b); L.appendChild(d); });
     overlay('menu', false); overlay('rooms', true); const here = L.children[G.ix]; if (here) here.scrollIntoView({ block: 'center' });
   });
@@ -2393,7 +2431,7 @@
   function boot(d) {
     let s = load() || {}; if (s.v !== 2) s = { opts: s.opts };   // rooms were renumbered in v1.7
     $('ver').textContent = VERSION; $('endVer').textContent = VERSION;
-    if (s.opts) Object.assign(G.opts, s.opts); G.moths = (load() || {}).moths || {};
+    if (s.opts) Object.assign(G.opts, s.opts); G.moths = (load() || {}).moths || {}; G.done = (load() || {}).done || {};
     const from = d && d.ix != null ? d : s;
     G.wrong = from.wrong || 0; G.ledger = from.ledger || 0; G.ledgerSeen = !!G.ledger;
     G.ix = clamp(from.ix || 0, 0, ROOMS.length - 1);

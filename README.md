@@ -2,7 +2,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: thirty-five rooms, six house rules. Current version: v3.1 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: thirty-six rooms, six house rules. Current version: v3.2 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -90,6 +90,11 @@ Every room states its aim in plain words about a second after you enter (the hin
 
 - **Safe Room** (day): the door's bolt is in a safe. The House tells you the three numbers in the dark, one per blink, in order, round and round. Touch the dial's left or right side to turn it, the middle to set a number. A wrong number starts the combination again. The combination is different every visit.
 - **Long Gallery** (night): three figures stand between you and a door on a time lock that opens after five blinks. A figure in view when your eyes shut stays put; one that is not comes 1.3 m nearer. On a narrow phone screen all three only fit in view from the back of the room.
+
+## The flooded cellar, and ticks in the chooser (v3.2)
+
+- **Flooded Cellar** (dawn): the one thing in the house that moves while you watch. The tide goes out one step per beat while your eyes are shut and comes back in one step every 2.4 seconds while they are open. Three stepping stones, the nearest the lowest: bare all three, then cross at once. A stone that floods under you sends you back to the steps.
+- The room chooser ticks off rooms you have finished (`G.done`, saved with the game).
 
 ## The House's voice
 
