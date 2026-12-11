@@ -3,6 +3,7 @@ window.SOLVE = (() => {
   const Q = window.QA, S = Q.S, G = Q.G, B = Q.B, R = () => S.room, th = Q.thing, note = Q.note;
   const sub = () => document.getElementById('sub').textContent;
   const lineUp = (board, it, k) => { const dx = board.x - it.x, dz = board.z - it.z, d = Math.hypot(dx, dz); return { x: board.x + dx / d * k, z: board.z + dz / d * k }; };
+  const pourDir = async dir => { const n0 = (R().pours || 0) + (R().slides || 0); S.src.btn = true; await Q.until(() => B.phase === 'shut' && B.stepped, 3000, 'never shut'); await Q.sleep(700); const P = S.P; if (dir === 'right') P.sx = 1; else if (dir === 'left') P.sx = -1; else if (dir === 'away') P.sy = 1; else P.sy = -1; await Q.sleep(500); S.src.btn = false; await Q.until(() => B.phase === 'open', 4000, 'never reopened'); await Q.frames(2); };
   return {
     async desk() {
       const key = th('key'); Q.goto({ x: -.5, z: -.85 });
@@ -148,6 +149,93 @@ window.SOLVE = (() => {
       if (k === 0) { Q.goto({ x: 2.5, z: 3.0 }); await Q.until(() => Math.hypot(ten.x - G.x, ten.z - G.z) < 2.2, 12000, 'it never walked'); if (G.mode !== 'play') return 'caught'; }
       if (k === 2) { Q.goto({ x: 2.0, z: 2.5 }); await Q.blink(); if (!R().traded) return 'no trade'; if (G.mode !== 'play') return 'caught on trade'; }
       await Q.use('door');
+    }
+    ,
+    async clocks() {
+      await Q.blink(20, () => B.beats >= 2); if (R().debug().join() !== '12,8,12') note('after two beats clocks read ' + R().debug());
+      await Q.use('clock0'); await Q.sleep(300); await Q.use('clock2'); await Q.sleep(300);
+      await Q.blink(20, () => B.beats >= 2); await Q.sleep(400);
+      if (!R().open) return 'clocks read ' + R().debug(); await Q.use('door');
+    },
+    async portraits() {
+      for (let i = 0; i < 3; i++) { await Q.blink(); const c = R().debug(); if (c < 0) return 'nothing changed'; await Q.use('port' + c); await Q.sleep(500); if (G.mode !== 'play') return 'caught'; }
+      if (!R().open) return 'not open after three'; await Q.use('door');
+    },
+    async mirror() {
+      await Q.gaze('key'); await Q.blink(); if (!R().came) return 'key did not come through'; await Q.use('key'); if (!G.hasKey) return 'no key'; await Q.use('door');
+    },
+    async safe() {
+      const heard = []; for (let i = 0; i < 3; i++) { await Q.blink(4); heard.push(document.getElementById('said').textContent); }
+      const d = R().debug(); note('code ' + d.code + ' said: ' + heard.join(' | ').slice(0, 200));
+      for (let k = 0; k < 3; k++) { let n = 0; while (R().debug().val !== d.code[k] && n++ < 12) { await Q.use('dialR'); await Q.sleep(120); } await Q.use('dialSet'); await Q.sleep(300); }
+      await Q.sleep(700); if (!R().open) return 'safe not open ' + JSON.stringify(R().debug()); await Q.use('door');
+    },
+    async watchers() {
+      Q.goto({ x: 0, z: 6.3 }); for (let i = 0; i < 5; i++) { Q.face({ x: 0, y: 1.2, z: -3 }); await Q.frames(3); await Q.blink(); if (G.mode !== 'play') return 'caught on blink ' + (i + 1); const d = R().debug(); if (d.keep.some(k => !k)) note('blink ' + (i + 1) + ' not all in view: ' + d.keep + ' d ' + d.d); }
+      await Q.sleep(800); if (!R().open) return 'not open ' + JSON.stringify(R().debug()); await Q.use('door');
+    },
+    async tide() {
+      Q.goto({ x: 0, z: 1.6 }); await Q.blink(20, () => R().debug() === 0); const t0 = performance.now();
+      if (!await Q.walk({ x: 0, z: -4.4 })) return 'did not cross, level ' + R().debug() + ' at z ' + G.z.toFixed(1); note('crossed in ' + ((performance.now() - t0) / 1000).toFixed(1) + ' s, wet ' + (R().wet || 0));
+      await Q.use('door');
+    },
+    async wax() {
+      for (const d of ['away', 'right', 'away', 'right', 'away']) { G.yaw = 0; await pourDir(d); }
+      if (R().debug().join() !== '3,4') return 'ended at ' + R().debug(); await Q.use('door', { stay: true });
+    },
+    async books() {
+      for (const p of [[3, 1], [3, 2], [4, 3]]) { await Q.gaze('book' + p[0]); await Q.gaze('book' + p[1]); await Q.blink(); }
+      await Q.sleep(600); if (R().debug().join('') !== '1234') return 'order ' + R().debug(); await Q.use('door');
+    },
+    async count() {
+      for (let i = 0; i < 3; i++) { const n = R().debug().need; await Q.blink(30, () => B.beats >= n); await Q.sleep(400); if (R().debug().round !== i + 1 && !R().open) return 'round ' + i + ' wanted ' + n + ' beats, got ' + B.beats; }
+      if (!R().open) return 'not open'; await Q.use('door');
+    },
+    async small() {
+      Q.face({ x: 0, y: 1.6, z: 9 }); for (let i = 0; i < 3; i++) { await Q.frames(3); await Q.blink(); if (G.mode !== 'play') return 'caught'; }
+      await Q.sleep(900); if (!R().open) return 'door level ' + JSON.stringify(R().debug()); note('fig ended ' + R().debug().d + ' m away'); await Q.use('door');
+    },
+    async sun() {
+      for (const i of [0, 1, 3]) { await Q.gaze('mir' + i); await Q.blink(); }
+      await Q.sleep(1000); if (!R().open) return 'beam state ' + R().debug(); await Q.use('door');
+    },
+    async paper() {
+      for (let i = 0; i < 4 && !R().open; i++) { await Q.blink(); const d = R().debug(); if (!d.peek) { note('no peek after blink ' + (i + 1)); continue; } await Q.use('wall' + d.watch); await Q.sleep(300); }
+      if (!R().open) return 'wall not found ' + JSON.stringify(R().debug()); await Q.sleep(500); await Q.use('door');
+    },
+    async prints() {
+      for (let i = 0; i < 3; i++) { await Q.blink(); if (G.mode !== 'play') return 'caught while luring'; }
+      await Q.walk({ x: -2.6, z: 2 }); await Q.walk({ x: -2.3, z: -3.4 });
+      for (let i = 0; i < 3; i++) { await Q.blink(); if (G.mode !== 'play') return 'caught at the dresser, blink ' + (i + 1) + ' ' + JSON.stringify(R().debug()); }
+      if (R().debug().left) return 'drawers left ' + R().debug().left; await Q.use('key'); if (!G.hasKey) { await Q.use('chest'); } if (!G.hasKey) return 'no key'; await Q.use('door');
+    },
+    async pack() {
+      for (const d of ['right', 'away', 'right', 'towards', 'left']) { G.yaw = 0; await pourDir(d); }
+      await Q.sleep(600); if (!R().open) return 'crates at ' + JSON.stringify(R().debug()); await Q.use('door');
+    },
+    async warm() {
+      await Q.blink(4); const said = document.getElementById('said').textContent; const d = R().debug(); Q.goto({ x: d.sp[0], z: d.sp[1] }); await Q.blink(); if (!R().found) return 'not found standing on it';
+      note('first line: ' + said.slice(-40)); await Q.use('key'); if (!G.hasKey) return 'no key'; await Q.use('door');
+    },
+    async hide() {
+      for (let i = 0; i < 3; i++) { await Q.blink(); await Q.use('lodger'); await Q.sleep(400); if (R().debug().found !== i + 1) return 'could not touch him at piece ' + R().debug().at + ' (found ' + R().debug().found + ')'; }
+      if (!R().open) return 'not open'; await Q.use('door');
+    },
+    async sizes() {
+      G.pitch = .6; await Q.frames(3); await Q.blink(); if (R().debug().level !== 2) return 'did not grow'; await Q.use('key'); if (!G.hasKey) return 'no key when tall';
+      for (let i = 0; i < 2; i++) { G.pitch = -.6; await Q.frames(3); await Q.blink(); } if (R().debug().level !== 0) return 'did not shrink: ' + R().debug().level; await Q.use('door');
+    },
+    async dry() {
+      const ten = R().tenant, safe = () => Math.hypot(ten.x - G.x, ten.z - G.z);
+      for (const p of [{ x: 2.2, z: 2 }, { x: 2.2, z: -6.5 }, { x: 0, z: -7.6 }]) { await Q.walk(p); if (G.mode !== 'play') return 'caught going out ' + JSON.stringify(R().debug()); }
+      await Q.until(() => B.phase === 'open' && G.mode === 'play', 4000); await Q.use('key', { stay: true }); if (!G.hasKey) return 'no key at ' + G.x.toFixed(1) + ',' + G.z.toFixed(1);
+      const side = ten.x > 0 ? -2.2 : 2.2; for (const p of [{ x: side, z: G.z }, { x: side, z: 2.5 }, { x: 0, z: 3.6 }]) { await Q.walk(p); if (G.mode !== 'play') return 'caught coming back ' + JSON.stringify(R().debug()); }
+      note('forced blinks ' + R().debug().forced + ', tenant ' + safe().toFixed(1) + ' m at the end'); await Q.until(() => B.phase === 'open' && G.mode === 'play', 4000); await Q.use('door', { stay: true });
+    },
+    async echo() {
+      Q.goto({ x: -1.9, z: 2.6 }); await Q.blink(); Q.goto({ x: 0, z: .7 }); await Q.blink(); if (!R().debug().open[0]) return 'first gate shut ' + JSON.stringify(R().debug());
+      if (!await Q.walk({ x: 0, z: -.4 })) return 'could not pass gate one'; Q.goto({ x: 1.9, z: -2.2 }); await Q.blink(); Q.goto({ x: 0, z: -4.3 }); await Q.blink(); if (!R().debug().open[1]) return 'second gate shut ' + JSON.stringify(R().debug());
+      if (!await Q.walk({ x: 0, z: -5.4 })) return 'could not pass gate two'; await Q.use('door');
     }
   };
 })();

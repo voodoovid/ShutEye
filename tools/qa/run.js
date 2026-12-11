@@ -1,7 +1,7 @@
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const URL = process.env.URL || 'http://localhost:8765/index.html', OUT = process.env.OUT || require('path').join(require('os').tmpdir(), 'shuteye-qa');
 fs.mkdirSync(OUT, { recursive: true });
-const IDS = ['desk', 'kitchen', 'parlour', 'dining', 'hall', 'landing', 'linen', 'nine', 'stairs', 'attic', 'box', 'lamps', 'scales', 'gates', 'music', 'shelf', 'gallery', 'garden', 'turn', 'loop', 'twelve', 'drawers', 'boiler', 'lift', 'dark', 'settings', 'view', 'bridge', 'twin', 'ledger'];
+const IDS = ['desk','kitchen','parlour','dining','hall','landing','linen','nine','stairs','attic','box','lamps','scales','gates','music','shelf','wax','clocks','safe','books','pack','gallery','garden','hide','turn','warm','loop','twelve','drawers','count','boiler','lift','dark','small','portraits','watchers','prints','dry','settings','view','sun','sizes','bridge','tide','echo','paper','mirror','twin','ledger'];
 async function newPage(browser, opts) {
   const ctx = await browser.newContext(Object.assign({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' }, opts || {}));
   if (process.env.NOSENSOR !== '1') await ctx.addInitScript(() => { if (window.DeviceOrientationEvent) DeviceOrientationEvent.requestPermission = () => Promise.resolve('granted'); });
