@@ -607,6 +607,7 @@
   function onTilt(e) {
     if (e.beta == null || e.gamma == null) return;
     if (!G.sensor) { G.sensor = true; tiltState = 'on'; syncTilt(); }
+    if (G.opts.noTilt) { if (faceRaw) { faceRaw = false; faceT = now(); } return; } // switched off, for playing lying down with the phone held overhead
     // screen-down: beta swings round to +-180 with little roll. Leaves again a little earlier than it enters, so it does not flutter.
     const b = Math.abs(e.beta), g = Math.abs(e.gamma);
     const fd = faceRaw ? (b > 125 && g < 55) : (b > 145 && g < 40);
@@ -625,13 +626,13 @@
   }
   function howText() {
     return TOUCH
-      ? 'Drag to look. Tap the floor to walk, tap a thing to use it. To shut your eyes, ' + (G.sensor ? 'lay the screen face-down on the table. Or hold the eye, or lay your palm on the screen.' : 'hold the eye, or lay your palm on the screen.') + ' The House speaks only in the dark.'
+      ? 'Drag to look. Tap the floor to walk, tap a thing to use it. To shut your eyes, ' + (G.sensor && !G.opts.noTilt ? 'lay the phone face-down on the table. Or hold the eye, or lay your palm on the screen.' : 'hold the eye, or lay your palm on the screen.') + ' The House speaks only in the dark.'
       : 'Drag to look. Click the floor to walk, or use W A S D. Click a thing to use it. Hold Space to shut your eyes. The House speaks only in the dark.';
   }
   function syncTilt() {
     const b = $('optTilt'); if (!b) return;
-    b.textContent = { off: 'Turn on', asking: 'Asking', on: 'On', denied: 'Blocked', none: 'Not here' }[tiltState];
-    b.disabled = tiltState === 'on' || tiltState === 'none';
+    b.textContent = tiltState === 'on' && G.opts.noTilt ? 'Off' : { off: 'Turn on', asking: 'Asking', on: 'On', denied: 'Blocked', none: 'Not here' }[tiltState];
+    b.disabled = tiltState === 'none';
     $('how').textContent = howText();
   }
   // keep the screen awake: a sleeping device cannot open its eyes again
@@ -648,7 +649,7 @@
   }
   function startPlay() {
     document.body.classList.remove('veil'); document.body.classList.add('play'); G.mode = 'play';
-    if (G.ix === 0) { hint(TOUCH ? 'Drag to look around. Tap the floor to walk.' : 'Drag to look around. Click the floor to walk.', 7000); setTimeout(() => { if (G.mode === 'play' && room.id === 'desk' && room.n === 0) hint(!TOUCH ? 'Hold Space to shut your eyes.' : G.sensor ? 'Lay the screen face-down to shut your eyes. Or hold the eye.' : 'Hold the eye to shut your eyes.'); }, 9000); }
+    if (G.ix === 0) { hint(TOUCH ? 'Drag to look around. Tap the floor to walk.' : 'Drag to look around. Click the floor to walk.', 7000); setTimeout(() => { if (G.mode === 'play' && room.id === 'desk' && room.n === 0) hint(!TOUCH ? 'Hold Space to shut your eyes.' : G.sensor && !G.opts.noTilt ? 'Lay the phone face-down to shut your eyes. Or hold the eye.' : 'Hold the eye to shut your eyes.'); }, 9000); }
   }
   $('begin').addEventListener('click', () => {
     Snd.init(); initSensors(); Voice.unlock(); stayAwake(); Snd.box(.05, -1);
@@ -670,7 +671,7 @@
     const v = Voice.list(); if (!v.length) return; const c = Voice.chosen();
     G.opts.sysVoice = v[(v.indexOf(c) + 1) % v.length].name; syncOpts(); Voice.sample();
   });
-  $('optTilt').addEventListener('click', initSensors);
+  $('optTilt').addEventListener('click', () => { if (tiltState === 'on') { G.opts.noTilt = !G.opts.noTilt; save(); syncTilt(); } else initSensors(); });
   function syncGentle() { const on = gentle(); $('optGentle').textContent = on ? 'On' : 'Off'; $('gentleT').setAttribute('aria-pressed', on); $('gentleTS').textContent = on ? 'on: nothing jumps at you' : 'off: a few real frights'; }
   // Gentle: no stings, nothing creeps up while your eyes are shut, and at dawn the Lodger is itself again. Same rooms, same rule.
   function setGentle(v, inPlay) {
