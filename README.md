@@ -2,7 +2,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: twenty-eight rooms, six house rules. Current version: v2.5 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: thirty rooms, six house rules. Current version: v2.6 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -60,6 +60,13 @@ Four rooms slotted in among the others.
 
 - **Dark Room** (night): with your eyes open there is no light. For about two seconds after each blink the room is still visible, then it fades to black and you walk from memory. Key on a table in the far left corner, door in the far right, the Tenant somewhere between. Approach still holds, so looking at the key last brings it closer.
 - **Bridge** (dawn): a gap in the floor and three planks. A plank is kept only if it is within three metres and in view when your eyes shut; any other goes pale, then goes. Open your eyes standing on a plank that has gone and you fall back to the start.
+
+## Gates, a shelf, and more behind the doors (v2.6)
+
+- **Gate Room** (day): three gates in a row and three levers, each of which moves two gates, so levers alone can never raise all three. The odd one comes from the House: the gate you looked at last changes when your eyes shut.
+- **Sloping Shelf** (day), a phone puzzle: a brass ball on a pivoted shelf with a cup in it. Lean the phone left or right and the shelf leans with it (or tap an end of the shelf to press it down a notch). The ball only drops into the cup if it arrives slowly. Nothing happens here in the dark.
+- **Spare doors**: two new things behind them (the cat; somebody's coats and boots), spare doors in the Conservatory, Bridge, Long View, Gate Room and Sloping Shelf, and three more moths (sixteen in all).
+- **The Passage** has six more possible changes (eighteen in all).
 
 ## The House's voice
 
