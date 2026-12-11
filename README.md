@@ -6,6 +6,8 @@ A papercraft puzzle game. This is the Chapter 1 web prototype: three rooms, abou
 
 Play: https://voodoovid.github.io/ShutEye/
 
+One shift in three phases, one per room: **Day** (calm, you meet the Lodger, a paper crane), **Night** (the Lodger is the Tenant and the House stops being straight with you), **Dawn** (calm again, with small things wrong). The **Gentle** setting on the title screen and in the pause menu softens the frights: no stings, nothing creeps up while your eyes are shut, and at dawn the Lodger is itself again.
+
 On iPad or iPhone, open the link in Safari, tap Share, then "Add to Home Screen" to play full screen. Lay the device face-down to shut your eyes.
 
 Plain static files, no build step: `index.html`, `game.js` (engine, rooms, sound, voice), `art.js` (canvas-drawn paper textures), `three.min.js` (three.js r128).

@@ -5,7 +5,29 @@ window.Art = (function () {
   const INK = '#1d1712', BONE = '#e6dcc3', RUST = '#a2472a', GREEN = '#9bb34a', BRASS = '#c39a45', WOOD = '#8a5f3b', WOOD2 = '#6b4a2f';
 
   function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  function cv(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  // ---- skins. Every piece is drawn in the eerie (night) palette; the calm (morning) skin recolours it on the way to the paper.
+  let SK = 'eerie', FIG = 'torn', WR = 'holes', OPEN = false; // palette, who the tall figure is, how a wrong portrait looks, whether the wallpaper is watching
+  const CALM = {
+    '#1d1712': '#5a4e48', '#e6dcc3': '#fbf5e6', '#a2472a': '#e09a7c', '#9bb34a': '#9fc4a8', '#c39a45': '#e6c06a', '#8a5f3b': '#d2b089', '#6b4a2f': '#b89470',
+    '#cbbd99': '#f3ebd4', '#b9b08e': '#e3ecdd', '#c2ae8e': '#f3e4d8', '#5a3924': '#c3d5bd', '#3d2718': '#a3b99d', '#6a4329': '#d6bb96', '#6f4a2e': '#ecdcbc',
+    '#2b221b': '#7d8c9c', '#7d3520': '#e3a48c', '#3b2a1d': '#c9aa84', '#8f3f26': '#9cc0cf', '#7c341e': '#8db4c4', '#4a3320': '#c9aa84', '#3a4032': '#cfe0d8',
+    '#231b16': '#7d8c9c', '#cdb892': '#f3d9c0', '#d6caa9': '#f6eed8', '#7f9440': '#9fc4a8', '#6f7f3a': '#a9c8b0', '#7d8f42': '#b6d2bc', '#8a9c4a': '#c2dcc6', '#5d6a30': '#94b49c',
+    '#e9bf78': '#f8e0a6', '#b9aa88': '#f1e8d4', '#120e0b': '#75635a', '#4a433c': '#b08d68', '#141a24': '#bfe0f0', '#e9e2c4': '#fff0b0', '#9a6c44': '#e2c7a0',
+    '#2a2019': '#f8f2e2', '#d8ccae': '#fbf5e6', '#7a5334': '#d2b089'
+  };
+  const CALM_RGB = { '162,71,42': ['224,154,124', 1.4], '29,23,18': ['90,78,72', .6], '122,48,26': ['120,165,140', .8], '111,127,58': ['150,190,205', 1.3], '110,44,24': ['232,170,150', 1.4], '20,14,8': ['130,110,90', .7], '15,10,6': ['130,110,90', .6] };
+  function C(c) {
+    if (SK !== 'calm' || typeof c !== 'string') return c;
+    if (c[0] === '#') return CALM[c] || c;
+    const m = /^rgba\((\d+),(\d+),(\d+),([\d.]+)\)$/.exec(c); if (!m) return c;
+    const k = CALM_RGB[m[1] + ',' + m[2] + ',' + m[3]]; return k ? 'rgba(' + k[0] + ',' + Math.min(1, m[4] * k[1]).toFixed(3) + ')' : c;
+  }
+  function cv(w, h) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'), P = CanvasRenderingContext2D.prototype;
+    ['fillStyle', 'strokeStyle'].forEach(k => { const d = Object.getOwnPropertyDescriptor(P, k); Object.defineProperty(g, k, { get() { return d.get.call(g); }, set(v) { d.set.call(g, C(v)); } }); });
+    return c;
+  }
   function tex(c) { const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t; }
 
   function grain(g, w, h, r, k) {
@@ -78,11 +100,15 @@ window.Art = (function () {
     // motif: a small shut eye, stamped in rust
     g.strokeStyle = 'rgba(122,48,26,.55)'; g.lineWidth = 2; g.lineCap = 'round';
     for (let y = 30, row = 0; y < 330; y += 58, row++) for (let x = 48 + (row % 2) * 32; x < S; x += 64) {
+      if (OPEN && (row * 3 + Math.floor(x / 64)) % 7 === 2) { // at dawn a few of them have opened
+        g.beginPath(); g.moveTo(x - 11, y + 3); g.quadraticCurveTo(x, y - 7, x + 11, y + 3); g.quadraticCurveTo(x, y + 12, x - 11, y + 3); g.stroke();
+        g.fillStyle = 'rgba(122,48,26,.75)'; g.beginPath(); g.arc(x, y + 3, 3.2, 0, 7); g.fill(); continue;
+      }
       g.beginPath(); g.moveTo(x - 11, y); g.quadraticCurveTo(x, y + 9, x + 11, y); g.stroke();
       for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(x + k * 6, y + 5 - Math.abs(k)); g.lineTo(x + k * 8, y + 10 - Math.abs(k)); g.stroke(); }
     }
     // stains
-    for (let i = 0; i < 7; i++) { const x = r() * S, y = r() * 330, rr = 30 + r() * 80, gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, 'rgba(70,45,20,.16)'); gr.addColorStop(.8, 'rgba(70,45,20,.07)'); gr.addColorStop(1, 'rgba(70,45,20,0)'); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
+    if (SK !== 'calm') for (let i = 0; i < 7; i++) { const x = r() * S, y = r() * 330, rr = 30 + r() * 80, gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, 'rgba(70,45,20,.16)'); gr.addColorStop(.8, 'rgba(70,45,20,.07)'); gr.addColorStop(1, 'rgba(70,45,20,0)'); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
     // wainscot
     g.fillStyle = '#5a3924'; g.fillRect(0, 340, S, S - 340);
     g.fillStyle = BONE; g.fillRect(0, 334, S, 7); g.fillStyle = 'rgba(29,23,18,.6)'; g.fillRect(0, 341, S, 2);
@@ -99,7 +125,7 @@ window.Art = (function () {
   function floor(seed) {
     const S = 512, c = cv(S, S), g = c.getContext('2d'), r = rng(seed || 5);
     for (let x = 0; x < S; x += 64) {
-      const v = 96 + Math.floor(r() * 26); g.fillStyle = 'rgb(' + (v + 22) + ',' + (v - 8) + ',' + (v - 42) + ')'; g.fillRect(x, 0, 64, S);
+      const v = 96 + Math.floor(r() * 26); g.fillStyle = SK === 'calm' ? 'rgb(' + (v + 124) + ',' + (v + 104) + ',' + (v + 72) + ')' : 'rgb(' + (v + 22) + ',' + (v - 8) + ',' + (v - 42) + ')'; g.fillRect(x, 0, 64, S);
       g.fillStyle = 'rgba(29,23,18,.75)'; g.fillRect(x, 0, 2.5, S);
       const yo = r() * S; g.fillRect(x, yo, 64, 2.5); g.fillRect(x, (yo + 256) % S, 64, 2);
       g.fillStyle = 'rgba(29,23,18,.6)'; g.beginPath(); g.arc(x + 10, yo + 9, 2, 0, 7); g.arc(x + 54, yo + 9, 2, 0, 7); g.fill();
@@ -186,9 +212,10 @@ window.Art = (function () {
     poly(g, [[44, 78], [50, 90], [56, 78]], BONE, 1);
     circ(g, 50, 56, 17, '#cdb892', 1.3, INK, 22);
     poly(g, [[32, 52], [35, 34], [50, 28], [65, 34], [68, 52], [62, 42], [50, 38], [38, 42]], '#231b16', 1);
-    line(g, 46, 70, 54, 70, 1.2);
-    if (wrong) hole(g, () => { circ(g, 43, 56, 4.6, '#000', 0); circ(g, 57, 56, 4.6, '#000', 0); });
-    else { circ(g, 43, 56, 1.5, INK, 0); circ(g, 57, 56, 1.5, INK, 0); line(g, 39, 51, 47, 52, 1); line(g, 53, 52, 61, 51, 1); }
+    if (SK === 'calm') { g.beginPath(); g.moveTo(45, 69); g.quadraticCurveTo(50, 73, 55, 69); g.strokeStyle = INK; g.lineWidth = 1.2; g.stroke(); } else line(g, 46, 70, 54, 70, 1.2);
+    if (wrong && WR === 'asleep') { [43, 57].forEach(x => { g.beginPath(); g.moveTo(x - 4, 55); g.quadraticCurveTo(x, 59, x + 4, 55); g.strokeStyle = INK; g.lineWidth = 1.2; g.stroke(); }); } // dozed off
+    else if (wrong) hole(g, () => { circ(g, 43, 56, 4.6, '#000', 0); circ(g, 57, 56, 4.6, '#000', 0); });
+    else { circ(g, 43, 56, 1.5, INK, 0); circ(g, 57, 56, 1.5, INK, 0); if (SK === 'calm') { line(g, 39, 50.5, 47, 50, 1); line(g, 53, 50, 61, 50.5, 1); } else { line(g, 39, 51, 47, 52, 1); line(g, 53, 52, 61, 51, 1); } }
   }, { seed: seed || 15, pad: 3, bw: 1.4 });
 
   const clock = () => cut(.5, .5, (g) => {
@@ -221,7 +248,7 @@ window.Art = (function () {
   const bills = () => cut(.38, .3, (g, H) => {
     [[8, 16, -.08], [12, 10, .06], [6, 4, -.02]].forEach((p, i) => {
       g.save(); g.translate(p[0], p[1]); g.rotate(p[2]); rect(g, 0, 0, 80, H - 22, i === 2 ? BONE : '#d6caa9', 1);
-      if (i === 2) { g.fillStyle = RUST; g.font = 'bold 9px Georgia,serif'; g.fillText('PAST DUE', 8, 14); for (let y = 22; y < H - 30; y += 6) line(g, 8, y, 60 + (y % 12), y, .7, 'rgba(29,23,18,.5)'); }
+      if (i === 2) { g.fillStyle = RUST; g.font = 'bold 9px Georgia,serif'; g.fillText(SK === 'calm' ? 'WITH THANKS' : 'PAST DUE', 8, 14); for (let y = 22; y < H - 30; y += 6) line(g, 8, y, 60 + (y % 12), y, .7, 'rgba(29,23,18,.5)'); }
       g.restore();
     });
   }, { seed: 20, den: 420, bw: 1.6 });
@@ -248,12 +275,14 @@ window.Art = (function () {
     for (let y = 9; y < H; y += 9) { line(g, 4, y, 96, y, .7, 'rgba(29,23,18,.45)'); for (let x = 4 + ((y / 9) % 2) * 8; x < 96; x += 16) line(g, x, y, x, y + 9, .7, 'rgba(29,23,18,.45)'); }
     poly(g, [[24, H], [24, 40], [34, 28], [66, 28], [76, 40], [76, H]], '#120e0b', 1.4);
     poly(g, [[32, H], [38, H - 6], [50, H - 9], [63, H - 5], [68, H]], '#4a433c', .8);
+    if (SK === 'calm') { poly(g, [[38, H - 6], [41, H - 20], [45, H - 13], [50, H - 30], [55, H - 14], [59, H - 22], [62, H - 6]], '#f2a25c', .8); poly(g, [[44, H - 7], [47, H - 15], [50, H - 21], [54, H - 13], [56, H - 7]], '#ffe08a', 0); }
     hatch(g, 6, 12, 88, H - 14, 60, r, .2);
   }, { seed: 24, pad: 2, bw: 1 });
 
   const windowMoon = () => cut(1.15, 1.6, (g, H) => {
     rect(g, 0, 0, 100, H, '#3b2a1d', 1.4); rect(g, 7, 7, 86, H - 14, '#141a24', 1);
-    circ(g, 62, 42, 15, '#e9e2c4', 1); circ(g, 57, 38, 3, 'rgba(29,23,18,.15)', 0); circ(g, 66, 47, 2, 'rgba(29,23,18,.15)', 0);
+    if (SK === 'calm') { circ(g, 64, 36, 13, '#fff0b0', 0); [[30, 60, 9], [39, 57, 11], [49, 61, 8], [66, 96, 8], [75, 93, 10], [84, 97, 7]].forEach(c => circ(g, c[0], c[1], c[2], '#ffffff', 0)); poly(g, [[7, H - 7], [7, 118], [30, 104], [52, 116], [74, 102], [93, 114], [93, H - 7]], '#b9d6b4', .8); }
+    else { circ(g, 62, 42, 15, '#e9e2c4', 1); circ(g, 57, 38, 3, 'rgba(29,23,18,.15)', 0); circ(g, 66, 47, 2, 'rgba(29,23,18,.15)', 0); }
     line(g, 50, 7, 50, H - 7, 3, '#3b2a1d'); line(g, 7, H / 2, 93, H / 2, 3, '#3b2a1d');
     poly(g, [[7, 7], [30, 7], [22, 60], [16, H - 7], [7, H - 7]], '#7d3520', 1.2); poly(g, [[93, 7], [70, 7], [78, 60], [84, H - 7], [93, H - 7]], '#7d3520', 1.2);
   }, { seed: 25, pad: 2, bw: 1 });
@@ -275,7 +304,26 @@ window.Art = (function () {
   }, { seed: 28, pad: 2, bw: 1, den: 150 });
 
   // The Tenant: torn, not cut, from ruled green ledger paper. No ink outline. Two holes for eyes.
-  const tenant = () => cut(.92, 2.12, (g, H, r) => {
+  // The Lodger (calm skin): a tall crane, folded, not torn, from pale patterned paper. One sleepy shut eye.
+  const lodger = () => cut(.92, 2.12, (g, H) => {
+    const PA = '#fdf9ee', PB = '#e8eef0', PC = '#d9e6ea', LN = '#8a8f9c';
+    [[44, 150, 42, 224], [57, 150, 59, 224]].forEach(l => { poly(g, [[l[0] - 1.6, l[1]], [l[0] + 1.6, l[1]], [l[2] + 1.2, l[3]], [l[2] - 1.2, l[3]]], '#e6c06a', .8, LN); poly(g, [[l[2] - 8, l[3] + 4], [l[2], l[3] - 3], [l[2] + 8, l[3] + 4]], '#e6c06a', .8, LN); });
+    poly(g, [[70, 118], [96, 150], [72, 152]], PC, 1.1, LN);                                         // tail
+    poly(g, [[20, 122], [48, 98], [78, 112], [84, 146], [62, 160], [36, 158]], PA, 1.2, LN);          // body
+    poly(g, [[34, 118], [72, 110], [88, 156], [52, 150]], PB, 1.1, LN);                               // folded wing
+    line(g, 34, 118, 88, 156, .7, LN); line(g, 52, 150, 72, 110, .7, LN); line(g, 20, 122, 62, 160, .6, 'rgba(138,143,156,.6)');
+    poly(g, [[36, 120], [50, 99], [57, 34], [48, 26], [45, 62]], PA, 1.2, LN);                        // neck
+    line(g, 50, 99, 51, 30, .6, 'rgba(138,143,156,.7)');
+    poly(g, [[48, 26], [52, 9], [62, 17], [57, 34]], PA, 1.2, LN);                                    // head
+    poly(g, [[52, 9], [62, 17], [58, 8]], '#e09a7c', .9, LN);                                         // crown
+    poly(g, [[49, 13], [26, 27], [50, 23]], '#7d8c9c', .9, LN);                                       // beak
+    g.beginPath(); g.moveTo(52, 19); g.quadraticCurveTo(54.5, 22, 57, 19); g.strokeStyle = '#5a4e48'; g.lineWidth = 1; g.stroke();
+    g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(120,160,190,.5)';
+    for (let y = 104; y < 160; y += 7) for (let x = 22 + (y % 14 ? 3.5 : 0); x < 96; x += 7) { g.beginPath(); g.arc(x, y, .9, 0, 7); g.fill(); }
+    g.restore();
+  }, { seed: 98, pad: 4, bw: 1.8 });
+
+  const tenantTorn = () => cut(.92, 2.12, (g, H, r) => {
     const body = torn([[27, H], [29, 120], [31, 50], [41, 43], [46, 40], [54, 40], [60, 43], [70, 50], [72, 120], [75, H]], r, 1.3, 3);
     const armL = torn([[31, 50], [22, 56], [15, 124], [11, 158], [13, 178], [15, 160], [17, 181], [19, 160], [21, 178], [23, 156], [26, 120], [30, 70]], r, 1.0, 3);
     const armR = torn([[70, 50], [79, 56], [86, 128], [89, 160], [87, 181], [85, 162], [83, 184], [81, 162], [79, 180], [77, 158], [74, 122], [71, 70]], r, 1.0, 3);
@@ -292,6 +340,7 @@ window.Art = (function () {
     g.restore();
     hole(g, () => { circ(g, 46, 21, 2.7, '#000', 0); circ(g, 57, 20, 3.2, '#000', 0, null, 2.6); });
   }, { seed: 99, border: false, pad: 4 });
+  const tenant = () => FIG === 'lodger' ? lodger() : tenantTorn();
 
   // Ledger glyph for the Approach rule: a shut eye, and a thing that has come closer. No words.
   function approachGlyph(c) {
@@ -303,5 +352,5 @@ window.Art = (function () {
     g.beginPath(); g.moveTo(78, 30); g.lineTo(69, 30); g.moveTo(73, 26); g.lineTo(69, 30); g.lineTo(73, 34); g.stroke();
   }
 
-  return { rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, approachGlyph, BONE, INK, RUST, GREEN };
+  return { setSkin(k, o) { o = o || {}; SK = k === 'calm' ? 'calm' : 'eerie'; FIG = o.fig || (SK === 'calm' ? 'lodger' : 'torn'); WR = o.wrong || (SK === 'calm' ? 'asleep' : 'holes'); OPEN = !!o.open; }, col: C, lodger, rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, approachGlyph, BONE, INK, RUST, GREEN };
 })();
