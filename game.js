@@ -4,7 +4,7 @@
   const T = THREE, A = window.Art, $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const now = () => performance.now() / 1000;
-  const VERSION = 'v1.8.1';   // shown in the game; bump on every release
+  const VERSION = 'v1.9';   // shown in the game; bump on every release
   const TOUCH = window.matchMedia && matchMedia('(pointer:coarse)').matches;
 
   // ------------------------------------------------------------------ state
@@ -196,7 +196,7 @@
         const L = I && I.lines[text], ac = Snd.ctx; if (!L) this.missed.push(text);
         if (!L || !ac || !bufs[L[0]]) { if (L) need(L[0]); return false; }
         if (ac.state !== 'running') { Snd.wake(); return false; }
-        stop(); const s = ac.createBufferSource(); s.buffer = bufs[L[0]]; s.playbackRate.value = light() ? 1 : .93; s.connect(Snd.voiceOut());
+        stop(); const s = ac.createBufferSource(); s.buffer = bufs[L[0]]; s.playbackRate.value = light() ? 1 : .96; s.connect(Snd.voiceOut());
         s.onended = () => { if (cur === s) { cur = null; onend(); } }; s.start(0, Math.max(0, L[1] - .03), L[2] + .08); cur = s; this.played++;
         const t0 = ac.currentTime; setTimeout(() => { if (cur === s && ac.currentTime - t0 < .1) { stop(); this.stalled++; if (stalled) stalled(text); } }, 450);   // started, but the clock is not moving: nothing is coming out
         return true;
@@ -1270,11 +1270,11 @@
   $('btnLedger').addEventListener('click', () => { $('btnLedger').classList.remove('new'); drawLedger(); G.mode = 'pause'; overlay('ledger', true); });
   document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { overlay(b.dataset.close, false); G.noteOpen = false; G.mode = 'play'; }));
   function syncOpts() {
-    $('optSound').textContent = G.opts.sound ? 'On' : 'Off'; $('optRec').textContent = !Rec.ok ? 'None' : G.opts.rec !== false ? 'On' : 'Off'; $('optSub').textContent = G.opts.sub ? 'On' : 'Off';
+    $('optSound').textContent = G.opts.sound ? 'On' : 'Off'; $('optRec').textContent = !Rec.ok || G.opts.rec === false ? 'Phone' : 'Natural'; $('optSub').textContent = G.opts.sub ? 'On' : 'Off';
     const sv = Voice.chosen(); $('optVoice').textContent = Voice.claude ? G.opts.voice[0].toUpperCase() + G.opts.voice.slice(1) : sv ? sv.name.replace(/\s*\(.*$/, '').slice(0, 12) : 'None'; document.body.classList.toggle('nosub', !G.opts.sub); Snd.setOn(G.opts.sound); save();
   }
   $('optSound').addEventListener('click', () => { G.opts.sound = !G.opts.sound; syncOpts(); });
-  $('optRec').addEventListener('click', () => { if (!Rec.ok) return; G.opts.rec = G.opts.rec === false; syncOpts(); if (G.opts.rec) Voice.sample(true); });
+  $('optRec').addEventListener('click', () => { if (!Rec.ok) return; G.opts.rec = G.opts.rec === false; syncOpts(); Rec.stop(); Voice.sample(G.opts.rec); });
   $('optSub').addEventListener('click', () => { G.opts.sub = !G.opts.sub; syncOpts(); });
   $('optVoice').addEventListener('click', () => {
     if (Voice.claude) { const v = ['airy', 'buttery', 'glassy', 'rounded']; G.opts.voice = v[(v.indexOf(G.opts.voice) + 1) % v.length]; syncOpts(); return; }

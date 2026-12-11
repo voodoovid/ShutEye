@@ -2,7 +2,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: two floors, eleven rooms, five house rules. Current version: v1.8.1 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: two floors, eleven rooms, five house rules. Current version: v1.9 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -25,7 +25,9 @@ Through the Long Hall the shift goes on upstairs, and each room there runs on a 
 
 ## The House's voice
 
-The House's lines are pre-rendered (`tools/voice.js`, needs ffmpeg with libflite and libmp3lame) into one audio file per room under `voice/`, indexed by `voice/lines.js`, and played through Web Audio with its own gain and limiter so it carries on a phone speaker. Run `node tools/voice.js` after changing any spoken line. A line with no recording, or a room whose audio has not arrived yet, falls back to the device's speech voice; the pause menu can switch the recorded voice off. The synthesiser is one function (`SYNTH`) in that tool, so a better voice can be dropped in without touching the game.
+The House's lines are pre-rendered by `tools/voice.js` with a neural voice (Piper, the VCTK British set, speaker p254, a deep southern English man), then roughened ("gravel"), given a little room echo and made loud, into one audio file per room under `voice/`, indexed by `voice/lines.js`. They play through Web Audio with their own gain and limiter so they carry on a phone speaker. Run `node tools/voice.js` after changing any spoken line (needs ffmpeg with libmp3lame and rubberband, `pip install piper-tts`, and the model files in `tools/models/`; the tool's header says where to get them). `GRAVEL=0|1|2` sets how rough it is (1 ships); `VOICE=flite` renders the old v1.8 synthetic voice. A line with no recording, or one that cannot play, falls back to the phone's own speech voice, and the pause menu row "House voice" switches between Natural (recorded) and Phone (the original device voice).
+
+Voice credit: built with Piper from the CSTR VCTK Corpus (University of Edinburgh, CC BY 4.0), modified.
 
 Made for iPhone first, held upright in one hand: open the link in Safari, tap Share, then "Add to Home Screen" to play full screen. Lay the phone face-down to shut your eyes. iPad and desktop also work.
 
