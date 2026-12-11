@@ -4,7 +4,7 @@
   const T = THREE, A = window.Art, $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const now = () => performance.now() / 1000;
-  const VERSION = 'v1.8.1';   // shown in the game; bump on every release
+  const VERSION = 'v1.9';   // shown in the game; bump on every release
   const TOUCH = window.matchMedia && matchMedia('(pointer:coarse)').matches;
 
   // ------------------------------------------------------------------ state
@@ -91,6 +91,7 @@
 
   // ------------------------------------------------------------------ sound (all synthesised)
   const Snd = (function () {
+    const MIX = .4, DUCK = .6;   // music and effects sit permanently under the House's voice (about 8 dB down); while it speaks they only dip a little more
     let ac = null, master, duckG, noise, ambGain, busE, busC, padGain, duckT = 0;
     const bedE = () => !light() ? 1 : fright() ? .3 : 0; // at dawn the night's hum has not quite left
     // iOS stops the audio clock whenever a system sheet comes up (the motion-sensor question, a call, the app switcher) and does not always start it again
@@ -100,7 +101,7 @@
     function init() {
       if (ac) { wakeAudio(); return; }
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      ac = new AC(); ac.onstatechange = () => { if (ac.state !== 'running' && !document.hidden) setTimeout(wakeAudio, 250); }; master = ac.createGain(); master.gain.value = G.opts.sound ? .9 : 0;
+      ac = new AC(); ac.onstatechange = () => { if (ac.state !== 'running' && !document.hidden) setTimeout(wakeAudio, 250); }; master = ac.createGain(); master.gain.value = G.opts.sound ? MIX : 0;
       const comp = ac.createDynamicsCompressor(); duckG = ac.createGain(); master.connect(duckG); duckG.connect(comp); comp.connect(ac.destination);
       const len = ac.sampleRate * 2; noise = ac.createBuffer(1, len, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       const s = ac.createBufferSource(); s.buffer = noise; s.loop = true; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 170;
@@ -143,9 +144,9 @@
       // the recorded voice has its own way out: well above everything else, never ducked, with a limiter so it can be pushed hard
       voiceOut() { if (!vOut) { vOut = ac.createGain(); vOut.gain.value = 2.2; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 4; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .15; vOut.connect(lim); lim.connect(ac.destination); } return vOut; },
       // while the House is speaking, everything else drops well back so the voice carries. secs is a backstop in case the device never says it has finished.
-      duck(v, secs) { clearTimeout(duckT); if (!ac) return; duckG.gain.setTargetAtTime(v ? .16 : 1, ac.currentTime, v ? .06 : .35); if (v) duckT = setTimeout(() => this.duck(false), (secs || 6) * 1000); },
+      duck(v, secs) { clearTimeout(duckT); if (!ac) return; duckG.gain.setTargetAtTime(v ? DUCK : 1, ac.currentTime, v ? .06 : .35); if (v) duckT = setTimeout(() => this.duck(false), (secs || 6) * 1000); },
       flick(pan) { nz({ dur: .14, f0: 2100, f1: 900, q: 1.2, gain: .06, pan }); },
-      setOn(v) { if (ac) master.gain.setTargetAtTime(v ? .9 : 0, ac.currentTime, .05); },
+      setOn(v) { if (ac) master.gain.setTargetAtTime(v ? MIX : 0, ac.currentTime, .05); },
       setSkin() { if (!ac) return; busE.gain.setTargetAtTime(bedE(), ac.currentTime, .4); busC.gain.setTargetAtTime(light() ? 1 : 0, ac.currentTime, .4); },
       dark(v) { if (ac) { ambGain.gain.setTargetAtTime(v ? .6 : .22, ac.currentTime, .25); padGain.gain.setTargetAtTime(v ? 1 : .55, ac.currentTime, .9); } },
       slide(pan, d) { const g = near(d) * (light() ? .32 : .55); nz({ dur: .78, f0: 650, f1: 2700, q: .9, gain: g, pan, rough: 26 }); for (let k = 0; k < 5; k++) nz({ t: .45 + Math.random() * .45, dur: .03, type: 'highpass', f0: 3400, gain: g * .5, pan }); },
@@ -181,7 +182,7 @@
   function buzz(p) { try { navigator.vibrate && navigator.vibrate(fright() ? p : 15); } catch (e) { } }
 
   // ------------------------------------------------------------------ the House's voice: heard only in the dark
-  // Recorded lines (voice/lines.js, made by tools/voice.js): one audio file per room, fetched as the room is folded, played through Web Audio.
+  // Recorded lines: not shipped since v1.9 (Thomas prefers the phone's own voice), so Rec.ok is false and everything below is dormant. tools/voice.js can still make them (voice/lines.js): one audio file per room, fetched as the room is folded, played through Web Audio.
   const Rec = (function () {
     const I = window.ShutEyeVoice || null, bufs = {}, wait = {}; let cur = null, want = [];
     function need(g) {
@@ -196,7 +197,7 @@
         const L = I && I.lines[text], ac = Snd.ctx; if (!L) this.missed.push(text);
         if (!L || !ac || !bufs[L[0]]) { if (L) need(L[0]); return false; }
         if (ac.state !== 'running') { Snd.wake(); return false; }
-        stop(); const s = ac.createBufferSource(); s.buffer = bufs[L[0]]; s.playbackRate.value = light() ? 1 : .93; s.connect(Snd.voiceOut());
+        stop(); const s = ac.createBufferSource(); s.buffer = bufs[L[0]]; s.playbackRate.value = light() ? 1 : .96; s.connect(Snd.voiceOut());
         s.onended = () => { if (cur === s) { cur = null; onend(); } }; s.start(0, Math.max(0, L[1] - .03), L[2] + .08); cur = s; this.played++;
         const t0 = ac.currentTime; setTimeout(() => { if (cur === s && ac.currentTime - t0 < .1) { stop(); this.stalled++; if (stalled) stalled(text); } }, 450);   // started, but the clock is not moving: nothing is coming out
         return true;
@@ -1270,11 +1271,11 @@
   $('btnLedger').addEventListener('click', () => { $('btnLedger').classList.remove('new'); drawLedger(); G.mode = 'pause'; overlay('ledger', true); });
   document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { overlay(b.dataset.close, false); G.noteOpen = false; G.mode = 'play'; }));
   function syncOpts() {
-    $('optSound').textContent = G.opts.sound ? 'On' : 'Off'; $('optRec').textContent = !Rec.ok ? 'None' : G.opts.rec !== false ? 'On' : 'Off'; $('optSub').textContent = G.opts.sub ? 'On' : 'Off';
+    $('optSound').textContent = G.opts.sound ? 'On' : 'Off'; $('optRec').textContent = !Rec.ok || G.opts.rec === false ? 'Phone' : 'Natural'; $('optSub').textContent = G.opts.sub ? 'On' : 'Off';
     const sv = Voice.chosen(); $('optVoice').textContent = Voice.claude ? G.opts.voice[0].toUpperCase() + G.opts.voice.slice(1) : sv ? sv.name.replace(/\s*\(.*$/, '').slice(0, 12) : 'None'; document.body.classList.toggle('nosub', !G.opts.sub); Snd.setOn(G.opts.sound); save();
   }
   $('optSound').addEventListener('click', () => { G.opts.sound = !G.opts.sound; syncOpts(); });
-  $('optRec').addEventListener('click', () => { if (!Rec.ok) return; G.opts.rec = G.opts.rec === false; syncOpts(); if (G.opts.rec) Voice.sample(true); });
+  $('optRec').addEventListener('click', () => { if (!Rec.ok) return; G.opts.rec = G.opts.rec === false; syncOpts(); Rec.stop(); Voice.sample(G.opts.rec); });
   $('optSub').addEventListener('click', () => { G.opts.sub = !G.opts.sub; syncOpts(); });
   $('optVoice').addEventListener('click', () => {
     if (Voice.claude) { const v = ['airy', 'buttery', 'glassy', 'rounded']; G.opts.voice = v[(v.indexOf(G.opts.voice) + 1) % v.length]; syncOpts(); return; }

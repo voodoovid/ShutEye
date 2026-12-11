@@ -2,7 +2,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: two floors, eleven rooms, five house rules. Current version: v1.8.1 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: two floors, eleven rooms, five house rules. Current version: v1.9 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -25,7 +25,7 @@ Through the Long Hall the shift goes on upstairs, and each room there runs on a 
 
 ## The House's voice
 
-The House's lines are pre-rendered (`tools/voice.js`, needs ffmpeg with libflite and libmp3lame) into one audio file per room under `voice/`, indexed by `voice/lines.js`, and played through Web Audio with its own gain and limiter so it carries on a phone speaker. Run `node tools/voice.js` after changing any spoken line. A line with no recording, or a room whose audio has not arrived yet, falls back to the device's speech voice; the pause menu can switch the recorded voice off. The synthesiser is one function (`SYNTH`) in that tool, so a better voice can be dropped in without touching the game.
+The House speaks with the phone's own speech voice (a British male voice such as Daniel where the phone has one), slowed and, at night, pitched down. Recorded voices were tried in v1.8 (flite) and in a v1.9 draft (Piper neural voice) and rejected, so no recordings ship. `tools/voice.js` can still render them, and the game plays them if `voice/lines.js` is loaded again and added back to `FILES` in `tools/stamp.js`. Because a page cannot make the phone's speech louder, music and effects are mixed well under it instead (`MIX` and `DUCK` in `game.js`).
 
 Made for iPhone first, held upright in one hand: open the link in Safari, tap Share, then "Add to Home Screen" to play full screen. Lay the phone face-down to shut your eyes. iPad and desktop also work.
 
@@ -35,4 +35,4 @@ Plain static files, no build step: `index.html`, `game.js` (engine, rooms, sound
 
 Open copies of the game update themselves. Every push to `main` runs `.github/workflows/stamp.yml`, which runs `tools/stamp.js` to write `version.json` (a fingerprint of every shipped file). `update.js` fetches that file every 15 seconds while the game is visible, and whenever it comes back to the front. When the fingerprint changes it downloads the new files, checks them against the stamp, and reloads at a safe moment: at once on the title or end screen, otherwise in the dark between rooms, with progress saved. Mid-room, the pause menu also offers an Update button. The pause menu shows the running build.
 
-Do not edit `version.json` by hand. If you add a shipped file, add it to `FILES` in `tools/stamp.js`. The voice audio is the exception: each file is named by its own hash and listed in `voice/lines.js`, which is stamped.
+Do not edit `version.json` by hand. If you add a shipped file, add it to `FILES` in `tools/stamp.js`.
