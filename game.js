@@ -543,16 +543,16 @@
     deco(g, art('deskLamp'), -1.75, 1.09, -1.6, 0, true); odd(R, deco(g, art('bell'), .6, 1.09, -1.45, 0, true), { spots: [[.6, 1.09, -1.45, 0], [-.9, 1.09, -1.5, 0]] }); odd(R, deco(g, art('bills'), 1.55, 1.09, -1.6, -.1, true));
     deco(g, art('keyBoard'), -.5, 1.5, -3.97);
     odd(R, deco(g, art('clock'), 1.75, 1.95, -3.97), { spots: [[1.75, 1.95, -3.97, 0], [2.97, 1.95, 1.2, -H]] });
-    odd(R, deco(g, art('portrait', G.wrong ? 1 : 0), -2.25, 1.55, -3.97), { spots: [[-2.25, 1.55, -3.97, 0], [-2.97, 1.55, 1.3, H]] });
-    odd(R, deco(g, art('portrait', G.wrong ? 1 : 0), 2.97, 1.55, 2.4, -H), { off: true });
+    odd(R, deco(g, art('portrait', G.wrong ? 1 : 0), -2.25, 1.55, -3.97), { spots: [[-2.25, 1.55, -3.97, 0], [-2.97, 1.55, 1.62, H]] });
+    odd(R, deco(g, art('portrait', G.wrong ? 1 : 0), 2.97, 1.55, -.85, -H), { off: true });
     odd(R, deco(g, art('chair'), -1.7, 0, -2.7, .5, true), { off: true });        // behind the desk, where nobody can walk
     odd(R, deco(g, art('coatStand'), 2.3, 0, -3.1, -.2, true), { off: true });
     odd(R, deco(g, art('door', 1), 0, 0, 3.37, Math.PI), { shy: true, spots: [[-1.3, 0, 3.37, Math.PI], [1.4, 0, 3.37, Math.PI]] });   // a door in the wall behind you, when you are not looking
     const W = walls(g, -3, 3, -4, 3.4);
-    secret(R, odd(R, W.e(art('door', 0), -.1, 0), { off: true, spots: [[2.97, 0, 2.1, -H], [-2.97, 0, .4, H]] }), 'moth', 'desk');
+    secret(R, odd(R, W.e(art('door', 0), -.1, 0), { off: true, spots: [[2.97, 0, 2.1, -H], [-2.97, 0, .1, H]] }), 'moth', 'desk');
     W.n(art('pigeonholes'), .85, 1.2); deco(g, art('telephone'), -.45, 1.09, -1.5, .2, true); odd(R, deco(g, art('books'), 2.35, 1.09, -1.55, -.2, true)); odd(R, deco(g, art('vase'), -2.55, 1.09, -1.6, 0, true), { spots: [[-2.55, 1.09, -1.6, 0], [1.05, 1.09, -1.55, 0]] });
     W.w(art('bookshelf'), -2.9, 0); deco(g, art('longClock', 2), 2.55, 0, -3.93, 0, true); glow(g, -1.75, 1.42, -1.5, 1.5);
-    odd(R, W.w(art('picture', 0), .55, 1.6), { flip: true }); W.w(art('mirror'), 2.3, 1.3); W.e(art('noticeboard'), .1, 1.25); odd(R, W.e(art('picture', 4), 1.2, 1.2), { flip: true }); W.e(art('sconce'), 3.05, 1.7); glow(g, 2.9, 2.0, 3.05, 1.0);
+    odd(R, W.w(art('picture', 0), .95, 1.6), { flip: true }); W.w(art('mirror'), 2.3, 1.3); W.e(art('noticeboard'), .1, 1.25); odd(R, W.e(art('picture', 4), 1.2, 1.2), { flip: true }); W.e(art('sconce'), 3.05, 1.7); glow(g, 2.9, 2.0, 3.05, 1.0);
     W.s(art('windowMoon'), -2.38, .95); W.s(art('windowMoon'), 2.38, .95); W.s(art('coatHooks'), .05, 1.0); odd(R, W.s(art('picture', 1), -1.0, 1.5), { flip: true });
     deco(g, art('umbrellas'), -.75, 0, 3.28, 2.9, true); deco(g, art('plant'), .85, 0, 3.26, 3.3); deco(g, art('boots'), 2.78, 0, -.6, -.5); deco(g, art('plant', 1), -2.75, 0, -3.5, .3);
     lay(g, art('letters'), -.5, .012, 2.75, .5); const pl = hanging(art('pendant'), 2.4); pl.position.set(0, 0, .3); g.add(pl); glow(g, 0, 2.45, .3, 1.5);
@@ -597,9 +597,9 @@
     odd(R, deco(g, art('windowMoon'), 3.47, .95, 1.1, -H), { spots: [[3.47, .95, 1.1, -H], [-1.6, .95, 3.97, Math.PI], [-3.47, .95, 2.3, H]] });
     odd(R, deco(g, pt(), -2.1, 1.55, -2.97), { flip: true }); const clockM = deco(g, art('clock', 9), 2.2, 1.95, -2.97);
     // the pictures breed in the dark
-    [[-3.47, 1.55, 2.2, H], [3.47, 1.55, -1.3, -H], [1.5, 1.55, 3.97, Math.PI], [0, 1.55, 3.97, Math.PI], [-1.9, 1.55, 3.97, Math.PI], [1.2, 1.55, -2.97, 0]].forEach(q => odd(R, deco(g, pt(), q[0], q[1], q[2], q[3]), { off: true, flip: true }));
+    [[-3.47, 1.55, 2.2, H], [3.47, 1.55, -1.3, -H], [1.75, 1.55, 3.97, Math.PI], [-.15, 1.55, 3.97, Math.PI], [-1.9, 1.55, 3.97, Math.PI], [1.2, 1.55, -2.97, 0]].forEach(q => odd(R, deco(g, pt(), q[0], q[1], q[2], q[3]), { off: true, flip: true }));
     const side = deco(g, art('armchair'), 2.6, 1.9, 3.96, Math.PI); side.rotation.z = H; odd(R, side, { off: true });   // an armchair, sat on the wall
-    secret(R, odd(R, deco(g, art('door', 2), -3.47, 0, -1.9, H), { off: true, spots: [[-3.47, 0, -1.9, H], [3.47, 0, 2.6, -H], [.4, 0, 3.97, Math.PI]] }), 'moth', 'parlour');   // a door where there was wallpaper
+    secret(R, odd(R, deco(g, art('door', 2), -3.47, 0, -2.4, H), { off: true, spots: [[-3.47, 0, -2.4, H], [3.47, 0, 3.25, -H], [.72, 0, 3.97, Math.PI]] }), 'moth', 'parlour');   // a door where there was wallpaper
     odd(R, deco(g, art('tenant'), 0, 0, 0, 0, true), { shy: true, fig: true, spots: [[-3.3, 0, 3.8, 2.4], [3.3, 0, 3.8, -2.4], [3.3, 0, -2.8, -.8], [-3.3, 0, -2.8, .8]] });   // a second one, in the corner of your eye
     const W = walls(g, -3.5, 3.5, -5.6, 4);
     W.e(art('bookshelf', 2), -.3, 0); deco(g, art('sofa'), -1.3, 0, 3.93, Math.PI, true); deco(g, art('sideboard'), 2.2, 0, -2.94, 0, true);
@@ -660,8 +660,8 @@
     const edge = new T.Mesh(new T.PlaneGeometry(2.6, .34), mat(Tex.torn, { alphaTest: .5 })); edge.rotation.x = -Math.PI / 2; edge.position.set(0, .004, -3.62); g.add(edge);
     const H = Math.PI / 2, pw = G.wrong || fright() ? 1 : 0; odd(R, deco(g, art('portrait', pw, 0), -1.27, 1.55, .6, H), { flip: true }); odd(R, deco(g, art('portrait', pw), 1.27, 1.55, -1.4, -H), { flip: true }); deco(g, art('sconce'), -1.27, 1.7, -2.3, H);
     // morning, and everything in its place, more or less
-    [[1.27, 1.55, 2.0, -H], [-1.27, 1.55, -1.1, H], [0, 1.55, 3.97, Math.PI]].forEach(q => odd(R, deco(g, art('portrait', pw), q[0], q[1], q[2], q[3]), { off: true, flip: true }));
-    secret(R, odd(R, deco(g, art('door', 1), -1.27, 0, 2.3, H), { off: true, spots: [[-1.27, 0, 2.3, H], [1.27, 0, .4, -H], [-.3, 0, 3.97, Math.PI]] }), 'tenant');   // a door that was not there yesterday
+    [[1.27, 1.55, 2.0, -H], [-1.27, 1.55, -1.1, H], [.7, 1.55, 3.97, Math.PI]].forEach(q => odd(R, deco(g, art('portrait', pw), q[0], q[1], q[2], q[3]), { off: true, flip: true }));
+    secret(R, odd(R, deco(g, art('door', 1), -1.27, 0, 2.3, H), { off: true, spots: [[-1.27, 0, 2.3, H], [1.27, 0, .3, -H], [-.55, 0, 3.97, Math.PI]] }), 'tenant');   // a door that was not there yesterday
     const up = deco(g, art('chair'), -.5, 3, -.6, .4); up.rotation.z = Math.PI; odd(R, up, { off: true });
     const up2 = deco(g, art('musicTable'), .4, 3, 1.9, -.3); up2.rotation.z = Math.PI; odd(R, up2, { off: true });
     odd(R, deco(g, art('windowMoon'), 1.27, .95, -2.4, -H), { off: true });
@@ -744,7 +744,7 @@
     odd(R, W.n(art('potRack'), -.3, 1.72)); W.n(art('clock'), .55, 2.0); odd(R, W.n(art('picture', 2), -.95, .95), { flip: true });
     odd(R, W.w(art('shelfJars'), -2.5, 1.5), { spots: [[-2.97, 1.5, -2.5, H2], [-2.97, 2.0, -2.5, H2]] }); W.w(art('shelfJars', 1), -1.0, 1.9); W.w(art('windowMoon'), 1.3, .95);
     W.e(art('dresser'), -1.6, 0); W.e(art('windowMoon'), 1.7, .95); odd(R, W.e(art('picture', 0), .1, 1.6), { flip: true }); W.e(art('coatHooks'), 3.0, 1.0);
-    W.s(art('noticeboard'), -1.6, 1.3); odd(R, W.s(art('picture', 5), .2, 1.5), { spots: [[.2, 1.5, 3.47, Math.PI], [1.4, 1.5, 3.47, Math.PI]] }); W.s(art('shelfJars', 2), 1.9, 1.6);
+    W.s(art('noticeboard'), -1.6, 1.3); odd(R, W.s(art('picture', 5), .2, 1.5), { spots: [[.2, 1.5, 3.47, Math.PI], [.95, 1.5, 3.47, Math.PI]] }); W.s(art('shelfJars', 2), 1.9, 1.6);
     deco(g, art('mop'), -2.7, 0, 3.2, .5, true); deco(g, art('crate'), -2.6, 0, -1.7, .7, true); deco(g, art('plant', 1), 2.72, 0, 3.25, -.5);
     // the table, laid for nobody
     table(g, 1.3, .2, 1.7, .95, .78); blocker(R, .85, .2, .62); blocker(R, 1.75, .2, .62);
@@ -798,7 +798,7 @@
     deco(g, art('plant'), 3.15, 0, 3.7, -.5); deco(g, art('trunk'), -.3, 0, 3.75, 2.9, true);
     const web = W.n(art('cobweb'), -3.1, 2.2); web.position.x = -3.47 + .4; const web2 = W.s(art('cobweb'), 3.1, 2.2); web2.position.x = 3.47 - .4;
     const side = deco(g, art('chair'), 3.46, 1.2, .2, -H2); side.rotation.z = H2; odd(R, side, { off: true });
-    secret(R, odd(R, W.e(art('door', 9), 2.0, 0), { off: true, spots: [[3.47, 0, 2.0, -H2], [1.9, 0, 3.97, Math.PI]] }), 'moth', 'dining');
+    secret(R, odd(R, W.e(art('door', 9), 2.0, 0), { off: true, spots: [[3.47, 0, 2.0, -H2], [-1.05, 0, 3.97, Math.PI]] }), 'moth', 'dining');
     odd(R, deco(g, art('tenant'), 0, 0, 0, 0, true), { shy: true, fig: true, spots: [[3.3, 0, 3.8, -2.4], [3.3, 0, -4.7, -.8], [-.7, 0, 3.85, 2.8]] });
     odd(R, deco(g, art('cat'), 0, 0, 0, 0, true), { roam: true, spots: [[-2.3, .815, .7, 0], [2.9, 0, -3.9, -.5], [1.9, 0, 3.6, 2.6], [-2.3, .815, -1.9, 0], [2.95, 0, .1, -1.2]] });
     lights(g, { spot: [.6, 2.95, 1.4, .3, 0, -1.2, 1.05, 1.1], points: [[-2.3, 1.5, .1, 0xf1b765, .9, 6.5], [2.3, 2.2, -4.2, 0x9bb34a, .7, 5]], amb: .42 });
@@ -874,7 +874,7 @@
     deco(g, art('crate'), 2.5, 0, 3.0, -.6, true); odd(R, deco(g, art('mop'), -2.7, 0, 3.1, .5, true)); deco(g, art('sack'), -2.5, 0, -3.0, .4, true); deco(g, art('plant', 1), 2.7, 0, -3.2, -.4);
     odd(R, deco(g, art('cat'), 0, 0, 0, 0, true), { roam: true, spots: [[2.4, 0, -1.9, -.8], [-2.5, 0, 2.2, .9], [.4, 0, 3.1, 2.9], [-.9, 0, -3.1, .2]] });
     pendant(g, 0, .3); lay(g, art('rug'), 0, .008, .6, 0);
-    secret(R, odd(R, W.s(art('door', 3), -.2, 0), { off: true, spots: [[-.2, 0, 3.47, Math.PI], [2.97, 0, -.9, -H2]] }), 'moth', 'linen');
+    secret(R, odd(R, W.s(art('door', 3), -.2, 0), { off: true, spots: [[-.2, 0, 3.47, Math.PI], [2.97, 0, 2.85, -H2]] }), 'moth', 'linen');
     lights(g, { spot: [.4, 2.95, 1.8, 0, 0, -.6, 1.15, 1.1], points: [[0, 2.2, .3, 0xf1b765, .7, 6]], amb: .52 });
     R.walk = [{ x0: -2.7, x1: 2.7, z0: -3.2, z1: 3.1 }]; R.start = { x: 0, z: 2.6, yaw: 0 }; R.fog = [8, 26];
     // three small tables, all one height. On one of them, a glass dome, screwed down.
@@ -945,9 +945,9 @@
   function roomStairs() {
     const R = newRoom('stairs'), g = R.group, W = walls(g, -3, 3, -4, 3.6); R.pour = true; R.pourBox = { x0: -2.75, x1: 2.75, z0: -3.7, z1: 3.3 };
     shell(g, -3, 3, -4, 3.6, Tex.wall6);
-    W.e(art('stairs'), .9, 0); odd(R, W.e(art('picture', 2), -2.6, 1.6), { flip: true }); W.w(art('windowMoon'), 1.6, .95); odd(R, W.w(art('picture', 5), -.2, 1.6), { flip: true }); W.w(art('longClock', 2), -2.6, 0);
+    W.e(art('stairs'), .9, 0); odd(R, W.e(art('picture', 2), -2.6, 1.6), { flip: true }); W.w(art('windowMoon'), 1.6, .95); odd(R, W.w(art('picture', 5), -.9, 1.6), { flip: true }); W.w(art('longClock', 2), -2.6, 0);
     W.s(art('coatHooks'), -1.2, 1.0); odd(R, W.s(art('picture', 3), 1.2, 1.5), { flip: true }); W.n(art('sconce'), -2.0, 1.7); glow(g, -2.0, 2.0, -3.9, 1.1); odd(R, W.n(art('portrait', G.wrong ? 1 : 0), -.6, 1.55), { flip: true });
-    [0, 1, 2].forEach(i => odd(R, W.s(art('portrait', G.wrong ? 1 : 0), -2.4 + i * 2.4, 1.6), { off: true, flip: true }));
+    [0, 2].forEach(i => odd(R, W.s(art('portrait', G.wrong ? 1 : 0), -2.4 + i * 2.4, 1.6), { off: true, flip: true }));
     odd(R, deco(g, art('tenant'), 0, 0, 0, 0, true), { shy: true, fig: true, spots: [[2.8, 0, 3.4, -2.4], [-2.8, 0, 3.4, 2.4]] });
     pendant(g, 0, 0); const web = W.n(art('cobweb'), 2.6, 2.2);
     secret(R, odd(R, W.w(art('door', 4), .4, 0), { off: true, spots: [[-2.97, 0, .4, H2], [.2, 0, 3.57, Math.PI]] }), 'moth', 'stairs');
@@ -1030,7 +1030,7 @@
     odd(R, W.s(art('picture', 1), -1.4, 1.5), { flip: true }); W.s(art('windowMoon'), 1.6, .95); W.w(art('bookshelf', 1), 1.8, 0); odd(R, W.w(art('picture', 4), -3.6, 1.55), { flip: true }); W.e(art('mirror'), 2.2, 1.3); odd(R, W.e(art('picture', 2), -3.7, 1.55), { flip: true });
     odd(R, W.n(art('portrait', G.wrong || fright() ? 1 : 0), 1.9, 1.55), { flip: true }); deco(g, art('crate'), -2.5, 0, 3.0, .5, true); deco(g, art('hatbox'), 2.5, 0, 3.0, -.4, true); deco(g, art('plant'), 2.65, 0, .7, -.5);
     const up = deco(g, art('chair'), -1.2, 3, 2.2, .4); up.rotation.z = Math.PI; odd(R, up, { off: true });
-    secret(R, odd(R, W.s(art('door', 6), .2, 0), { off: true, spots: [[.2, 0, 3.47, Math.PI], [-2.97, 0, 1.2, H2]] }), 'moth', 'box');
+    secret(R, odd(R, W.s(art('door', 6), .2, 0), { off: true, spots: [[.2, 0, 3.47, Math.PI], [-2.97, 0, .7, H2]] }), 'moth', 'box');
     pendant(g, 0, 1.8); deco(g, art('sconce'), -1.9, 1.7, -4.57); glow(g, -1.9, 2.0, -4.45, 1.0);
     lights(g, { spot: [.3, 2.95, 2.2, 0, 0, -.6, 1.1, 1.1], points: [[-1.9, 1.9, -4.2, 0xf1b765, .8, 7]], amb: .46 });
     R.walk = [{ x0: -2.7, x1: 2.7, z0: .45, z1: 3.1 }]; R.start = { x: 0, z: 2.6, yaw: 0 }; R.fog = [8, 26];
@@ -1066,7 +1066,7 @@
     const R = newRoom('lamps'), g = R.group, W = walls(g, -3, 3, -4, 3.5), a = art('pendant'), sh = a.H - a.pad * 2;
     shell(g, -3, 3, -4, 3.5, Tex.wall7);
     const rail = new T.Mesh(new T.BoxGeometry(6, .05, .03), mat(Tex.wood)); rail.position.set(0, 1.75, -3.97); g.add(rail);   // the lamps are level when their rims meet this rail
-    odd(R, W.n(art('picture', 2), -2.1, 1.95), { flip: true }); odd(R, W.n(art('picture', 5), 2.1, 1.95), { flip: true }); W.w(art('windowMoon'), -1.5, .95); W.w(art('bookshelf', 1), 1.4, 0); W.e(art('dresser'), -1.6, 0); odd(R, W.e(art('picture', 0), .6, 1.6), { flip: true }); W.e(art('windowMoon'), 2.2, .95);
+    odd(R, W.n(art('picture', 2), -2.1, 1.95), { flip: true }); odd(R, W.n(art('picture', 5), 2.1, 1.95), { flip: true }); W.w(art('windowMoon'), -1.5, .95); W.w(art('bookshelf', 1), 1.4, 0); W.e(art('dresser'), -1.6, 0); odd(R, W.e(art('picture', 0), -.25, 1.6), { flip: true }); W.e(art('windowMoon'), 2.2, .95);
     W.s(art('coatHooks'), 1.4, 1.0); odd(R, W.s(art('picture', 3), -1.2, 1.5), { flip: true }); deco(g, art('plant'), -2.65, 0, 3.1, .5); deco(g, art('sofa'), 0, 0, 3.42, Math.PI, true); odd(R, deco(g, art('stool'), 2.4, 0, 1.6, .3, true)); lay(g, art('rug'), 0, .008, .4, 0);
     odd(R, deco(g, art('cat'), 0, 0, 0, 0, true), { roam: true, spots: [[2.5, 0, 2.9, -.7], [-2.5, 0, -3.2, .6], [.9, .42, 3.3, 3.0], [-2.4, 0, 1.0, 1.0]] });
     secret(R, odd(R, W.w(art('door', 8), 2.9, 0), { off: true, spots: [[-2.97, 0, 2.9, H2], [2.97, 0, .9, -H2]] }), 'moth', 'lamps');
@@ -1119,7 +1119,7 @@
     [3.0, 0, -3.0].forEach((z, i) => { if (an === 9 && i === 1) return; pendant(g, 0, z); });
     if (an === 10) e(art('door', 0), -1.4, 0); an === 11 ? w(art('portrait', pw), -3.4, 1.55) : w(art('mirror'), -3.4, 1.3);
     e(art('picture', an === 13 ? 2 : 4), -3.2, 1.6); w(art('sconce'), 1.4, 1.7); glow(g, -1.25, 2.0, 1.4, 1.0); deco(g, art('umbrellas'), 1.05, 0, 4.9, -2.8, true); deco(g, art('stool'), 1.0, 0, -.6, -.3, true); if (an !== 12) deco(g, art('vase'), 1.0, .52, -.6, -.3, true);
-    if (an === 14) deco(g, art('cat'), -.9, 0, -4.2, .6, true); if (an === 15) deco(g, art('boots'), -1.0, 0, 4.6, .5, true); if (an === 16) e(art('picture', 1), .2, 1.55); if (an === 17) deco(g, art('cobweb'), 1.2, 2.3, -5.47);
+    if (an === 14) deco(g, art('cat'), -.9, 0, -4.2, .6, true); if (an === 15) deco(g, art('boots'), -1.0, 0, 4.6, .5, true); if (an === 16) e(art('picture', 1), .2, 1.55); if (an === 17) deco(g, art('trunk'), -1.0, 0, -3.7, 1.2, true);   // was a cobweb, which does not show on a daylit wall
     lights(g, { spot: [0, 2.95, 2.0, 0, 0, -1.5, 1.1, 1.0], points: [[-1.1, 1.9, 1.4, 0xf1b765, .8, 7], [0, 2.2, -3.2, 0xf1b765, .6, 6]], amb: .5 });
     R.walk = [{ x0: -1.1, x1: 1.1, z0: -5.0, z1: 5.0 }]; R.start = { x: 0, z: 4.2, yaw: 0 }; R.fog = [7, 24];
     const SAY_OK = ['One. Do keep up.', 'Two. You have an eye for this. I shall have to try harder.', 'Three. One more. I would not get comfortable.'];
@@ -1374,12 +1374,12 @@
   function roomScales() {
     const R = newRoom('scales'), g = R.group, W = walls(g, -3, 3, -3.6, 3.5); R.exchange = true;
     shell(g, -3, 3, -3.6, 3.5, Tex.wall5);
-    W.w(art('shelfJars'), -1.8, 1.6); W.w(art('shelfJars', 1), .4, 1.7); W.w(art('sack'), 2.4, 0); W.e(art('windowMoon'), 1.4, .95); W.e(art('potRack'), -1.4, 1.7); odd(R, W.e(art('picture', 3), -.1, 1.6), { flip: true });
+    W.w(art('shelfJars'), -1.8, 1.6); W.w(art('shelfJars', 1), .1, 1.7); W.w(art('sack'), 2.4, 0); W.e(art('windowMoon'), 1.4, .95); W.e(art('potRack'), -1.4, 1.7); odd(R, W.e(art('picture', 3), -.1, 1.6), { flip: true });
     W.s(art('coatHooks'), 1.5, 1.0); odd(R, W.s(art('picture', 1), -1.4, 1.5), { flip: true }); W.n(art('shelfJars', 1), -2.0, 1.75); odd(R, W.n(art('picture', 4), .2, 1.9), { flip: true });
     deco(g, art('crate'), -2.5, 0, 3.0, .5, true); deco(g, art('sack'), 2.5, 0, 3.0, -.5, true); odd(R, deco(g, art('mop'), 2.7, 0, -3.1, -.5, true)); deco(g, art('bread'), -2.5, .62, 3.0, .5);
     odd(R, deco(g, art('cat'), 0, 0, 0, 0, true), { roam: true, spots: [[2.3, 0, 1.9, -.8], [-2.5, 0, -1.2, .9], [.4, 0, 3.1, 2.9]] });
     pendant(g, 0, 1.2); lay(g, art('rug'), 0, .008, 1.4, 0);
-    secret(R, odd(R, W.s(art('door', 5), .2, 0), { off: true, spots: [[.2, 0, 3.47, Math.PI], [-2.97, 0, 1.6, H2]] }), 'moth', 'scales');
+    secret(R, odd(R, W.s(art('door', 5), .2, 0), { off: true, spots: [[.2, 0, 3.47, Math.PI], [-2.97, 0, 1.5, H2]] }), 'moth', 'scales');
     lights(g, { spot: [.4, 2.95, 1.8, 0, 0, -.8, 1.15, 1.1], points: [[0, 2.2, -1.0, 0xf1b765, .8, 6]], amb: .54 });
     R.walk = [{ x0: -2.7, x1: 2.7, z0: -3.2, z1: 3.1 }]; R.start = { x: 0, z: 2.7, yaw: 0 }; R.fog = [8, 26];
     // the scales: a post, a beam that tips, two pans
@@ -1764,7 +1764,7 @@
     W.s(art('coatHooks'), -1.5, 1.0); odd(R, W.s(art('picture', 4), 1.3, 1.5), { flip: true }); W.w(art('windowMoon'), 1.8, .95); W.e(art('bookshelf', 2), 1.8, 0); deco(g, art('picture', 0), -2.1, 1.6, .03, 0);
     deco(g, art('plant'), -2.65, 0, 3.1, .5); deco(g, art('stool'), -2.3, 0, 1.0, .3, true); deco(g, art('teaset'), -2.3, .52, 1.0, .3, true); lay(g, art('rug'), 0, .008, 1.9, 0); pendant(g, 0, 1.8); pendant(g, 0, -3.0);
     odd(R, deco(g, art('cat'), 0, 0, 0, 0, true), { roam: true, spots: [[-2.2, 0, 2.6, .9], [2.3, 0, 2.7, -.8], [-2.4, 0, .5, .6]] });
-    secret(R, odd(R, W.e(art('door', 4), 2.7, 0), { off: true }), 'moth', 'gates');
+    secret(R, odd(R, W.e(art('door', 4), 2.95, 0), { off: true }), 'moth', 'gates');
     lights(g, { spot: [.3, 2.95, 3.0, 0, 0, -1.6, 1.2, 1.15], points: [[0, 2.2, -3.2, 0xf1b765, .8, 7]], amb: .58 });
     R.start = { x: 0, z: 2.6, yaw: 0 }; R.fog = [10, 30];
     const GZ = [-.6, -2.2, -3.8], NUM = ['I', 'II', 'III'], open = [0, 0, 0], barM = new T.MeshBasicMaterial({ color: 0x1d1712 });
