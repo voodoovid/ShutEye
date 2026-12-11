@@ -2,7 +2,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: two floors, eleven rooms, five house rules. Current version: v1.9 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: fourteen rooms, five house rules. Current version: v2.0 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -22,6 +22,13 @@ Through the Long Hall the shift goes on upstairs, and each room there runs on a 
 - **Stairwell** (night), **Pour**: with your eyes shut the room leans the way the face-down phone leans (prop one edge up), and loose things slide until something stops them. Without a tilt sensor, hold the eye and slide that finger, or hold Space and press an arrow key.
 - **Attic** (night), **Duration**: the lock is a clock that runs one hour a tick while your eyes are shut and runs back when you look. It opens at twelve and says five; something behind you steps on every tick. Count seven by ear. With sound off, the dark shows the count.
 - **Box Room** (dawn), Exchange again: the door and its key are across a floor that is not there.
+
+## Further up (v2.0)
+
+- **Spare doors.** Doors that pop in after a blink can be opened while they are there. Behind each is a shallow cupboard: a paper moth to collect (nine in the house, counted in the Ledger and kept between shifts), bricks, a mirror, or somebody standing in it.
+- **Lamp Room** (day): three hanging lamps on one cord. Tap a lamp to pull it down a notch; its neighbour goes up one. The door unlocks when all three hang level with the rail. A lamp you looked at last also comes down a notch in the dark.
+- **The Passage** (day): walk it again and again. If everything is as it was, go on through the far door; if anything has changed, go back. Four right in a row lets you out. Twelve possible changes.
+- **Twelve Doors** (night): every door can be opened and none is the way on. The way on is a hatch in the ceiling that the House has put away because nobody looks up. Look up, blink, pull the cord.
 
 ## The House's voice
 

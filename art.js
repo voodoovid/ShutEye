@@ -202,7 +202,7 @@ window.Art = (function () {
     [[16, 18, 30, 62], [54, 18, 30, 62], [16, 92, 30, 86], [54, 92, 30, 86]].forEach(p => { rect(g, p[0], p[1], p[2], p[3], '#7c341e', 1.2); line(g, p[0] + 2, p[1] + 2, p[0] + p[2] - 2, p[1] + 2, .8, 'rgba(255,246,222,.25)'); });
     circ(g, 81, 106, 3.6, BRASS, 1); circ(g, 81, 116, 1.2, INK, 0);
     circ(g, 50, 13, 6, BONE, 1, INK, 4.4);
-    g.fillStyle = INK; g.font = '6px Georgia,serif'; g.textAlign = 'center'; g.fillText(String(num || 1), 50, 15.2);
+    g.fillStyle = INK; g.font = '6px Georgia,serif'; g.textAlign = 'center'; g.fillText(String(num == null ? 1 : num), 50, 15.2);
     hatch(g, 10, 10, 80, H - 12, 90, r, .2);
   }, { seed: 14 + (num || 0), pad: 3, bw: 1.6 });
 
@@ -670,6 +670,16 @@ window.Art = (function () {
   }, { seed: 61 });
   const post = () => cut(.34, 1.25, (g, H) => { rect(g, 30, 40, 40, H - 60, '#6a4329', 3); rect(g, 18, H - 24, 64, 24, '#3b2a1d', 3); rect(g, 20, 30, 60, 14, '#3b2a1d', 3); circ(g, 50, 16, 16, BRASS, 3); line(g, 42, 60, 42, H - 34, 2, 'rgba(255,246,222,.25)'); }, { bw: 4 });
   const hatbox = () => cut(.5, .36, (g, H) => { rect(g, 6, 20, 88, H - 20, '#cdb892', 1.6); rect(g, 2, 8, 96, 16, '#8f3f26', 1.6); for (let x = 14; x < 92; x += 14) rect(g, x, 26, 6, H - 28, '#8f3f26', .6); g.beginPath(); g.moveTo(34, 8); g.quadraticCurveTo(50, -3, 66, 8); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); });
+  const moth = () => cut(.3, .22, (g, H) => {
+    poly(g, [[50, 30], [8, 6], [2, 44], [30, 52]], BONE, 2.4); poly(g, [[50, 30], [92, 6], [98, 44], [70, 52]], BONE, 2.4); poly(g, [[50, 40], [24, 54], [34, H - 4]], '#d6caa9', 2.2); poly(g, [[50, 40], [76, 54], [66, H - 4]], '#d6caa9', 2.2);
+    rect(g, 46, 22, 8, 40, '#3b2a1d', 1.6); circ(g, 22, 28, 6, RUST, 1.4); circ(g, 78, 28, 6, RUST, 1.4); line(g, 48, 22, 40, 8, 1.6); line(g, 52, 22, 60, 8, 1.6);
+  }, { bw: 4 });
+  const trapdoor = () => cut(1.0, 1.0, (g, H) => {
+    rect(g, 0, 0, 100, 100, '#3b2a1d', 1.6); rect(g, 7, 7, 86, 86, '#6a4329', 1.4); [28, 50, 72].forEach(x => line(g, x, 8, x, 92, 1, '#3b2a1d')); rect(g, 7, 20, 86, 6, '#6f4a2e', 1); rect(g, 7, 74, 86, 6, '#6f4a2e', 1); circ(g, 50, 50, 7, null, 2.4, BRASS);
+  }, { seed: 71 });
+  const ladder = () => cut(.55, 2.95, (g, H) => {
+    rect(g, 4, 0, 12, H, '#6a4329', 3); rect(g, 84, 0, 12, H, '#6a4329', 3); for (let y = 24; y < H - 10; y += 48) rect(g, 14, y, 72, 9, '#6f4a2e', 2.4);
+  }, { bw: 3.4, seed: 73 });
   const tenant = () => FIG === 'lodger' ? lodger() : tenantTorn();
 
   // Ledger glyph for the Approach rule: a shut eye, and a thing that has come closer. No words.
@@ -682,5 +692,5 @@ window.Art = (function () {
     g.beginPath(); g.moveTo(78, 30); g.lineTo(69, 30); g.moveTo(73, 26); g.lineTo(69, 30); g.lineTo(73, 34); g.stroke();
   }
 
-  return { setSkin(k, o) { o = o || {}; SK = k === 'calm' ? 'calm' : 'eerie'; FIG = o.fig || (SK === 'calm' ? 'lodger' : 'torn'); WR = o.wrong || (SK === 'calm' ? 'asleep' : 'holes'); OPEN = !!o.open; }, col: C, lodger, rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, noteCard, approachGlyph, bookshelf, dresser, sideboard, sofa, stool, plant, umbrellas, longClock, mirror, picture, stove, shelfJars, potRack, candles, vase, teaset, books, pigeonholes, trunk, boots, pendant, chandelier, cobweb, sack, crate, cat, noticeboard, telephone, radio, coatHooks, letters, bowl, bread, mop, cloche, plate, runner, board, tableSet, wardrobe, linen, dome, pear, bed, stairs, post, hatbox, glow, BONE, INK, RUST, GREEN };
+  return { setSkin(k, o) { o = o || {}; SK = k === 'calm' ? 'calm' : 'eerie'; FIG = o.fig || (SK === 'calm' ? 'lodger' : 'torn'); WR = o.wrong || (SK === 'calm' ? 'asleep' : 'holes'); OPEN = !!o.open; }, col: C, lodger, rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, noteCard, approachGlyph, bookshelf, dresser, sideboard, sofa, stool, plant, umbrellas, longClock, mirror, picture, stove, shelfJars, potRack, candles, vase, teaset, books, pigeonholes, trunk, boots, pendant, chandelier, cobweb, sack, crate, cat, noticeboard, telephone, radio, coatHooks, letters, bowl, bread, mop, cloche, plate, runner, board, tableSet, wardrobe, linen, dome, pear, bed, stairs, post, hatbox, moth, hatch: trapdoor, ladder, glow, BONE, INK, RUST, GREEN };
 })();
