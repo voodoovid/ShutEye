@@ -101,8 +101,8 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
 /* cards and overlays */
 .overlay{position:fixed;inset:0;z-index:30;display:none;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .overlay.on{display:flex}
-#title{align-items:flex-end;justify-content:flex-start;padding:calc(28px + var(--sat)) calc(22px + var(--sar)) calc(34px + var(--sab)) calc(22px + var(--sal));background:linear-gradient(200deg,rgba(14,11,9,.15) 0%,rgba(14,11,9,.55) 45%,rgba(14,11,9,.94) 100%)}
-#title .block{max-width:640px}
+#title{align-items:flex-start;justify-content:flex-start;padding:calc(28px + var(--sat)) calc(22px + var(--sar)) calc(34px + var(--sab)) calc(22px + var(--sal));background:linear-gradient(200deg,rgba(14,11,9,.15) 0%,rgba(14,11,9,.55) 45%,rgba(14,11,9,.94) 100%)}
+#title .block{max-width:640px;margin-top:auto}
 h1{margin:0 0 14px;font-family:var(--display);font-weight:400;font-size:clamp(46px,14.5vw,100px);line-height:.9;display:flex;flex-wrap:nowrap;gap:3px}
 h1 span{display:inline-block;padding:2px 7px 6px;background:var(--bone);color:var(--ink);box-shadow:2px 3px 0 var(--drop)}
 h1 span:nth-child(1){transform:rotate(-3deg)} h1 span:nth-child(2){transform:rotate(2deg) translateY(4px)} h1 span:nth-child(3){transform:rotate(-1deg)}
@@ -136,6 +136,29 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px;text-align:center}
 .stats b{display:block;font-family:var(--display);font-weight:400;font-size:30px;font-variant-numeric:tabular-nums}
 .stats span{font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+/* iPhone first: one thumb. Everything you press sits in the bottom third; words sit above it; nothing hides under the notch or the home bar. */
+@media (max-width:600px),(max-height:480px){
+  .chip{top:auto;bottom:calc(46px + var(--sab));height:52px;min-width:52px;font-size:13px}
+  #btnMenu{left:calc(16px + var(--sal));justify-content:center} #btnLedger{right:calc(16px + var(--sar))}
+  #inv{top:auto;bottom:calc(108px + var(--sab));right:calc(16px + var(--sar));width:52px;height:52px}
+  #eye{bottom:calc(30px + var(--sab));width:96px;height:96px;margin-left:-48px}
+  #hint{top:calc(18px + var(--sat));font-size:18px}
+  #caption{bottom:calc(174px + var(--sab));font-size:16px;line-height:1.35;left:calc(20px + var(--sal));right:calc(20px + var(--sar));text-wrap:balance}
+  #dark{padding-bottom:36vh} #sub{font-size:20px}
+  .fine{font-size:13.5px}
+  .paper{font-size:16px;padding:24px 20px 22px}
+  .row{padding:7px 0} .row button{min-height:40px;font-size:15px}
+  .moodb{min-height:52px}
+}
+/* a phone held sideways: still playable, just tighter */
+@media (max-height:480px){
+  h1{font-size:clamp(38px,17vh,64px);margin-bottom:10px} .tag{font-size:18px;margin-bottom:12px} .mood{margin-bottom:12px;display:inline-flex;vertical-align:middle;margin-right:12px} .fine{margin-top:10px}
+  #title{padding-top:calc(14px + var(--sat));padding-bottom:calc(16px + var(--sab))}
+  #caption{bottom:calc(20px + var(--sab));left:calc(84px + var(--sal));right:auto;max-width:calc(50% - 150px);text-align:left}
+  #eye{width:84px;height:84px;margin-left:-42px;bottom:calc(14px + var(--sab))} .chip,#inv{bottom:calc(20px + var(--sab))} #inv{right:calc(120px + var(--sar))}
+  #dark{padding-bottom:30vh}
+  #card,#ledger,#menu,#end{padding:14px 0}
+}
 @media (prefers-reduced-motion:reduce){.lid{transition-duration:.01s!important}#btnLedger.new{animation:none}}
 @media (min-width:800px){#title{padding:calc(48px + var(--sat)) calc(56px + var(--sar)) calc(56px + var(--sab)) calc(56px + var(--sal))}#caption{bottom:calc(140px + var(--sab));font-size:16px}#hint{font-size:19px}}
 </style>
@@ -167,7 +190,7 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
       <button id="gentleT" class="moodb" aria-pressed="false">Gentle<small id="gentleTS">off: a few real frights</small></button>
     </div>
     <button id="begin" class="go">Begin the day shift</button>
-    <p class="fine"><b>Headphones on, sound up.</b> On iPhone or iPad, turn silent mode off. Chapter 1 prototype, three rooms, about ten minutes.</p>
+    <p class="fine"><b>Headphones on, sound up.</b> On iPhone, flip the silent switch off and hold the phone upright. Chapter 1 prototype, three rooms, about ten minutes.</p>
   </div>
 </section>
 
