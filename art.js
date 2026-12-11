@@ -1,4 +1,4 @@
-/* ShutEye: papercraft art, drawn at load time on 2D canvases. Everything here is original. */
+/* BlinkFold: papercraft art, drawn at load time on 2D canvases. Everything here is original. */
 window.Art = (function () {
   'use strict';
   const T = THREE;
@@ -35,6 +35,12 @@ window.Art = (function () {
     for (let i = 0; i < n; i++) {
       g.fillStyle = r() < .5 ? 'rgba(20,14,8,' + (.03 + r() * .07) + ')' : 'rgba(255,246,222,' + (.03 + r() * .06) + ')';
       g.fillRect(r() * w, r() * h, 1 + r() * 1.6, 1 + r() * 1.6);
+    }
+    g.lineWidth = .5;
+    for (let i = 0; i < n / 90; i++) {   // long fibres, the way laid paper has them
+      const x = r() * w, y = r() * h, l = 10 + r() * 26, a = (r() - .5) * .5;
+      g.strokeStyle = r() < .5 ? 'rgba(20,14,8,' + (.03 + r() * .04) + ')' : 'rgba(255,246,222,' + (.04 + r() * .05) + ')';
+      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l * .5, y + a * l + (r() - .5) * 3, x + l, y + a * l); g.stroke();
     }
     g.lineWidth = .7;
     for (let i = 0; i < n / 60; i++) {
@@ -87,8 +93,16 @@ window.Art = (function () {
       const rad = (o.bw || 2.2) * s;
       for (let k = 0; k < 24; k++) { const an = k / 24 * 6.2832; f.drawImage(A, Math.cos(an) * rad, Math.sin(an) * rad); }
       f.globalCompositeOperation = 'source-in'; f.fillStyle = o.borderCol || BONE; f.fillRect(0, 0, pw, ph); f.globalCompositeOperation = 'source-over';
+      // the thickness of the card: a darker lip showing along the lower right of the cut edge
+      const lip = Math.min(pad * .34, .9) * s, E = cv(pw, ph), e = E.getContext('2d');
+      e.drawImage(F, lip * .7, lip); e.globalCompositeOperation = 'source-in'; e.fillStyle = SK === 'calm' ? '#c9b99c' : '#6f6449'; e.fillRect(0, 0, pw, ph);
+      f.globalCompositeOperation = 'destination-over'; f.drawImage(E, 0, 0); f.globalCompositeOperation = 'source-over';
+      // and the cut edge itself catches a little shade on the inside
+      f.save(); f.globalAlpha = .1; f.globalCompositeOperation = 'source-atop'; f.drawImage(A, -lip * .5, -lip * .7); f.restore();
     }
-    f.drawImage(A, 0, 0); f.globalCompositeOperation = 'source-atop'; grain(f, pw, ph, r, .8);
+    f.drawImage(A, 0, 0); f.globalCompositeOperation = 'source-atop';
+    if (o.wash !== false) { const gr = f.createLinearGradient(0, 0, pw * .6, ph); gr.addColorStop(0, 'rgba(255,246,222,.13)'); gr.addColorStop(.5, 'rgba(255,246,222,0)'); gr.addColorStop(1, 'rgba(40,26,12,.16)'); f.fillStyle = gr; f.fillRect(0, 0, pw, ph); }
+    grain(f, pw, ph, r, .8);
     return { tex: tex(F), W: wM * cw / U, H: wM * ch / U, pad: wM * pad / U };
   }
 
@@ -115,6 +129,9 @@ window.Art = (function () {
     g.strokeStyle = 'rgba(29,23,18,.7)'; g.lineWidth = 2.5;
     for (let x = 0; x < S; x += 128) { g.strokeRect(x + 14, 360, 100, 122); g.strokeStyle = 'rgba(230,220,195,.18)'; g.strokeRect(x + 20, 366, 88, 110); g.strokeStyle = 'rgba(29,23,18,.7)'; }
     g.fillStyle = '#3d2718'; g.fillRect(0, S - 18, S, 18);
+    // shade gathered under the ceiling, over the rail and along the skirting, so the room reads as a folded box
+    const sh = (y0, y1, a) => { const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, 'rgba(70,45,20,' + a + ')'); gr.addColorStop(1, 'rgba(70,45,20,0)'); g.fillStyle = gr; g.fillRect(0, Math.min(y0, y1), S, Math.abs(y1 - y0)); };
+    sh(0, 70, SK === 'calm' ? .17 : .3); sh(334, 296, SK === 'calm' ? .1 : .16); sh(343, 362, .22); sh(S - 18, S - 60, SK === 'calm' ? .14 : .2);
     // fold line
     g.fillStyle = 'rgba(255,246,222,.22)'; g.fillRect(0, 0, 2, S); g.fillStyle = 'rgba(29,23,18,.22)'; g.fillRect(2, 0, 2, S);
     // a strip of tape
@@ -132,8 +149,28 @@ window.Art = (function () {
       g.strokeStyle = 'rgba(29,23,18,.13)'; g.lineWidth = 1;
       for (let k = 0; k < 9; k++) { const gx = x + 6 + r() * 52, gy = r() * S; g.beginPath(); g.moveTo(gx, gy); g.bezierCurveTo(gx + 4, gy + 30, gx - 4, gy + 60, gx + 2, gy + 90); g.stroke(); }
     }
+    for (let x = 0; x < S; x += 64) { const gr = g.createLinearGradient(x, 0, x + 64, 0); gr.addColorStop(0, 'rgba(40,26,12,.14)'); gr.addColorStop(.25, 'rgba(255,246,222,.07)'); gr.addColorStop(.8, 'rgba(255,246,222,0)'); gr.addColorStop(1, 'rgba(40,26,12,.1)'); g.fillStyle = gr; g.fillRect(x, 0, 64, S); }
     grain(g, S, S, r, 1.2);
     const t = tex(c); t.wrapS = t.wrapT = T.RepeatWrapping; return t;
+  }
+  // the ceiling: one big sheet, creased where it was folded to fit the box (one tile is two metres)
+  function ceiling() {
+    const S = 256, c = cv(S, S), g = c.getContext('2d'), r = rng(2);
+    g.fillStyle = SK === 'calm' ? '#eee3cb' : '#2a2019'; g.fillRect(0, 0, S, S);
+    const gr = g.createLinearGradient(0, 0, S, S); gr.addColorStop(0, 'rgba(255,246,222,.1)'); gr.addColorStop(1, 'rgba(40,26,12,.1)'); g.fillStyle = gr; g.fillRect(0, 0, S, S);
+    [[0, 0, 2, S], [0, 0, S, 2]].forEach(q => { g.fillStyle = 'rgba(255,246,222,.3)'; g.fillRect(q[0], q[1], q[2], q[3]); });
+    [[2, 0, 2, S], [0, 2, S, 2]].forEach(q => { g.fillStyle = 'rgba(40,26,12,.16)'; g.fillRect(q[0], q[1], q[2], q[3]); });
+    grain(g, S, S, r, 1.3);
+    const t = tex(c); t.wrapS = t.wrapT = T.RepeatWrapping; return t;
+  }
+  // drawn straight, never recoloured: a soft shadow for under things, a dust mote, and a slip of shadow for behind things on a wall
+  function blob() {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(24,14,6,.85)'); gr.addColorStop(.45, 'rgba(24,14,6,.5)'); gr.addColorStop(1, 'rgba(24,14,6,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return tex(c);
+  }
+  function mote() {
+    const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.4, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); return tex(c);
   }
   function card(col, seed) {
     const S = 128, c = cv(S, S), g = c.getContext('2d'); g.fillStyle = col; g.fillRect(0, 0, S, S); grain(g, S, S, rng(seed || 9), 1.3);
@@ -756,5 +793,5 @@ window.Art = (function () {
     g.beginPath(); g.moveTo(78, 30); g.lineTo(69, 30); g.moveTo(73, 26); g.lineTo(69, 30); g.lineTo(73, 34); g.stroke();
   }
 
-  return { setSkin(k, o) { o = o || {}; SK = k === 'calm' ? 'calm' : 'eerie'; FIG = o.fig || (SK === 'calm' ? 'lodger' : 'torn'); WR = o.wrong || (SK === 'calm' ? 'asleep' : 'holes'); OPEN = !!o.open; }, col: C, lodger, rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, noteCard, approachGlyph, bookshelf, dresser, sideboard, sofa, stool, plant, umbrellas, longClock, mirror, picture, stove, shelfJars, potRack, candles, vase, teaset, books, pigeonholes, trunk, boots, pendant, chandelier, cobweb, sack, crate, cat, noticeboard, telephone, radio, coatHooks, letters, bowl, bread, mop, cloche, plate, runner, board, tableSet, wardrobe, linen, dome, pear, bed, stairs, post, hatbox, moth, hatch: trapdoor, ladder, sign, jar, weight, sprig, bud, pot, shears, valve, feet, dial, tome, candle, eye, echo, sheet, fold3, glow, BONE, INK, RUST, GREEN };
+  return { setSkin(k, o) { o = o || {}; SK = k === 'calm' ? 'calm' : 'eerie'; FIG = o.fig || (SK === 'calm' ? 'lodger' : 'torn'); WR = o.wrong || (SK === 'calm' ? 'asleep' : 'holes'); OPEN = !!o.open; }, col: C, lodger, rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, noteCard, approachGlyph, bookshelf, dresser, sideboard, sofa, stool, plant, umbrellas, longClock, mirror, picture, stove, shelfJars, potRack, candles, vase, teaset, books, pigeonholes, trunk, boots, pendant, chandelier, cobweb, sack, crate, cat, noticeboard, telephone, radio, coatHooks, letters, bowl, bread, mop, cloche, plate, runner, board, tableSet, wardrobe, linen, dome, pear, bed, stairs, post, hatbox, moth, hatch: trapdoor, ladder, sign, jar, weight, sprig, bud, pot, shears, valve, feet, dial, tome, candle, eye, echo, glow, ceiling, blob, mote, BONE, INK, RUST, GREEN, sheet, fold3 };
 })();
