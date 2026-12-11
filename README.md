@@ -2,7 +2,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: twenty-two rooms, six house rules. Current version: v2.2 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: twenty-six rooms, six house rules. Current version: v2.4 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -45,6 +45,16 @@ Four rooms slotted in among the others.
 - **Conservatory** (day), Duration, no threat: a vine grows one joint per beat while your eyes are shut and keeps what it has grown. The bud opens (with the key in it) only if it is in the strip of sun when you look: five or six joints. Too tall, cut it back with the shears.
 - **Boiler Room** (night): five valves too hot to touch. A valve turns if it was the last thing you looked at when your eyes shut, and flips its own gauge and its neighbours'. Three turns at least. Each turn brings the Tenant a step nearer.
 - **The Long View** (dawn): a door cut in three and hung at three depths. From the feet painted on the floor the pieces line up into one door; blink while looking at it from there and the door is real.
+
+## Three more (v2.3)
+
+- **Turning Room** (day): four doors. The way out is whichever door is squarely behind you when your eyes shut, and the House turns the room in the dark, so the door has to be found again by what hangs beside it (clock, books, mirror, window).
+- **Lift** (night), Duration: a lever, up or down. The lift moves one floor per beat while your eyes are shut; the plate over the door says where you are. The way on is the fourth floor. The lever starts on down, and something waits in the basement.
+- **Twin Room** (dawn): the room is the same on both sides but for one thing (crooked, swollen, lifted or gone). Touch the pair that does not match; three right unlocks the door. A wrong touch starts the count again. A new pair is spoiled on every blink.
+
+## Music Room (v2.4)
+
+- **Music Room** (day): the House plays three, then four, then five bells in the dark. Keep your eyes shut until it has finished, then tap the bells in the same order. A wrong bell and it plays the tune again at the next blink. With sound off the bells are named in the subtitle line.
 
 ## The House's voice
 
