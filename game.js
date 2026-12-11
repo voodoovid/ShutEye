@@ -4,7 +4,7 @@
   const T = THREE, A = window.Art, $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const now = () => performance.now() / 1000;
-  const VERSION = 'v2.8';   // shown in the game; bump on every release
+  const VERSION = 'v2.9';   // shown in the game; bump on every release
   const TOUCH = window.matchMedia && matchMedia('(pointer:coarse)').matches;
 
   // ------------------------------------------------------------------ state
@@ -2080,7 +2080,7 @@
   }
   function howText() {
     return TOUCH
-      ? 'Drag to look. Hold down to walk the way you are facing, and slide that finger to look as you go, the same as when you stand still. Tap a thing to use it. To shut your eyes, ' + (G.sensor && !G.opts.noTilt ? 'lay the phone face-down on the table. Or hold the eye, or lay your palm on the screen.' : 'hold the eye, or lay your palm on the screen.') + ' The House speaks only in the dark, and what it said is written up when you look again.'
+      ? 'Drag to look. Hold down to walk the way you are facing, and slide that finger to look as you go, the same as when you stand still. Tap a thing to use it. To shut your eyes, ' + (G.sensor && !G.opts.noTilt ? 'hold the eye button. Laying your palm on the screen, or the phone face-down on the table, does the same.' : 'hold the eye button, or lay your palm on the screen.') + ' The House speaks only in the dark, and what it said is written up when you look again.'
       : 'Drag to look. Hold the mouse down to walk, or use W A S D. Click a thing to use it. Hold Space to shut your eyes. The House speaks only in the dark.';
   }
   function syncTilt() {
@@ -2097,7 +2097,7 @@
   // ------------------------------------------------------------------ screens
   function overlay(id, on) { $(id).classList.toggle('on', on); }
   function syncUpdate() { $('rowUpdate').style.display = Upd && Upd.ready ? '' : 'none'; $('build').textContent = 'ShutEye ' + VERSION + (Upd && Upd.current ? ' \u00B7 build ' + Upd.current : ''); }
-  function openMenu() { G.mode = 'pause'; syncTilt(); syncOpts(); syncUpdate(); overlay('menu', true); }
+  function openMenu() { G.mode = 'pause'; syncTilt(); syncOpts(); syncUpdate(); $('aim').textContent = room && GOALS[room.id] ? (ROOM_NAMES[G.ix] || 'This room') + ': ' + GOALS[room.id] : ''; overlay('menu', true); }
   function drawLedger() {
     const s = $('slots'); s.textContent = '';
     $('moths').textContent = 'Paper moths found: ' + mothCount() + ' of ' + MOTHS.length; const h = $('heard'); h.textContent = ''; G.heard.slice(-8).forEach(t => { const p = document.createElement('p'); p.textContent = t; h.appendChild(p); }); $('heardH').style.display = G.heard.length ? '' : 'none';
@@ -2105,7 +2105,7 @@
   }
   function startPlay() {
     document.body.classList.remove('veil'); document.body.classList.add('play'); G.mode = 'play';
-    if (G.ix === 0) { hint(TOUCH ? 'Drag to look around. Hold down to walk, slide to look.' : 'Drag to look around. Hold the mouse down to walk.', 7000); setTimeout(() => { if (G.mode === 'play' && room.id === 'desk' && room.n === 0) hint(!TOUCH ? 'Hold Space to shut your eyes.' : G.sensor && !G.opts.noTilt ? 'Lay the phone face-down to shut your eyes. Or hold the eye.' : 'Hold the eye to shut your eyes.'); }, 9000); }
+    if (G.ix === 0) { hint(TOUCH ? 'Drag to look around. Hold down to walk, slide to look.' : 'Drag to look around. Hold the mouse down to walk.', 7000); setTimeout(() => { if (G.mode === 'play' && room.id === 'desk' && room.n === 0) hint(!TOUCH ? 'Hold Space to shut your eyes.' : 'Hold the eye button to shut your eyes. Let go to open them.'); }, 9000); }
   }
   $('begin').addEventListener('click', () => {
     Snd.init(); Voice.unlock(); stayAwake(); Snd.box(.05, -1); Rec.keep(); initSensors();
@@ -2161,6 +2161,23 @@
     Upd.onReady = () => syncUpdate();
     $('optUpdate').addEventListener('click', () => Upd.apply());
   }
+  // what each room wants, in plain words: shown on the way in and in the pause menu. The House may riddle; this does not.
+  const GOALS = {
+    desk: 'Get the key from across the room and unlock the door. Things move only while your eyes are shut.', kitchen: 'The door opens only while something heavy sits on the loose floorboard. Get the flour sack onto it.',
+    parlour: 'The Tenant holds the key. Get the key and reach the door without letting it reach you.', dining: 'The door opens only while something heavy stands on the loose board. Only the Tenant is heavy enough.',
+    hall: 'Reach the way out at the far end of the hall, then choose the right door.', landing: 'Get past the wardrobe standing in the doorway.', linen: 'Get the key out from under the glass dome.',
+    nine: 'Get through the doorway the Tenant is standing in.', stairs: 'Slide the trunk onto the loose board by the door.', attic: 'The lock is a clock. Make it reach twelve.',
+    box: 'The door and its key are across a gap. Bring both over to your side.', lamps: 'Make all three lamps hang level with the rail.', scales: 'Make the scales balance. Nine is owed on the left pan.',
+    gates: 'Raise all three gates at once and reach the door.', music: 'Play back the tune the House plays in the dark. Three tunes.', shelf: 'Roll the ball gently into the cup. Lean the phone a little, or tap an end of the shelf.',
+    gallery: 'Have all six pictures hanging straight at the moment you open your eyes.', garden: 'Grow the vine until its bud sits in the strip of sun, then take the key from the flower.',
+    turn: 'Leave by the door that was behind you when you shut your eyes.', loop: 'Far door if nothing has changed. The door behind you if anything has. Four right in a row.',
+    twelve: 'Find the way on. It may not be one of the twelve doors.', drawers: 'Find which drawer the key is in. Listen to the knocks while your eyes are shut.',
+    boiler: 'Get all five needles into the green. A valve turns if it was the last thing you looked at before shutting your eyes.', lift: 'Ride the lift to the fourth floor. It moves only while your eyes are shut.',
+    dark: 'Find the key, then the door. You can only see for a moment after each blink.', settings: 'Get to the door on the far side of the barred hatch. Try sitting down.',
+    view: 'Find the spot where the three hanging pieces line up into one door.', bridge: 'Cross the gap. A plank stays only if it is near you and in front of you when you shut your eyes.',
+    twin: 'Touch the one thing that does not match its twin. Three times.', ledger: 'Get past the Tenant in the doorway. Pull one cord. One bargain only.'
+  };
+  function goalTick() { if (!room || room.goalShown || G.mode !== 'play' || B.phase !== 'open') return; room.t0 = room.t0 || now(); if (now() - room.t0 < (room.id === 'desk' ? 16 : 1.2)) return; room.goalShown = true; if (room.id === 'stairs' || room.id === 'loop' || !GOALS[room.id]) return; hint('Aim: ' + GOALS[room.id], 11000); }
   const ROOM_NAMES = ['Front Desk', 'Kitchen', 'Parlour', 'Dining Room', 'Long Hall', 'Landing', 'Linen Room', 'Room Nine', 'Stairwell', 'Attic', 'Box Room', 'Lamp Room', 'Pantry', 'Gate Room', 'Music Room', 'Sloping Shelf', 'Gallery', 'Conservatory', 'Turning Room', 'The Passage', 'Twelve Doors', 'Night Nursery', 'Boiler Room', 'Lift', 'Dark Room', 'Place Settings', 'The Long View', 'Bridge', 'Twin Room', 'Ledger Room'];
   $('optRooms').addEventListener('click', () => {
     const L = $('roomList'); L.textContent = '';
@@ -2186,7 +2203,7 @@
     if (G.mode === 'play') {
       G.elapsed += dt;
       if (B.phase === 'open') { moveUpdate(dt); gazeUpdate(dt); shyUpdate(dt); if (room.neglect) neglectUpdate(); }
-      if (room.tick) room.tick();
+      goalTick(); if (room.tick) room.tick();
     } else if (room && room.tick && B.phase !== 'shut') room.tick();
     if (B.phase === 'shut') return;
     if (G.mode === 'title' || G.mode === 'card') { cam.position.set(1.2, 1.5, 2.9); cam.rotation.set(-.02, .28, 0); }
