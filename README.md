@@ -4,7 +4,7 @@ The house only moves when you're not looking. So stop looking.
 
 A papercraft puzzle game. This is the Chapter 1 web prototype: three rooms, about ten minutes.
 
-Play: https://voodoovid.github.io/shuteye/
+Play: https://voodoovid.github.io/ShutEye/
 
 On iPad or iPhone, open the link in Safari, tap Share, then "Add to Home Screen" to play full screen. Lay the device face-down to shut your eyes.
 
