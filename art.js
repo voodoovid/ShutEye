@@ -683,6 +683,11 @@ window.Art = (function () {
   const sign = (text) => cut(.7, .2, (g, H) => {
     rect(g, 0, 0, 100, H, BRASS, 1.4); rect(g, 3, 3, 94, H - 6, BONE, .8); g.fillStyle = INK; g.font = 'bold 9.5px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(text), 50, H / 2 + .5, 88);
   }, { pad: 3, bw: 1.4 });
+  // v3.4: an open eye for the wallpaper
+  const eye = () => cut(.34, .18, (g, H) => {
+    g.beginPath(); g.moveTo(4, H / 2); g.quadraticCurveTo(50, -10, 96, H / 2); g.quadraticCurveTo(50, H + 10, 4, H / 2); g.closePath(); g.fillStyle = BONE; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
+    circ(g, 50, H / 2, 13, RUST, 2); circ(g, 50, H / 2, 6, INK, 1);
+  }, { border: false, den: 600 });
   // v3.3: a numbered ledger for the library, and a single lit candle for the counting room
   const tome = (n) => cut(.26, .36, (g, H) => {
     rect(g, 6, 2, 88, H - 4, RUST, 4); rect(g, 6, 14, 88, 8, BRASS, 2); rect(g, 6, H - 24, 88, 8, BRASS, 2); rect(g, 22, 40, 56, 56, BONE, 3);
@@ -733,5 +738,5 @@ window.Art = (function () {
     g.beginPath(); g.moveTo(78, 30); g.lineTo(69, 30); g.moveTo(73, 26); g.lineTo(69, 30); g.lineTo(73, 34); g.stroke();
   }
 
-  return { setSkin(k, o) { o = o || {}; SK = k === 'calm' ? 'calm' : 'eerie'; FIG = o.fig || (SK === 'calm' ? 'lodger' : 'torn'); WR = o.wrong || (SK === 'calm' ? 'asleep' : 'holes'); OPEN = !!o.open; }, col: C, lodger, rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, noteCard, approachGlyph, bookshelf, dresser, sideboard, sofa, stool, plant, umbrellas, longClock, mirror, picture, stove, shelfJars, potRack, candles, vase, teaset, books, pigeonholes, trunk, boots, pendant, chandelier, cobweb, sack, crate, cat, noticeboard, telephone, radio, coatHooks, letters, bowl, bread, mop, cloche, plate, runner, board, tableSet, wardrobe, linen, dome, pear, bed, stairs, post, hatbox, moth, hatch: trapdoor, ladder, sign, jar, weight, sprig, bud, pot, shears, valve, feet, dial, tome, candle, glow, BONE, INK, RUST, GREEN };
+  return { setSkin(k, o) { o = o || {}; SK = k === 'calm' ? 'calm' : 'eerie'; FIG = o.fig || (SK === 'calm' ? 'lodger' : 'torn'); WR = o.wrong || (SK === 'calm' ? 'asleep' : 'holes'); OPEN = !!o.open; }, col: C, lodger, rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, noteCard, approachGlyph, bookshelf, dresser, sideboard, sofa, stool, plant, umbrellas, longClock, mirror, picture, stove, shelfJars, potRack, candles, vase, teaset, books, pigeonholes, trunk, boots, pendant, chandelier, cobweb, sack, crate, cat, noticeboard, telephone, radio, coatHooks, letters, bowl, bread, mop, cloche, plate, runner, board, tableSet, wardrobe, linen, dome, pear, bed, stairs, post, hatbox, moth, hatch: trapdoor, ladder, sign, jar, weight, sprig, bud, pot, shears, valve, feet, dial, tome, candle, eye, glow, BONE, INK, RUST, GREEN };
 })();
