@@ -88,6 +88,7 @@ body.shut #dark{opacity:1;transition:opacity .1s .13s}
 body.shut #tip.on{opacity:1}
 #turn{display:none;position:fixed;inset:0;z-index:99;background:#0e0b09;color:#e6dcc3;align-items:center;justify-content:center;text-align:center;font-family:var(--typed);font-size:18px;line-height:1.5;padding:24px}
 @media (orientation:landscape) and (max-height:540px) and (pointer:coarse){#turn{display:flex}}
+body.shut #turn{display:none}   /* never over the dark: with the eye held and the phone leaned, the screen may turn, and the lean still counts */
 body.nosub #sub{display:none}
 
 /* HUD */

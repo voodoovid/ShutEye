@@ -525,9 +525,11 @@
 
   // ------------------------------------------------------------------ rooms
   function caption(text, ms) { const c = $('caption'); c.textContent = tr(text); c.classList.add('on'); clearTimeout(caption.t); caption.t = setTimeout(() => c.classList.remove('on'), ms || 3200); }
-  function hint(text, ms) { const h = $('hint'); clearTimeout(hint.t); if (!text) { h.classList.remove('on'); return; } h.textContent = tr(text); h.classList.add('on'); if (ms) hint.t = setTimeout(() => h.classList.remove('on'), ms); }
+  function hint(text, ms) { const h = $('hint'); clearTimeout(hint.t); if (!text) { h.classList.remove('on'); return; } h.textContent = tr(text); h.classList.add('on'); topRoom(); if (ms) hint.t = setTimeout(() => h.classList.remove('on'), ms); }
+  // the hint and the House's replayed line both sit at the top of the screen: when both are up, the line goes underneath the hint
+  function topRoom() { const h = $('hint'), s = $('said'); s.style.top = h.classList.contains('on') && s.classList.contains('on') ? Math.round(h.getBoundingClientRect().bottom + 10) + 'px' : s.classList.contains('on') ? s.style.top : ''; }
   // What the House said in the dark, shown again once your eyes are open: face-down, nobody can read the dark.
-  function replay(text) { const e = $('said'); clearTimeout(replay.t); if (!text) { e.classList.remove('on'); return; } e.textContent = '\u201C' + text + '\u201D'; e.classList.add('on'); replay.t = setTimeout(() => e.classList.remove('on'), 4000 + text.length * 75); }
+  function replay(text) { const e = $('said'); clearTimeout(replay.t); if (!text) { e.classList.remove('on'); return; } e.textContent = '\u201C' + text + '\u201D'; e.style.top = ''; e.classList.add('on'); topRoom(); replay.t = setTimeout(() => e.classList.remove('on'), 4000 + text.length * 75); }
   const RULES = [['Approach', ''], ['Neglect', 'What nobody watches is put away.'], ['Exchange', 'The last two things looked at trade places.'], ['Pour', 'The house leans as you lean.'], ['Duration', 'The longer the dark, the more happens.'], ['Bargain', 'One rule bent, once, for a price.']];
   const IDLE = ['Mm.', 'Again.', 'I am still here.', 'Go on.'];
 
@@ -857,7 +859,7 @@
       if (R.went && !s.w) return ['w', 'There. Something behind you went pale, and then it went. Nobody was looking at it.'];
       if (R.strained && !s.k) return ['k', 'It will not come when looked at. Some things up here do the opposite.'];
       if (R.n >= 4 && ward.ng !== 2 && !s.h) return ['h', 'That wardrobe only stands there because you keep looking at it.'];
-      if (R.n >= 8 && ward.ng !== 2 && !s.h2) return ['h2', 'Turn your back on it. Shut your eyes. Then again. Then see.'];
+      if (R.n >= 8 && ward.ng !== 2 && !s.h2) return ['h2', 'Turn your back on it. Shut your eyes. Then again. And once more. Then see.'];
       return null;
     };
     return R;
@@ -1201,7 +1203,7 @@
   function roomGallery() {
     const R = newRoom('gallery'), g = R.group, W = walls(g, -3, 3, -5, 8);
     shell(g, -3, 3, -5, 8, Tex.wall6);
-    const spots = [[-1.9, 1.5, -4.97, 0], [0, 1.6, -4.97, 0], [1.9, 1.5, -4.97, 0], [-2.97, 1.55, -3.4, H2], [2.97, 1.55, -3.4, -H2], [-2.97, 1.55, -2.0, H2]];
+    const spots = [[-1.9, 1.5, -4.97, 0], [0, 1.6, -4.97, 0], [2.42, 1.5, -4.97, 0], [-2.97, 1.55, -3.4, H2], [2.97, 1.55, -3.4, -H2], [-2.97, 1.55, -2.0, H2]];
     const pics = spots.map((q, i) => {
       const m = deco(g, art('picture', i), q[0], q[1], q[2], q[3]), t = { id: 'pic' + i, lookable: false, solid: false, reach: 2.0, moved: 0, x: q[0], z: q[2], eyeY: q[1] + .3, tilt: (i % 2 ? 1 : -1) * (.16 + i * .02), m, far: 'A picture. It hangs crooked.',
         use() { if (R.open) { caption('Straight. Leave it be.'); return; } t.tilt = t.tilt ? 0 : (Math.random() < .5 ? -.2 : .2); Snd.tick(); buzz(10); const n = pics.filter(p => !p.tilt).length; caption(t.tilt ? 'Crooked again.' : n === 6 ? 'All six hang straight. Now rest your eyes, where you can see them all.' : 'Straight. ' + n + ' of six.', 3600); } };
@@ -1824,7 +1826,8 @@
       use() { if (!R.open) { Snd.rattle(); caption('Locked. A thread runs from the lock to the cup in the shelf.', 4000); return; } Snd.creak(); nextRoom(); } });
     R.tick = () => {
       const t = now(), dt = Math.min(.05, t - lastT); lastT = t;
-      const sens = G.sensor && !G.opts.noTilt && G.gamma != null && B.phase === 'open' ? Math.max(-1, Math.min(1, (Math.abs(G.gamma) < 4 ? 0 : G.gamma) / 30)) : 0; if (sens) R.leaned = true;
+      // held upright, the phone's left-right lean is its roll in the plane of the screen (gamma swings wildly there); lying flat, gamma is the lean
+      let sens = 0; if (G.sensor && !G.opts.noTilt && G.gamma != null && B.phase === 'open') { const ab = Math.abs(G.beta); if (G.beta > 35 && G.beta < 145) { const r = leanNow().roll / RAD; sens = (Math.abs(r) < 3 ? 0 : r) / 25; } else sens = (Math.abs(G.gamma) < 4 ? 0 : G.gamma) / 30; sens = Math.max(-1, Math.min(1, sens)); } if (sens) R.leaned = true;
       const want = Math.max(-.2, Math.min(.2, notch * .05 + sens * .16)); ang += (want - ang) * .1; piv.rotation.z = -ang;
       if (!R.open && G.mode === 'play') {
         bv += 4.2 * Math.sin(ang) * dt; bv *= Math.pow(.6, dt); bx += bv * dt;
@@ -1919,7 +1922,7 @@
       if (room.pour && G.mode === 'play' && B.stepped) pourUpdate(ts);
       if (room.beat && G.mode === 'play' && B.stepped && ts > B.beatAt) { B.beatAt += room.beat; B.beats++; if (!room.quietBeat) Snd.tock(); room.onBeat(B.beats); }
       if (ts > 1.0 && !want) { B.phase = 'opening'; B.t = 0; onOpen(ts); }
-    } else if (B.phase === 'opening') { if (B.t > .26) { B.phase = 'open'; tip(''); if (room.pour && B.pourSaid && G.mode === 'play') caption(B.pourSaid, 5200); } }
+    } else if (B.phase === 'opening') { if (B.t > .26) { B.phase = 'open'; onLand(); tip(''); if (room.pour && B.pourSaid && G.mode === 'play') caption(B.pourSaid, 5200); } }
   }
   function caughtNow(tn) {
     if (G.mode === 'caught') return; G.seat = null;
@@ -2115,12 +2118,12 @@
     overlay('title', false); overlay('card', true); G.mode = 'card';
   });
   $('clockin').addEventListener('click', () => { Snd.init(); stayAwake(); overlay('card', false); startPlay(); });
-  $('btnMenu').addEventListener('click', openMenu);
+  $('btnMenu').addEventListener('click', () => { if (G.mode === 'play') openMenu(); });   // not in the moment of being caught, or between rooms
   // phones are played upright: in landscape a cover asks for the phone to be turned back, and anything that runs with the eyes open waits
   const LAND = window.matchMedia ? matchMedia('(orientation: landscape) and (max-height: 540px) and (pointer: coarse)') : null;
   function onLand() { if (!LAND) return; if (LAND.matches) { if (G.mode === 'play' && B.phase === 'open') { G.mode = 'pause'; G.turned = true; G.walk = null; } } else if (G.turned) { G.turned = false; if (G.mode === 'pause' && !document.querySelector('.overlay.on')) G.mode = 'play'; } }
   if (LAND) { LAND.addEventListener ? LAND.addEventListener('change', onLand) : LAND.addListener(onLand); }
-  $('btnLedger').addEventListener('click', () => { $('btnLedger').classList.remove('new'); drawLedger(); G.mode = 'pause'; overlay('ledger', true); });
+  $('btnLedger').addEventListener('click', () => { if (G.mode !== 'play') return; $('btnLedger').classList.remove('new'); drawLedger(); G.mode = 'pause'; overlay('ledger', true); });
   document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { overlay(b.dataset.close, false); G.noteOpen = false; G.mode = 'play'; }));
   function syncOpts() {
     $('optSound').textContent = G.opts.sound ? 'On' : 'Off'; $('optRec').textContent = !Rec.ok || G.opts.rec === false ? 'Phone' : 'Natural'; $('optSub').textContent = G.opts.sub ? 'On' : 'Off';
