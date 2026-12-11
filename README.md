@@ -2,7 +2,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: thirty rooms, six house rules. Current version: v2.8 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: thirty rooms, six house rules. Current version: v2.8.2 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -89,3 +89,19 @@ Plain static files, no build step: `index.html`, `game.js` (engine, rooms, sound
 Open copies of the game update themselves. Every push to `main` runs `.github/workflows/stamp.yml`, which runs `tools/stamp.js` to write `version.json` (a fingerprint of every shipped file). `update.js` fetches that file every 15 seconds while the game is visible, and whenever it comes back to the front. When the fingerprint changes it downloads the new files, checks them against the stamp, and reloads at a safe moment: at once on the title or end screen, otherwise in the dark between rooms, with progress saved. Mid-room, the pause menu also offers an Update button. The pause menu shows the running build.
 
 Do not edit `version.json` by hand. If you add a shipped file, add it to `FILES` in `tools/stamp.js`.
+
+## v2.8.1
+
+Hotfix. In v2.8 the Stairwell could not be finished: the new goal hint had replaced the code that lifts the latch when the trunk is on the loose board. Fixed. Also: things inside a hidden group (the cord in Twelve Doors before the hatch is found, or after it is pulled) can no longer be tapped or looked at.
+
+## v2.8.2: the bug hunt
+
+Fixes from a scripted playthrough of every room in a phone-sized portrait browser (eye button held to blink, taps where things show on screen), plus edge cases.
+
+- **Landscape cover never shows over the dark.** With the eye held and the phone leaned, iOS may turn the screen; the lean still counts and the instructions stay readable. The cover comes up once the eyes open, and play waits as before.
+- **Memory.** A room that is folded away now gives back its geometry, materials, cut textures and shadow map. Before, every room visited (and every lap of the Passage) stayed in graphics memory.
+- **Hint and House line no longer overlap** at the top of the screen: when both are up, the replayed line sits under the hint.
+- **Sloping Shelf** reads the phone's roll when it is held upright (gamma swings wildly there, so four degrees of lean used to overshoot). Lying flat it still reads gamma.
+- **Gallery**: the third picture is clear of the door. **The Passage**: the cobweb change did not show on a daylit wall and is now a trunk on the floor.
+- **Spare doors and come-and-go pictures** no longer appear on top of fireplaces, dressers, bookshelves or each other (Front Desk, Parlour, Dining Room, Long Hall, Linen Room, Stairwell, Box Room, Lamp Room, Pantry, Gate Room, Kitchen).
+- The pause menu and Ledger only open from play (not in the moment of being caught). The Landing's last hint counts the blinks correctly. The sensing switch is labelled "Motion sensing".
