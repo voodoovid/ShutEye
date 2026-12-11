@@ -168,3 +168,14 @@ Fixes from a scripted playthrough of every room in a phone-sized portrait browse
 - **Gallery**: the third picture is clear of the door. **The Passage**: the cobweb change did not show on a daylit wall and is now a trunk on the floor.
 - **Spare doors and come-and-go pictures** no longer appear on top of fireplaces, dressers, bookshelves or each other (Front Desk, Parlour, Dining Room, Long Hall, Linen Room, Stairwell, Box Room, Lamp Room, Pantry, Gate Room, Kitchen).
 - The pause menu and Ledger only open from play (not in the moment of being caught). The Landing's last hint counts the blinks correctly. The sensing switch is labelled "Motion sensing".
+
+## Sound and music (v4.2)
+
+All sound is synthesised in the browser; there are no audio files. `sound.js` holds what was added in v4.2 and `game.js` (`Snd`) calls it through `Snd.fx(name, …)`:
+
+- **Ambience**: a bed for the time of day (already in `game.js`) plus a recipe per room in `ROOM` (keyed by the room function's name, e.g. `roomBoiler`). A new room without a recipe still gets its time-of-day sounds. Rooms with `R.beat` never get ticking, dripping or knocking ambience, so nothing can be mistaken for the count.
+- **Theme**: sixteen bars in `MEL`, written as scale steps: major by day, harmonic minor at night, a sharpened fourth at dawn. Title music loops it; four bars play between rooms; the whole of it plays at the end.
+- **Cues**: every `Snd.latch(true)` plays the same rising "solved" figure and every `Snd.rattle()` the same falling "locked" one.
+- **Frights**: at most one per night or dawn room, on a set blink, and every fourth room is left alone. None by day or with Gentle on.
+- **Mix**: everything goes through the game's master gain, under the House's voice. Levels are in `LEVEL`. `node tools/qa/sound.js` renders the sounds offline and prints their levels, and plays through a few rooms to check what fired.
+- The House's voice is still the phone's own; nothing here touches speech or the audio session.
