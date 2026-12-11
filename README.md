@@ -2,7 +2,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: thirty-six rooms, six house rules. Current version: v3.2 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: forty rooms, six house rules. Current version: v3.3 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -95,6 +95,13 @@ Every room states its aim in plain words about a second after you enter (the hin
 
 - **Flooded Cellar** (dawn): the one thing in the house that moves while you watch. The tide goes out one step per beat while your eyes are shut and comes back in one step every 2.4 seconds while they are open. Three stepping stones, the nearest the lowest: bare all three, then cross at once. A stone that floods under you sends you back to the steps.
 - The room chooser ticks off rooms you have finished (`G.done`, saved with the game).
+
+## A waxed floor, a library, a counting lock, a shy door (v3.3)
+
+- **Waxed Floor** (day): Pour, turned on the guest. Nothing in the room is loose except you: lean with the eye held (or slide the finger, or use arrow keys) and you slide until a crate or a wall stops you. Five slides to the red mat by the door; no dead ends. Rooms opt in with `R.pourSelf(dx, dz)`.
+- **Library** (day): Exchange as a sorting puzzle. Four numbered ledgers stand 3 1 4 2; the last two looked at swap; three swaps put them in order.
+- **Counting Room** (night): Duration. Keep the eyes shut for as many beats as there are candles burning: 4, then 7, then 5 (two of them are on the table behind you, and the House says three).
+- **Small Door** (night): the door shrinks a size if it is in view when the eyes shut and grows a size if it is not; the figure beside it steps nearer whenever it is not in view. Four unwatched blinks bring the door to full height, where it stays.
 
 ## The House's voice
 
