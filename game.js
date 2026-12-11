@@ -4,7 +4,7 @@
   const T = THREE, A = window.Art, $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const now = () => performance.now() / 1000;
-  const VERSION = 'v2.8.1';   // shown in the game; bump on every release
+  const VERSION = 'v2.8.2';   // shown in the game; bump on every release
   const TOUCH = window.matchMedia && matchMedia('(pointer:coarse)').matches;
 
   // ------------------------------------------------------------------ state
@@ -1850,8 +1850,19 @@
 
   const ROOMS = [roomDesk, roomKitchen, roomParlour, roomDining, roomHall, roomLanding, roomLinen, roomNine, roomStairs, roomAttic, roomBox, roomLamps, roomScales, roomGates, roomMusic, roomShelf, roomGallery, roomGarden, roomTurn, roomLoop, roomTwelve, roomDrawers, roomBoiler, roomLift, roomDark, roomSettings, roomView, roomBridge, roomTwin, roomLedger];
 
+  // A room that is folded away gives back what it took: its shapes, its materials, the wall and floor textures cut for it, and its lamp's shadow.
+  // Without this every room ever visited stays in the phone's graphics memory, and a long shift ends with the page being thrown out.
+  function disposeRoom(R) {
+    const keep = new Set(Object.keys(Tex || {}).map(k => Tex[k])), mats = new Set(); Object.keys(artCache).forEach(k => keep.add(artCache[k].tex));
+    R.group.traverse(o => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => mats.add(m)); if (o.customDepthMaterial) mats.add(o.customDepthMaterial);
+      if (o.isLight && o.shadow && o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; }
+    });
+    mats.forEach(m => { if (m.map && !keep.has(m.map)) m.map.dispose(); m.dispose(); });
+  }
   function loadRoom(ix) {
-    if (room) scene.remove(room.group);
+    if (room) { scene.remove(room.group); try { disposeRoom(room); } catch (e) { } }
     G.ix = ix; G.hasKey = false; $('inv').classList.remove('on');
     if (lookKey() !== curLook) applySkin();
     room = ROOMS[ix](); scene.add(room.group); Rec.keep(['common', ROOMS[ix].name].concat(ROOMS[ix + 1] ? [ROOMS[ix + 1].name] : []));
@@ -2214,5 +2225,5 @@
   const hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) try { hot.snapshot(() => ({ ix: G.ix, wrong: G.wrong, ledger: G.ledger })); } catch (e) { }
   if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
-  window.__shuteye = { VERSION, G, B, src, P, Rec, Voice, fidget, Snd, get room() { return room; }, loadRoom, scene, cam, tap, applySkin, setGentle, phase, ROOMS, ROOM_NAMES, PHASES, BETWEEN };
+  window.__shuteye = { VERSION, G, B, src, P, Rec, Voice, fidget, Snd, get room() { return room; }, loadRoom, scene, cam, renderer, tap, applySkin, setGentle, phase, ROOMS, ROOM_NAMES, PHASES, BETWEEN };
 })();
