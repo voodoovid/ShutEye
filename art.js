@@ -218,7 +218,19 @@ window.Art = (function () {
     else { circ(g, 43, 56, 1.5, INK, 0); circ(g, 57, 56, 1.5, INK, 0); if (SK === 'calm') { line(g, 39, 50.5, 47, 50, 1); line(g, 53, 50, 61, 50.5, 1); } else { line(g, 39, 51, 47, 52, 1); line(g, 53, 52, 61, 51, 1); } }
   }, { seed: seed || 15, pad: 3, bw: 1.4 });
 
-  const clock = () => cut(.5, .5, (g) => {
+  // a card stood on the mantel: it looks blank from the front
+  const noteCard = () => cut(.3, .2, (g, H) => {
+    poly(g, [[4, H - 2], [10, 6], [96, 2], [92, H - 4]], BONE, 1.4);
+    for (let y = 16; y < H - 12; y += 9) line(g, 16, y, 86, y - 2, .5, 'rgba(29,23,18,.12)');
+    poly(g, [[80, 3], [96, 2], [93, 16]], '#d6caa9', .9);
+  }, { seed: 41, den: 520, bw: 2.6 });
+
+  const clock = (h) => cut(.5, .5, (g) => {
+    if (h != null) { // a clock whose hour hand can be set
+      circ(g, 50, 50, 48, '#4a3320', 1.6); circ(g, 50, 50, 40, BONE, 1.2);
+      for (let k = 0; k < 12; k++) { const a = k / 12 * 6.2832; line(g, 50 + Math.cos(a) * 33, 50 + Math.sin(a) * 33, 50 + Math.cos(a) * 38, 50 + Math.sin(a) * 38, k % 3 ? 1 : 2.2); }
+      const a = (h % 12) / 12 * 6.2832 - 1.5708; line(g, 50, 50, 50, 20, 1.8); line(g, 50, 50, 50 + Math.cos(a) * 21, 50 + Math.sin(a) * 21, 3); circ(g, 50, 50, 2.6, RUST, .8); return;
+    }
     circ(g, 50, 50, 48, '#4a3320', 1.6); circ(g, 50, 50, 40, BONE, 1.2);
     for (let k = 0; k < 12; k++) { const a = k / 12 * 6.2832; line(g, 50 + Math.cos(a) * 33, 50 + Math.sin(a) * 33, 50 + Math.cos(a) * 38, 50 + Math.sin(a) * 38, k % 3 ? 1 : 2.2); }
     line(g, 50, 50, 44, 26, 2.6); line(g, 50, 50, 22, 44, 1.8); circ(g, 50, 50, 2.6, RUST, .8);
@@ -352,5 +364,5 @@ window.Art = (function () {
     g.beginPath(); g.moveTo(78, 30); g.lineTo(69, 30); g.moveTo(73, 26); g.lineTo(69, 30); g.lineTo(73, 34); g.stroke();
   }
 
-  return { setSkin(k, o) { o = o || {}; SK = k === 'calm' ? 'calm' : 'eerie'; FIG = o.fig || (SK === 'calm' ? 'lodger' : 'torn'); WR = o.wrong || (SK === 'calm' ? 'asleep' : 'holes'); OPEN = !!o.open; }, col: C, lodger, rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, approachGlyph, BONE, INK, RUST, GREEN };
+  return { setSkin(k, o) { o = o || {}; SK = k === 'calm' ? 'calm' : 'eerie'; FIG = o.fig || (SK === 'calm' ? 'lodger' : 'torn'); WR = o.wrong || (SK === 'calm' ? 'asleep' : 'holes'); OPEN = !!o.open; }, col: C, lodger, rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, noteCard, approachGlyph, BONE, INK, RUST, GREEN };
 })();

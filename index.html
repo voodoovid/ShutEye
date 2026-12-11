@@ -127,7 +127,14 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
 .paper ol{margin:0 0 16px;padding-left:22px} .paper li{margin:0 0 7px} .paper p{margin:0 0 14px}
 .paper .go{background:var(--ink);color:var(--bone);box-shadow:3px 4px 0 rgba(162,71,42,.9)}
 .paper .law{font-family:var(--body);font-style:italic;font-size:19px;line-height:1.3}
-#card,#ledger,#menu,#end{background:var(--veil);padding:24px 0}
+#card,#ledger,#menu,#end,#note{background:var(--veil);padding:24px 0}
+/* the card: written stretched, so it only reads when you sight along the screen, edge-on */
+#noteStage{height:min(40vh,300px);margin:0 0 12px;border:1.5px dashed rgba(29,23,18,.35);display:grid;place-items:center;overflow:hidden;perspective:520px}
+#noteTurn{transform-origin:50% 50%;will-change:transform}
+#noteInk{font-family:var(--display);font-size:15px;letter-spacing:.02em;white-space:nowrap;padding:0 6px;transform:scaleY(13);opacity:0;transition:opacity .25s;
+  background:repeating-linear-gradient(90deg,rgba(29,23,18,.3) 0 1.5px,transparent 1.5px 7px)}
+#noteHelp{font-size:14px;line-height:1.45}
+#noteTilt{width:100%;margin:0 0 16px;accent-color:var(--rust);display:none;touch-action:pan-x}
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 16px}
 .slots div{aspect-ratio:1.5;border:1.5px dashed rgba(29,23,18,.45);display:grid;place-items:center}
 .slots canvas{width:100%;height:100%}
@@ -152,12 +159,13 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
 }
 /* a phone held sideways: still playable, just tighter */
 @media (max-height:480px){
+  #noteStage{height:150px}
   h1{font-size:clamp(38px,17vh,64px);margin-bottom:10px} .tag{font-size:18px;margin-bottom:12px} .mood{margin-bottom:12px;display:inline-flex;vertical-align:middle;margin-right:12px} .fine{margin-top:10px}
   #title{padding-top:calc(14px + var(--sat));padding-bottom:calc(16px + var(--sab))}
   #caption{bottom:calc(20px + var(--sab));left:calc(84px + var(--sal));right:auto;max-width:calc(50% - 150px);text-align:left}
   #eye{width:84px;height:84px;margin-left:-42px;bottom:calc(14px + var(--sab))} .chip,#inv{bottom:calc(20px + var(--sab))} #inv{right:calc(120px + var(--sar))}
   #dark{padding-bottom:30vh}
-  #card,#ledger,#menu,#end{padding:14px 0}
+  #card,#ledger,#menu,#end,#note{padding:14px 0}
 }
 @media (prefers-reduced-motion:reduce){.lid{transition-duration:.01s!important}#btnLedger.new{animation:none}}
 @media (min-width:800px){#title{padding:calc(48px + var(--sat)) calc(56px + var(--sar)) calc(56px + var(--sab)) calc(56px + var(--sal))}#caption{bottom:calc(140px + var(--sab));font-size:16px}#hint{font-size:19px}}
@@ -229,6 +237,17 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
     <div class="row"><span>This room</span><button id="optRoom">Start over</button></div>
     <div class="row" style="margin-bottom:16px"><span>The whole shift</span><button id="optNight">Start over</button></div>
     <button class="go" data-close="menu">Back to the house</button>
+  </div>
+</section>
+
+<section id="note" class="overlay">
+  <div class="paper">
+    <h2>A card</h2>
+    <p class="sub">Left on the mantel</p>
+    <div id="noteStage"><div id="noteTurn"><div id="noteInk">IT SLEEPS AT FOUR</div></div></div>
+    <p id="noteHelp"></p>
+    <input id="noteTilt" type="range" min="0" max="86" value="0" aria-label="Tilt the card">
+    <button class="go" data-close="note">Put it back</button>
   </div>
 </section>
 
