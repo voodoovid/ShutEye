@@ -2,7 +2,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: thirty rooms, six house rules. Current version: v2.9 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: thirty-three rooms, six house rules. Current version: v3.0 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -79,6 +79,12 @@ From the first iPhone playtest of the Stairwell. Pour used to read tilt only wit
 ## Aims (v2.9)
 
 Every room states its aim in plain words about a second after you enter (the hint line at the top) and at the top of the pause menu. The aim says what to achieve, not how. They live in `GOALS` in `game.js`, keyed by room id; add one for every new room. Instructions now lead with holding the eye button, which is how the game is actually played on a phone; face-down is mentioned second.
+
+## Clocks, portraits, a looking-glass (v3.0)
+
+- **Clock Shop** (day), Duration: three clocks that run only while your eyes are shut, gaining one, two and three hours a beat. Touch a clock to stop or start it. All three at twelve when your eyes open unlocks the door.
+- **Portrait Room** (night): six portraits; one changes on every blink. Touch the one that changed before blinking again, three times. A miss or a wrong touch brings the Tenant a step nearer.
+- **Looking-Glass Room** (dawn): the far wall is glass with the same room reversed beyond it. The key is only on that side, and you are not in the glass. Look at the key last and blink, and it is fetched through.
 
 ## The House's voice
 

@@ -4,7 +4,7 @@
   const T = THREE, A = window.Art, $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const now = () => performance.now() / 1000;
-  const VERSION = 'v2.9';   // shown in the game; bump on every release
+  const VERSION = 'v3.0';   // shown in the game; bump on every release
   const TOUCH = window.matchMedia && matchMedia('(pointer:coarse)').matches;
 
   // ------------------------------------------------------------------ state
@@ -12,7 +12,7 @@
     yaw: 0, pitch: 0, x: 0, z: 0, walk: null, pending: null, bob: 0, stepAcc: 0, last: null, gaze: null, gazeT: 0,
     opts: { sound: true, sub: true, voice: 'airy', gentle: false }, sensor: false, heard: [], moths: {} };
   // One shift, three phases: day (calm), night (eerie), dawn (calm again, but not quite right). One entry per room.
-  const PHASES = ['day', 'day', 'night', 'night', 'dawn', 'day', 'day', 'night', 'night', 'night', 'dawn', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'night', 'night', 'night', 'night', 'night', 'night', 'dawn', 'dawn', 'dawn', 'dawn'];   // ground floor, then upstairs
+  const PHASES = ['day', 'day', 'night', 'night', 'dawn', 'day', 'day', 'night', 'night', 'night', 'dawn', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'night', 'night', 'night', 'night', 'night', 'night', 'night', 'dawn', 'dawn', 'dawn', 'dawn', 'dawn'];   // ground floor, then upstairs
   const phase = () => PHASES[G.ix] || 'day';
   const gentle = () => !!G.opts.gentle;                                   // the Gentle setting softens the frights
   const light = () => phase() !== 'night';                                // daylight look and sound
@@ -1844,7 +1844,116 @@
     return R;
   }
 
-  const ROOMS = [roomDesk, roomKitchen, roomParlour, roomDining, roomHall, roomLanding, roomLinen, roomNine, roomStairs, roomAttic, roomBox, roomLamps, roomScales, roomGates, roomMusic, roomShelf, roomGallery, roomGarden, roomTurn, roomLoop, roomTwelve, roomDrawers, roomBoiler, roomLift, roomDark, roomSettings, roomView, roomBridge, roomTwin, roomLedger];
+  // ------------------------------------------------------------------ v3.0: three more rooms
+  // Room: the clock shop (day). Three clocks that run only while your eyes are shut: one gains an hour a beat, one two, one three.
+  // Touch a clock to stop or start it. The door opens when all three say twelve as your eyes come open.
+  function roomClocks() {
+    const R = newRoom('clocks'), g = R.group, W = walls(g, -3, 3, -3.6, 3.5); R.beat = 1.3; R.noCreep = true;
+    shell(g, -3, 3, -3.6, 3.5, Tex.wall4);
+    W.w(art('longClock', 2), -1.6, 0); W.w(art('longClock', 7), .2, 0); W.w(art('windowMoon'), 2.0, .95); W.e(art('longClock', 4), -1.0, 0); W.e(art('bookshelf'), 1.4, 0); W.s(art('longClock', 9), -1.6, 0); odd(R, W.s(art('picture', 1), 1.2, 1.5), { flip: true });
+    deco(g, art('stool'), 2.4, 0, 2.6, -.4, true); deco(g, art('plant'), -2.65, 0, 3.1, .5); lay(g, art('rug'), 0, .008, .6, 0); pendant(g, 0, .4);
+    odd(R, deco(g, art('cat'), 0, 0, 0, 0, true), { roam: true, spots: [[2.4, .42, 2.6, -.6], [-2.3, 0, 1.8, .8], [1.6, 0, -1.4, -.5]] });
+    secret(R, odd(R, W.e(art('door', 3), 2.9, 0), { off: true }), 'coats', 'clocks');
+    lights(g, { spot: [.4, 2.95, 1.8, 0, 0, -1.6, 1.2, 1.1], points: [[0, 2.2, -2.4, 0xf1b765, .9, 7]], amb: .58 });
+    R.walk = [{ x0: -2.7, x1: 2.7, z0: -3.0, z1: 3.1 }]; R.start = { x: 0, z: 1.4, yaw: 0 }; R.fog = [8, 26];
+    const RATE = [1, 2, 3], WORD = ['one hour', 'two hours', 'three hours'], NAME = ['left', 'middle', 'right'];
+    const clocks = [-1.5, 0, 1.5].map((x, i) => {
+      const n = new T.Group(), faces = []; for (let h = 1; h <= 12; h++) { const m = cutMesh(art('clock', h), false); m.visible = false; n.add(m); faces.push(m); }
+      const pend = new T.Group(), rod = new T.Mesh(new T.BoxGeometry(.012, .34, .012), new T.MeshBasicMaterial({ color: 0x1d1712 })); rod.position.y = -.17; pend.add(rod); const bob = new T.Mesh(new T.SphereGeometry(.045, 10, 8), new T.MeshBasicMaterial({ color: 0xc39a45 })); bob.position.y = -.34; pend.add(bob); pend.position.set(0, .02, .02); n.add(pend);
+      const grab = new T.Mesh(new T.BoxGeometry(.6, .9, .3), new T.MeshBasicMaterial({ visible: false })); grab.position.y = .1; n.add(grab); n.position.y = 1.45;
+      const t = thing(R, { id: 'clock' + i, node: n, x, z: -3.55, fixed: true, solid: false, hang: true, lookable: false, reach: 2.3, h: [10, 4, 6][i], run: true, faces, pend, far: 'Three clocks on the wall.',
+        use() { if (R.open) { caption('Twelve. Leave it be.'); return; } t.run = !t.run; Snd.tick(); buzz(10); caption(t.run ? 'The ' + NAME[i] + ' clock is running again. It gains ' + WORD[i] + ' a beat.' : 'You stop the ' + NAME[i] + ' clock at ' + t.h + '.', 3600); } }); return t;
+    });
+    thing(R, { id: 'door', node: standing(art('door', 31), 0), x: 2.3, z: -3.15, r: .4, reach: 1.8, solid: false, lookable: false,
+      use() { if (!R.open) { Snd.rattle(); caption('Locked. It opens when all three clocks say twelve.', 4000); return; } Snd.creak(); nextRoom(); } });
+    R.onBeat = () => { if (R.open) return; clocks.forEach((t, i) => { if (t.run) t.h = (t.h - 1 + RATE[i]) % 12 + 1; }); R.beats = (R.beats || 0) + 1; };
+    R.onOpen = () => { if (!R.open && clocks.every(t => t.h === 12)) { R.open = true; Snd.latch(true); Snd.ping(); caption('Three clocks, all at twelve. The lock lets go.', 4200); } };
+    R.tick = () => clocks.forEach((t, i) => { t.faces.forEach((m, k) => { m.visible = k === t.h - 1; }); t.pend.rotation.z = t.run && !R.open ? Math.sin(now() * (2.4 + i)) * .35 : 0; });
+    R.debug = () => clocks.map(t => t.h);
+    R.line = () => {
+      const s = R.said;
+      if (!s.a) return ['a', 'The clock shop. They only run while nobody is looking. The left one gains an hour a beat. The middle one, two. The right one, three. Touch one to stop it. I want all three at twelve.'];
+      if (R.open && !s.w) return ['w', 'Twelve, twelve and twelve. For once I know what time it is.'];
+      if (R.beats >= 3 && !s.b) return ['b', 'You need not run them all at once. A stopped clock is right twice a day. That is twice more than these.'];
+      if (R.beats >= 9 && !R.open && !s.h) return ['h', 'From where they began: two beats with all three running. Then stop the left and the right, and give the middle one two beats more.'];
+      return null;
+    };
+    return R;
+  }
+
+  // Room: the portrait room (night). Five portraits. On every blink one of them changes. Touch the one that changed before you blink again.
+  // Three right opens the door. Miss one, or touch the wrong one, and the Tenant comes a step nearer.
+  function roomPortraits() {
+    const R = newRoom('portraits'), g = R.group, W = walls(g, -3.5, 3.5, -4, 4);
+    shell(g, -3.5, 3.5, -4, 4, Tex.wall3);
+    W.w(art('sideboard'), 2.2, 0); W.e(art('dresser'), 2.2, 0); W.s(art('coatHooks'), -1.8, 1.0); W.s(art('windowMoon'), 1.6, .95); deco(g, art('armchair'), -2.6, 0, 3.0, .8, true); lay(g, art('rug'), 0, .008, .6, 0); pendant(g, 0, .4); deco(g, art('cobweb'), -3.1, 2.2, -3.97);
+    lights(g, { spot: [0, 2.95, 2.4, 0, 0, -1.6, 1.1, 1.2], points: [[0, 2.2, 0, 0xf1b765, .9, 8], [-2.6, 1.4, -3.2, 0x9bb34a, .6, 5]], amb: .5 });
+    R.walk = [{ x0: -3.1, x1: 3.1, z0: -3.5, z1: 3.6 }]; R.start = { x: 0, z: -.4, yaw: 0 }; R.fog = [8, 26];
+    const PUT = [(a) => W.n(a, -2.0, 1.55), (a) => W.n(a, 2.0, 1.55), (a) => W.w(a, -1.6, 1.55), (a) => W.e(a, -1.6, 1.55), (a) => W.w(a, .4, 1.55), (a) => W.e(a, .4, 1.55)], WHERE = ['far wall, left', 'far wall, right', 'left wall, far end', 'right wall, far end', 'left wall, near end', 'right wall, near end'];
+    let cur = -1, last = -1, right = 0;
+    const ps = PUT.map((f, i) => { const ok = f(art('portrait', 0)), bad = f(art('portrait', 1)); bad.visible = false; const t = { id: 'port' + i, lookable: false, solid: false, reach: 9, moved: 0, x: ok.position.x, z: ok.position.z, use() { pick(i); } }; [ok, bad].forEach(m => { m.userData.thing = t; R.hits.push(m); }); return { ok, bad }; });
+    const show = () => ps.forEach((p, i) => { p.bad.visible = i === cur; p.ok.visible = i !== cur; });
+    const ten = thing(R, makeTenant(R, 0, 3.5)); R.tenant = ten; ten.node.rotation.y = Math.PI; ten.step = .9;
+    const come = () => { if (!fright()) return; const mv = approach(ten); if (mv) { Snd.drag(panOf(ten), distTo(ten)); faceMe(ten); R.came = true; } };
+    function pick(i) {
+      if (R.open) { caption('A portrait. It is behaving.'); return; }
+      if (cur < 0) { caption('Nothing has changed yet. Rest your eyes.', 3200); return; }
+      if (i === cur) { right++; cur = -1; show(); Snd.ping(); buzz(20); if (right >= 3) { R.open = true; Snd.latch(true); caption('Three. They are all themselves again, and the lock lets go.', 4500); } else caption('That was the one. ' + right + ' of three. Rest your eyes.', 4000); }
+      else { R.wrongs = (R.wrongs || 0) + 1; Snd.rattle(); caption('That one has not changed. Behind you, a step.', 4000); come(); if (fright() && distTo(ten) < 1.0) caughtNow(ten); }
+    }
+    thing(R, { id: 'door', node: standing(art('door', 32), 0), x: 0, z: -3.55, r: .4, reach: 1.8, solid: false, lookable: false,
+      use() { if (!R.open) { Snd.rattle(); caption('Locked. It opens when you have caught three of them changing.', 4200); return; } Snd.creak(); nextRoom(); } });
+    R.onStep = () => { if (R.open) return; if (cur >= 0) { R.missed = (R.missed || 0) + 1; come(); if (fright() && distTo(ten) < 1.0) B.caught = true; } let n; do { n = Math.random() * ps.length | 0; } while (n === last); cur = last = n; show(); };
+    R.debug = () => cur;
+    R.line = () => {
+      const s = R.said;
+      if (!s.a) return ['a', 'The portrait room. Six of the family. Every time you rest your eyes, one of them stops being itself. Touch the one that changed. Three, and I let you through.'];
+      if (R.open && !s.w) return ['w', 'You know their faces better than I do. I only hang them.'];
+      if (R.missed && !s.m) return ['m', fright() ? 'You rested again before you found it. It noticed. It always comes when you are not sure.' : 'You rested again before you found it. Look at all six first.'];
+      if (R.wrongs && !s.x) return ['x', 'Not that one. That one always looks like that.'];
+      if (R.n >= 6 && right < 2 && !s.h) return ['h', cur >= 0 ? 'This time it is the one on the ' + WHERE[cur] + '. Would I lie about family?' : 'Rest your eyes, and then look at every wall but the one behind you.'];
+      return null;
+    };
+    return R;
+  }
+
+  // Room: the looking-glass room (dawn). The far wall is glass, and beyond it the same room the other way round. The key is only on that side.
+  // Whatever you looked at last in the glass is fetched through when your eyes shut.
+  function roomMirror() {
+    const R = newRoom('mirror'), g = R.group, tex = Tex.wall7, MZ = -3; R.noCreep = true;
+    flat(g, 6, 13, 0, 0, -3, rep(Tex.floor, 3, 6.5)); flat(g, 6, 13, 0, 3, -3, rep(Tex.ceil, 6, 13), true);
+    addWall(g, -3, 3.5, -3, -9.5, tex); addWall(g, 3, -9.5, 3, 3.5, tex); addWall(g, 3, 3.5, -3, 3.5, tex); addWall(g, -3, -9.5, 3, -9.5, tex);
+    const brass = new T.MeshBasicMaterial({ color: 0xc39a45 }); [[-2.95, 1.5, .1, 3], [2.95, 1.5, .1, 3]].forEach(q => { const b = new T.Mesh(new T.BoxGeometry(q[2], q[3], .1), brass); b.position.set(q[0], q[1], MZ); g.add(b); }); [[2.95, 6], [.05, 6]].forEach(q => { const b = new T.Mesh(new T.BoxGeometry(q[1], .1, .1), brass); b.position.set(0, q[0], MZ); g.add(b); });
+    const glass = new T.Mesh(new T.PlaneGeometry(6, 3), new T.MeshBasicMaterial({ color: 0xbfe0f0, transparent: true, opacity: .08, depthWrite: false })); glass.position.set(0, 1.5, MZ); g.add(glass);
+    const dress = mir => {
+      const z = v => mir ? 2 * MZ - v : v, back = mir ? -9.47 : 3.47, br = mir ? 0 : Math.PI;
+      deco(g, art('sofa'), .6, 0, mir ? -9.42 : 3.42, br, true); deco(g, art('picture', 3), -1.6, 1.5, back, br); deco(g, art('plant'), -2.6, 0, z(2.8), .5); deco(g, art('stool'), 2.3, 0, z(.6), -.3, true); deco(g, art('vase'), 2.3, .52, z(.6), -.3);
+      lay(g, art('rug'), 0, .008, z(.6), 0); pendant(g, 0, z(.4)); deco(g, art('picture', 0), -2.97, 1.6, z(1.2), H2); deco(g, art('longClock', 5), 2.97, 0, z(1.6), -H2); deco(g, art('windowMoon'), 2.97, .95, z(-1.0), -H2); deco(g, art('door', 33), -2.97, 0, z(-1.6), H2);
+      table(g, -1.4, z(-1.3), .7, .6, .95);
+    };
+    dress(false); dress(true); blocker(R, -1.4, -1.3, .45);
+    deco(g, art('cat'), 1.2, 0, -5.2, .6, true);                                  // only in the glass
+    lights(g, { spot: [.3, 2.95, 2.6, 0, 0, -1.0, 1.2, 1.15], points: [[0, 2.2, .4, 0xf1b765, .7, 7], [0, 2.2, -6.4, 0xf1b765, 1.0, 9]], amb: .6 });
+    R.walk = [{ x0: -2.7, x1: 2.7, z0: -2.6, z1: 3.1 }]; R.start = { x: .4, z: 2.2, yaw: 0 }; R.fog = [12, 32];
+    const kn = new T.Group(), kk = cutMesh(art('key')); kk.position.y = .985; kk.scale.set(.6, .6, 1); kn.add(kk); const kg = new T.Mesh(new T.BoxGeometry(.7, .7, .7), new T.MeshBasicMaterial({ visible: false })); kg.position.y = 1.1; kn.add(kg);
+    const key = thing(R, { id: 'key', name: 'the key', node: kn, x: -1.4, z: 2 * MZ + 1.3, fixed: true, solid: false, hang: true, reach: 1.9, far: 'A key on a table. On the other side of the glass.',
+      use() { if (key.z < MZ) { Snd.tick(); caption('Your hand meets glass. The key is on the other side.', 3800); return; } takeKey(key, 'The key. It is the wrong way round, but it will do.'); } });
+    thing(R, { id: 'door', node: new T.Group(), x: -2.9, z: -1.6, r: .4, reach: 1.9, solid: false, lookable: false, hitNodes: [(() => { const m = new T.Mesh(new T.BoxGeometry(.3, 2.2, 1.1), new T.MeshBasicMaterial({ visible: false })); m.position.set(-2.9, 1.1, -1.6); g.add(m); return m; })()],
+      use() { if (!G.hasKey) { Snd.rattle(); caption('Locked. There is no key on this side of the glass.', 4000); return; } Snd.creak(); nextRoom(); } });
+    R.onStep = t => { if (t === key && key.z < MZ) { key.z = -1.3; key.node.position.z = key.z; R.came = true; Snd.slide(panOf(key), distTo(key)); buzz([20, 30, 20]); } else if (!R.came) R.tries = (R.tries || 0) + 1; };
+    R.line = () => {
+      const s = R.said;
+      if (!s.a) return ['a', 'I ran out of rooms, so I hung a glass and used this one twice. It is the same on both sides. Very nearly. You will notice that you are not in it.'];
+      if (G.hasKey && !s.k) return ['k', 'You took it out of the glass. I did not know that could be done. I shall have to count the spoons.'];
+      if (R.came && !s.c) return ['c', 'It came through. Whatever you look at last, I fetch. Glass is no trouble to me.'];
+      if (R.tries >= 3 && !s.h) return ['h', 'There is a key on the table in the glass, and none on yours. Look at it last of all, and rest your eyes.'];
+      if (R.n >= 2 && !s.b) return ['b', 'The cat prefers that side. I have never seen it on this one. Have you?'];
+      return null;
+    };
+    return R;
+  }
+
+  const ROOMS = [roomDesk, roomKitchen, roomParlour, roomDining, roomHall, roomLanding, roomLinen, roomNine, roomStairs, roomAttic, roomBox, roomLamps, roomScales, roomGates, roomMusic, roomShelf, roomClocks, roomGallery, roomGarden, roomTurn, roomLoop, roomTwelve, roomDrawers, roomBoiler, roomLift, roomDark, roomPortraits, roomSettings, roomView, roomBridge, roomMirror, roomTwin, roomLedger];
 
   function loadRoom(ix) {
     if (room) scene.remove(room.group);
@@ -1860,8 +1969,8 @@
     'Ground floor, walked. The guest rooms are upstairs. Do try to look at everything.', 'Keep them shut while I fold the next room. The linen room. I get muddled in there.',
     'Keep them shut. You have been at it all day. It has got dark again. Room Nine has a guest.', 'Keep them shut. The stairwell next. Hold on to something.',
     'Keep them shut. Up we go. The attic keeps its own time.', 'Keep them shut. Nearly morning. One more room. I have mixed it up a little.',
-    'First floor, walked. Keep them shut. There are more rooms than there were. I have been busy.', 'Keep them shut. The pantry next. I am owed something in there.', 'Keep them shut. Square. Now, the gate room. Bring both hands.', 'Keep them shut. The music room. I have been practising.', 'Keep them shut. Something for a steady hand next. Hold the telephone as if it were full.', 'Keep them shut. The gallery next. Do not touch anything. Well. Touch everything.', 'Keep them shut. You have earned a sit down. The conservatory. Nothing in it bites.', 'Keep them shut. I shall turn the next room for you. Several times.', 'Keep them shut. A passage next. Do pay attention in it.', 'Keep them shut. You have a good eye. It has got dark again. Mind the doors.',
-    'Keep them shut, and climb. The night nursery. Somebody is asleep in it. Use your ears.', 'Keep them shut. Down to the boiler. Mind your hands. It is hot, and it has company.', 'Keep them shut. We shall take the lift. It is shy. It only runs in the dark.', 'Keep them shut. Fourth floor. The lamp is out in the next room. You will manage.', 'Keep them shut. Dinner is served again. You are on the wrong side of it.', 'Keep them shut. It is nearly morning. I was cleaning a door, and it came apart.', 'Keep them shut. Mind the next room. I have not finished the floor.', 'Keep them shut. One more before the ledger. I made it twice, to be sure.', 'Keep them shut. Last of all, the ledger room. Bring a pen.'];
+    'First floor, walked. Keep them shut. There are more rooms than there were. I have been busy.', 'Keep them shut. The pantry next. I am owed something in there.', 'Keep them shut. Square. Now, the gate room. Bring both hands.', 'Keep them shut. The music room. I have been practising.', 'Keep them shut. Something for a steady hand next. Hold the telephone as if it were full.', 'Keep them shut. Steady. Now the clock shop. None of them agree, and all of them are mine.', 'Keep them shut. The gallery next. Do not touch anything. Well. Touch everything.', 'Keep them shut. You have earned a sit down. The conservatory. Nothing in it bites.', 'Keep them shut. I shall turn the next room for you. Several times.', 'Keep them shut. A passage next. Do pay attention in it.', 'Keep them shut. You have a good eye. It has got dark again. Mind the doors.',
+    'Keep them shut, and climb. The night nursery. Somebody is asleep in it. Use your ears.', 'Keep them shut. Down to the boiler. Mind your hands. It is hot, and it has company.', 'Keep them shut. We shall take the lift. It is shy. It only runs in the dark.', 'Keep them shut. Fourth floor. The lamp is out in the next room. You will manage.', 'Keep them shut. You found your way. Now meet the family. They change when they are not watched.', 'Keep them shut. Dinner is served again. You are on the wrong side of it.', 'Keep them shut. It is nearly morning. I was cleaning a door, and it came apart.', 'Keep them shut. Mind the next room. I have not finished the floor.', 'Keep them shut. Across. I ran short of rooms after that, so I hung a glass.', 'Keep them shut. One more before the ledger. I made it twice, to be sure.', 'Keep them shut. Last of all, the ledger room. Bring a pen.'];
   function nextRoom() { G.loop = null; G.mode = 'moving'; hint(''); forceDark(9, () => { loadRoom(G.ix + 1); Snd.box(.035, G.ix === ROOMS.length - 1 ? 6 : -1); }, BETWEEN[G.ix]); }
   function finish() {
     G.mode = 'end'; G.walk = null;
@@ -2175,10 +2284,11 @@
     boiler: 'Get all five needles into the green. A valve turns if it was the last thing you looked at before shutting your eyes.', lift: 'Ride the lift to the fourth floor. It moves only while your eyes are shut.',
     dark: 'Find the key, then the door. You can only see for a moment after each blink.', settings: 'Get to the door on the far side of the barred hatch. Try sitting down.',
     view: 'Find the spot where the three hanging pieces line up into one door.', bridge: 'Cross the gap. A plank stays only if it is near you and in front of you when you shut your eyes.',
+    clocks: 'Make all three clocks say twelve. They run only while your eyes are shut. Touch a clock to stop or start it.', portraits: 'One portrait changes on every blink. Touch the one that changed. Three times.', mirror: 'The key is on the other side of the glass. Bring it through.',
     twin: 'Touch the one thing that does not match its twin. Three times.', ledger: 'Get past the Tenant in the doorway. Pull one cord. One bargain only.'
   };
-  function goalTick() { if (!room || room.goalShown || G.mode !== 'play' || B.phase !== 'open') return; room.t0 = room.t0 || now(); if (now() - room.t0 < (room.id === 'desk' ? 16 : 1.2)) return; room.goalShown = true; if (room.id === 'stairs' || room.id === 'loop' || !GOALS[room.id]) return; hint('Aim: ' + GOALS[room.id], 11000); }
-  const ROOM_NAMES = ['Front Desk', 'Kitchen', 'Parlour', 'Dining Room', 'Long Hall', 'Landing', 'Linen Room', 'Room Nine', 'Stairwell', 'Attic', 'Box Room', 'Lamp Room', 'Pantry', 'Gate Room', 'Music Room', 'Sloping Shelf', 'Gallery', 'Conservatory', 'Turning Room', 'The Passage', 'Twelve Doors', 'Night Nursery', 'Boiler Room', 'Lift', 'Dark Room', 'Place Settings', 'The Long View', 'Bridge', 'Twin Room', 'Ledger Room'];
+  function goalTick() { if (!room || room.goalShown || G.mode !== 'play' || B.phase !== 'open') return; room.t0 = room.t0 || now(); if (now() - room.t0 < (room.id === 'desk' ? 16 : 1.2) || $('said').classList.contains('on')) return; room.goalShown = true; if (room.id === 'stairs' || room.id === 'loop' || !GOALS[room.id]) return; hint('Aim: ' + GOALS[room.id], 11000); }
+  const ROOM_NAMES = ['Front Desk', 'Kitchen', 'Parlour', 'Dining Room', 'Long Hall', 'Landing', 'Linen Room', 'Room Nine', 'Stairwell', 'Attic', 'Box Room', 'Lamp Room', 'Pantry', 'Gate Room', 'Music Room', 'Sloping Shelf', 'Clock Shop', 'Gallery', 'Conservatory', 'Turning Room', 'The Passage', 'Twelve Doors', 'Night Nursery', 'Boiler Room', 'Lift', 'Dark Room', 'Portrait Room', 'Place Settings', 'The Long View', 'Bridge', 'Looking-Glass Room', 'Twin Room', 'Ledger Room'];
   $('optRooms').addEventListener('click', () => {
     const L = $('roomList'); L.textContent = '';
     ROOMS.forEach((f, i) => { const d = document.createElement('div'); d.className = 'row'; const sp = document.createElement('span'); sp.textContent = (i + 1) + '. ' + (ROOM_NAMES[i] || 'Room') + ' '; const sm = document.createElement('small'); sm.style.opacity = .7; sm.textContent = '(' + PHASES[i] + ')'; sp.appendChild(sm);
