@@ -2,7 +2,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: eighteen rooms, six house rules. Current version: v2.1 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: twenty-two rooms, six house rules. Current version: v2.2 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -36,6 +36,15 @@ Through the Long Hall the shift goes on upstairs, and each room there runs on a 
 - **Night Nursery** (night), Duration: the key is in a five-drawer tallboy and drops one drawer on every knock while your eyes are shut; the knocks get lower as it goes down. Count, then open the right drawer. A wrong drawer brings the Tenant a step closer.
 - **Place Settings** (night), Exchange: the door is behind a barred hatch. Sit in a chair and you become the first thing looked at; look at a chair on the far side and blink, and you trade places with it, chair and all.
 - **Ledger Room** (dawn), **Bargain**: three cords, each suspends one house rule for the room (LET IT WALK, LET IT GO, TRADE PLACES), and only one bargain may be struck. Each is a different way past the Tenant standing in the doorway.
+
+## In between (v2.2)
+
+Four rooms slotted in among the others.
+
+- **Pantry** (day), Exchange: a pair of scales with nine owed on the left pan. Nothing may be handled; jars move only by being the last two things looked at. Get the 4 and the 5 onto the right pan.
+- **Conservatory** (day), Duration, no threat: a vine grows one joint per beat while your eyes are shut and keeps what it has grown. The bud opens (with the key in it) only if it is in the strip of sun when you look: five or six joints. Too tall, cut it back with the shears.
+- **Boiler Room** (night): five valves too hot to touch. A valve turns if it was the last thing you looked at when your eyes shut, and flips its own gauge and its neighbours'. Three turns at least. Each turn brings the Tenant a step nearer.
+- **The Long View** (dawn): a door cut in three and hung at three depths. From the feet painted on the floor the pieces line up into one door; blink while looking at it from there and the door is real.
 
 ## The House's voice
 

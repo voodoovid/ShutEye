@@ -4,7 +4,7 @@
   const T = THREE, A = window.Art, $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const now = () => performance.now() / 1000;
-  const VERSION = 'v2.1';   // shown in the game; bump on every release
+  const VERSION = 'v2.2';   // shown in the game; bump on every release
   const TOUCH = window.matchMedia && matchMedia('(pointer:coarse)').matches;
 
   // ------------------------------------------------------------------ state
@@ -12,7 +12,7 @@
     yaw: 0, pitch: 0, x: 0, z: 0, walk: null, pending: null, bob: 0, stepAcc: 0, last: null, gaze: null, gazeT: 0,
     opts: { sound: true, sub: true, voice: 'airy', gentle: false }, sensor: false, heard: [], moths: {} };
   // One shift, three phases: day (calm), night (eerie), dawn (calm again, but not quite right). One entry per room.
-  const PHASES = ['day', 'day', 'night', 'night', 'dawn', 'day', 'day', 'night', 'night', 'night', 'dawn', 'day', 'day', 'day', 'night', 'night', 'night', 'dawn'];   // ground floor, then upstairs
+  const PHASES = ['day', 'day', 'night', 'night', 'dawn', 'day', 'day', 'night', 'night', 'night', 'dawn', 'day', 'day', 'day', 'day', 'day', 'night', 'night', 'night', 'night', 'dawn', 'dawn'];   // ground floor, then upstairs
   const phase = () => PHASES[G.ix] || 'day';
   const gentle = () => !!G.opts.gentle;                                   // the Gentle setting softens the frights
   const light = () => phase() !== 'night';                                // daylight look and sound
@@ -455,7 +455,7 @@
     if (what === 'moth') return G.moths[id] ? null : put('moth', 1, 1.15);
     return null;
   }
-  const MOTHS = ['desk', 'parlour', 'dining', 'linen', 'stairs', 'attic', 'box', 'lamps', 'twelve', 'drawers'];
+  const MOTHS = ['desk', 'parlour', 'dining', 'linen', 'stairs', 'attic', 'box', 'lamps', 'twelve', 'drawers', 'scales', 'boiler'];
   const mothCount = () => MOTHS.filter(k => G.moths[k]).length;
   function takeMoth(id, mesh) { G.moths[id] = 1; mesh.visible = false; save(); Snd.ping(); buzz(20); caption('A paper moth. It folds itself into your pocket. ' + mothCount() + ' of ' + MOTHS.length + '.', 4500); }
   const SECRET_SAY = { moth: 'You opened one of my spare doors. Nobody opens those. Put that back.', tenant: 'That cupboard was occupied. Do knock.', bricks: 'Bricks. I keep meaning to finish that one.', mirror: 'That one only has you in it.' };
@@ -1351,7 +1351,182 @@
     };
     return R;
   }
-  const ROOMS = [roomDesk, roomKitchen, roomParlour, roomDining, roomHall, roomLanding, roomLinen, roomNine, roomStairs, roomAttic, roomBox, roomLamps, roomGallery, roomLoop, roomTwelve, roomDrawers, roomSettings, roomLedger];
+  // ------------------------------------------------------------------ v2.2: four more rooms
+  // Room: the pantry (day). Exchange again, on a pair of scales. Nothing may be handled: jars only move by being muddled.
+  // The left pan holds what is owed (9). The right pan holds two jars. Get the 4 and the 5 onto it.
+  function roomScales() {
+    const R = newRoom('scales'), g = R.group, W = walls(g, -3, 3, -3.6, 3.5); R.exchange = true;
+    shell(g, -3, 3, -3.6, 3.5, Tex.wall5);
+    W.w(art('shelfJars'), -1.8, 1.6); W.w(art('shelfJars', 1), .4, 1.7); W.w(art('sack'), 2.4, 0); W.e(art('windowMoon'), 1.4, .95); W.e(art('potRack'), -1.4, 1.7); odd(R, W.e(art('picture', 3), -.1, 1.6), { flip: true });
+    W.s(art('coatHooks'), 1.5, 1.0); odd(R, W.s(art('picture', 1), -1.4, 1.5), { flip: true }); W.n(art('shelfJars', 1), -2.0, 1.75); odd(R, W.n(art('picture', 4), .2, 1.9), { flip: true });
+    deco(g, art('crate'), -2.5, 0, 3.0, .5, true); deco(g, art('sack'), 2.5, 0, 3.0, -.5, true); odd(R, deco(g, art('mop'), 2.7, 0, -3.1, -.5, true)); deco(g, art('bread'), -2.5, .62, 3.0, .5);
+    odd(R, deco(g, art('cat'), 0, 0, 0, 0, true), { roam: true, spots: [[2.3, 0, 1.9, -.8], [-2.5, 0, -1.2, .9], [.4, 0, 3.1, 2.9]] });
+    pendant(g, 0, 1.2); lay(g, art('rug'), 0, .008, 1.4, 0);
+    secret(R, odd(R, W.s(art('door', 5), .2, 0), { off: true, spots: [[.2, 0, 3.47, Math.PI], [-2.97, 0, 1.6, H2]] }), 'moth', 'scales');
+    lights(g, { spot: [.4, 2.95, 1.8, 0, 0, -.8, 1.15, 1.1], points: [[0, 2.2, -1.0, 0xf1b765, .8, 6]], amb: .54 });
+    R.walk = [{ x0: -2.7, x1: 2.7, z0: -3.2, z1: 3.1 }]; R.start = { x: 0, z: 2.7, yaw: 0 }; R.fog = [8, 26];
+    // the scales: a post, a beam that tips, two pans
+    const SX = 0, SZ = -1.9, ARM = .85, BY = 1.55, PAN = .5, brass = new T.MeshBasicMaterial({ color: 0xc39a45 }), dark = new T.MeshBasicMaterial({ color: 0x1d1712 });
+    const post = new T.Mesh(new T.BoxGeometry(.07, BY, .07), mat(Tex.wood)); post.position.set(SX, BY / 2, SZ); post.castShadow = true; g.add(post);
+    const foot = new T.Mesh(new T.BoxGeometry(.6, .06, .4), mat(Tex.wood)); foot.position.set(SX, .03, SZ); g.add(foot);
+    const beam = new T.Mesh(new T.BoxGeometry(ARM * 2 + .1, .04, .04), brass); beam.position.set(SX, BY, SZ); g.add(beam);
+    const pans = [-1, 1].map(sd => { const n = new T.Group(), dish = new T.Mesh(new T.CylinderGeometry(.36, .3, .04, 20), brass); n.add(dish); [-.3, .3].forEach(dx => { const c = new T.Mesh(new T.BoxGeometry(.008, PAN, .008), dark); c.position.set(dx, PAN / 2, 0); n.add(c); }); n.position.set(SX + sd * ARM, BY - PAN, SZ); g.add(n); return n; });
+    blocker(R, SX - ARM, SZ, .42); blocker(R, SX, SZ, .3); blocker(R, SX + ARM, SZ, .42);
+    const owed = cutMesh(art('weight', 9)); pans[0].add(owed); owed.position.y = .02;
+    table(g, -1.9, .6, 1.3, .5, .95); blocker(R, -2.2, .6, .4); blocker(R, -1.6, .6, .4);
+    const TY = .985, SPOTS = [[SX + ARM - .16, SZ + .02], [SX + ARM + .16, SZ + .02], [-2.3, .6], [-1.9, .6], [-1.5, .6]], START = [2, 3, 1, 4, 5];
+    const onPan = t => t.x > SX + .3 && Math.abs(t.z - SZ) < .2;
+    const jars = START.map((n, i) => { const m = cutMesh(art('jar', n)); m.position.y = TY; return thing(R, { id: 'jar' + n, name: 'the jar marked ' + n, node: m, x: SPOTS[i][0], z: SPOTS[i][1], sw: true, fixed: true, solid: false, reach: 1.9, wt: n, m,
+      use() { Snd.tick(); caption('A jar marked ' + n + '. The lid is waxed down, and so is the jar. Nothing here is to be handled.', 4200); } }); });
+    const load = () => jars.filter(onPan).reduce((a, t) => a + t.wt, 0);
+    let ang = -.16;
+    thing(R, { id: 'door', node: standing(art('door', 14), 0), x: 1.9, z: -3.15, r: .4, reach: 1.8, solid: false, lookable: false,
+      use() { if (!R.open) { Snd.rattle(); caption('Locked. A wire runs from the lock to the scales. It wants them level.', 4200); return; } Snd.creak(); nextRoom(); } });
+    R.tick = () => {
+      const d = load() - 9, want = Math.max(-.2, Math.min(.2, d * .05)); ang += (want - ang) * .06; beam.rotation.z = -ang;
+      pans.forEach((p, i) => { p.position.y = BY - PAN - (i ? 1 : -1) * Math.sin(ang) * ARM; });
+      jars.forEach(t => { t.m.position.y = onPan(t) ? pans[1].position.y + .02 : TY; t.m.rotation.y = Math.atan2(G.x - t.x, G.z - t.z); }); owed.rotation.y = Math.atan2(G.x - pans[0].position.x, G.z - SZ);
+      if (!R.open && d === 0 && Math.abs(ang) < .01 && B.phase === 'open') { R.open = true; Snd.latch(true); Snd.ping(); caption('The scales come level. Across the room, a lock lets go.', 4500); }
+    };
+    R.line = () => {
+      const s = R.said, d = load() - 9;
+      if (!s.a) return ['a', 'The pantry. I am owed nine, on the left. Make the right-hand pan agree. And do not handle the stock. Looking will do.'];
+      if (R.open && !s.w) return ['w', 'Nine and nine. We are square. That hardly ever happens to me.'];
+      if (R.swaps && d > 0 && !s.o) return ['o', 'Too much. I would keep the change, but the door will not have it.'];
+      if (R.swaps && d < 0 && !s.u) return ['u', 'Still short. The right-hand pan is riding high.'];
+      if (R.n >= 4 && !R.swaps && !s.h) return ['h', 'Look at a jar on the pan. Then at a jar on the table. Then rest your eyes, and I will muddle them.'];
+      if (R.n >= 8 && !R.open && !s.h2) return ['h2', 'Four and five make nine. Even here.'];
+      if (R.fidgets >= 2 && !s.f) return ['f', 'The cat weighs nothing at all. I have checked.'];
+      return null;
+    };
+    return R;
+  }
+
+  // Room: the conservatory (day). A quiet one. Duration: the vine grows a joint for every beat your eyes stay shut, and it keeps what it has grown.
+  // The bud only opens if it is in the strip of sun when you look. Too tall, and you must cut it back and start again.
+  function roomGarden() {
+    const R = newRoom('garden'), g = R.group, W = walls(g, -3, 3, -3.6, 3.5); R.beat = 1.3; R.noCreep = true;
+    shell(g, -3, 3, -3.6, 3.5, Tex.wall2);
+    W.w(art('windowMoon'), -1.8, .95); W.w(art('windowMoon'), .6, .95); W.e(art('windowMoon'), -1.2, .95); W.e(art('windowMoon'), 1.4, .95); W.s(art('bookshelf'), -1.4, 0); odd(R, W.s(art('picture', 0), 1.3, 1.5), { flip: true });
+    [[-2.6, -3.1, .4, 0], [2.6, -3.1, -.4, 1], [-2.6, 1.9, .6, 1], [2.65, 0, -.5, 0], [-2.65, -.6, .5, 0], [2.5, 3.0, -.7, 1], [-1.1, -3.2, .1, 1]].forEach(p => deco(g, art('plant', p[3]), p[0], 0, p[1], p[2]));
+    deco(g, art('sofa'), 1.2, 0, 3.42, Math.PI, true); deco(g, art('stool'), -.4, 0, 2.9, .2, true); deco(g, art('teaset'), -.4, .52, 2.9, .2, true); deco(g, art('vase'), 2.5, 0, 1.4, -.4); deco(g, art('vase', 1), -2.5, 0, .7, .4);
+    odd(R, deco(g, art('cat'), 0, 0, 0, 0, true), { roam: true, spots: [[1.2, .42, 3.3, 3.0], [-2.2, 0, 2.6, .9], [2.2, 0, -2.0, -.8], [-1.6, 0, -1.4, .5]] });
+    lay(g, art('rug'), 0, .008, 1.0, 0); pendant(g, 0, 1.0);
+    lights(g, { spot: [1.2, 2.95, 1.4, 0, 0, -1.6, 1.25, 1.1], points: [[0, 2.0, -2.4, 0xf8e0a6, .9, 7]], amb: .6 });
+    R.walk = [{ x0: -2.7, x1: 2.7, z0: -3.0, z1: 3.1 }]; R.start = { x: 0, z: 2.4, yaw: 0 }; R.fog = [8, 26];
+    const VX = -.3, VZ = -3.3, POT = .38, SEG = .28, LO = 5, HI = 6, MAX = 8;
+    const sun = new T.Mesh(new T.PlaneGeometry(6, SEG * 2), new T.MeshBasicMaterial({ color: 0xfff0b0, transparent: true, opacity: .42, depthWrite: false })); sun.position.set(0, POT + SEG * (LO - .5) + SEG * .5 + .22, -3.585); g.add(sun);
+    deco(g, art('pot'), VX, 0, VZ, 0, true);
+    const segs = []; for (let i = 0; i < MAX; i++) { const m = deco(g, art('sprig', i % 2), VX, POT + i * SEG - .02, VZ - .01, 0); m.visible = false; segs.push(m); }
+    const budM = cutMesh(art('bud', 0)), bloomM = cutMesh(art('bud', 1)); let grown = 0;
+    const bud = thing(R, { id: 'bud', node: (() => { const n = new T.Group(); n.add(budM); n.add(bloomM); return n; })(), x: VX, z: VZ + .02, fixed: true, solid: false, hang: true, lookable: false, reach: 2.1, far: 'A bud, on a vine.',
+      use() { if (!R.bloom) { caption(grown > HI ? 'A bud, shut tight, up past the sun. It has overshot.' : 'A bud, shut tight. It wants the sun.', 3800); return; } if (!G.hasKey) { G.hasKey = true; $('inv').classList.add('on'); Snd.ping(); buzz(20); caption('The key, warm from the flower.', 4000); } } });
+    blocker(R, VX, VZ, .34);
+    const sh = thing(R, { id: 'shears', node: (() => { const n = new T.Group(), m = cutMesh(art('shears'), false); m.position.y = .56; n.add(m); n.add(cutMesh(art('stool'))); return n; })(), x: 1.3, z: -3.0, r: .3, lookable: false, reach: 1.8, far: 'Garden shears, on a stool.',
+      use() { if (G.hasKey) { caption('Let it be. It has done its work.'); return; } if (!grown) { caption('Shears. There is nothing to cut yet.'); return; } grown = 0; R.bloom = false; R.cuts = (R.cuts || 0) + 1; Snd.snip(0); buzz(15); caption('You cut it back to the pot. It does not seem to mind.', 4000); } });
+    thing(R, { id: 'door', node: standing(art('door', 17), 0), x: -2.0, z: -3.15, r: .4, reach: 1.8, solid: false, lookable: false,
+      use() { if (!G.hasKey) { Snd.rattle(); caption('Locked. No key on the hook. There is a bud on the vine about the size of one.', 4200); return; } Snd.creak(); nextRoom(); } });
+    R.onBeat = () => { if (G.hasKey || grown >= MAX) return; grown++; R.bloom = false; Snd.tick(); if (!G.opts.sound) { $('sub').textContent = 'the vine grows: ' + grown; $('sub').classList.add('on'); } };
+    R.onOpen = () => { if (!G.hasKey && grown >= LO && grown <= HI && !R.bloom) { R.bloom = true; Snd.ping(); caption('The bud has opened in the sun.', 3600); } if (grown > HI) R.over = true; };
+    R.tick = () => { segs.forEach((m, i) => { m.visible = i < grown; }); const y = POT + grown * SEG - .06; bud.node.position.y += (y - bud.node.position.y) * .2; budM.visible = !R.bloom; bloomM.visible = !!R.bloom; };
+    R.line = () => {
+      const s = R.said;
+      if (!s.a) return ['a', 'The conservatory. Nothing in here wants you. Rest. The vine grows a joint for every beat you keep your eyes shut, and the bud opens in the sun.'];
+      if (G.hasKey && !s.k) return ['k', 'There. Patience, and then no more patience. That is all gardening is.'];
+      if (R.over && !R.bloom && !s.o) return ['o', 'It has gone up past the sun. The shears are on the stool. It will grow again. Everything does, here.'];
+      if (grown && grown < LO && !s.g) return ['g', 'It keeps what it has grown. A little now, a little later. Nobody is counting but you.'];
+      if (R.n >= 5 && !G.hasKey && !s.h) return ['h', 'Five joints puts the bud in the sun. Six will do. Seven is too many.'];
+      if (R.fidgets >= 2 && !s.f) return ['f', 'The cat sleeps in here. I let it. It is the only one of us who can.'];
+      return null;
+    };
+    return R;
+  }
+
+  // Room: the boiler room (night). Five valves, too hot to touch: a valve turns only if it is the last thing you looked at when your eyes shut.
+  // Each valve flips its own gauge and its neighbours'. All five gauges green opens the door. Every turn, the Tenant comes a step nearer.
+  function roomBoiler() {
+    const R = newRoom('boiler'), g = R.group, W = walls(g, -3.5, 3.5, -4, 4);
+    shell(g, -3.5, 3.5, -4, 4, Tex.wall3);
+    W.w(art('coatHooks'), 1.6, 1.0); W.w(art('crate'), -1.2, 0); W.e(art('mop'), 2.2, 0); W.e(art('sack'), -.6, 0); odd(R, W.e(art('picture', 2), 1.0, 1.6), { flip: true }); W.s(art('trunk'), -1.6, 0); odd(R, W.s(art('portrait', G.wrong ? 1 : 0), 1.2, 1.55), { flip: true });
+    deco(g, art('crate'), 2.9, 0, -3.3, -.4, true); deco(g, art('cobweb'), -3.1, 2.2, -3.97); W.s(art('cobweb'), 3.1, 2.2); lay(g, art('runner'), 0, .01, .6, 0);
+    secret(R, odd(R, W.e(art('door', 9), 3.0, 0), { off: true }), 'moth', 'boiler');
+    lights(g, { spot: [0, 2.95, 2.4, 0, 0, -2.6, 1.05, 1.15], points: [[0, 1.6, -3.2, 0xa2472a, 1.0, 6.5], [-2.6, 2.2, 2.6, 0x9bb34a, .6, 5]], amb: .42 });
+    R.walk = [{ x0: -3.2, x1: 3.2, z0: -3.1, z1: 3.6 }]; R.start = { x: 0, z: .4, yaw: 0 }; R.fog = [8, 26];
+    const pipeM = new T.MeshBasicMaterial({ color: 0x4a3320 }), XS = [-2.0, -1.0, 0, 1.0, 2.0], on = [0, 1, 0, 1, 0];   // solved by turning the first, third and fifth (or the middle three); never fewer than three turns
+    [1.25, 2.25].forEach(y => { const p = new T.Mesh(new T.BoxGeometry(6.6, .09, .09), pipeM); p.position.set(0, y, -3.9); g.add(p); });
+    const gauges = [], wheels = [];
+    XS.forEach((x, i) => {
+      const up = new T.Mesh(new T.BoxGeometry(.07, 1.0, .07), pipeM); up.position.set(x, 1.75, -3.9); g.add(up);
+      const face = new T.Mesh(new T.CircleGeometry(.17, 20), new T.MeshBasicMaterial({ color: 0xa2472a })); face.position.set(x, 2.25, -3.84); g.add(face);
+      const rim = new T.Mesh(new T.RingGeometry(.17, .2, 20), new T.MeshBasicMaterial({ color: 0xc39a45 })); rim.position.copy(face.position); g.add(rim);
+      const nd = new T.Mesh(new T.BoxGeometry(.016, .15, .01), new T.MeshBasicMaterial({ color: 0x1d1712 })); nd.geometry.translate(0, .06, 0); nd.position.set(x, 2.25, -3.83); g.add(nd); gauges.push({ face, nd });
+      const n = new T.Group(), m = cutMesh(art('valve'), false); m.geometry.translate(0, -(art('valve').H / 2 - art('valve').pad), 0); m.position.y = 1.25; n.add(m);
+      const t = thing(R, { id: 'valve' + i, name: 'valve ' + (i + 1), node: n, x, z: -3.8, fixed: true, solid: false, hang: true, reach: 2.0, valve: i, far: 'A valve wheel, on a hot pipe.',
+        use() { Snd.rattle(); caption('Too hot to hold. It will not turn for a hand.', 3600); } }); t.m = m; t.spin = 0; wheels.push(t);
+    });
+    const ten = thing(R, makeTenant(R, 2.6, 3.4)); R.tenant = ten; ten.node.rotation.y = -2.5; ten.step = 1.0;
+    const done = () => on.every(v => v);
+    thing(R, { id: 'door', node: standing(art('door', 18), 0), x: -2.9, z: -3.55, r: .4, reach: 1.8, solid: false, lookable: false,
+      use() { if (!done()) { Snd.rattle(); caption('Locked, and hot. It opens when all five needles sit in the green.', 4200); return; } Snd.creak(); nextRoom(); } });
+    R.onStep = t => {
+      if (!t || t.valve == null || done()) return; const i = t.valve;
+      [i - 1, i, i + 1].forEach(k => { if (k >= 0 && k < 5) on[k] = on[k] ? 0 : 1; }); t.spin += Math.PI; R.turns = (R.turns || 0) + 1; Snd.haul(panOf(t), distTo(t)); buzz([30, 40, 30]);
+      if (done()) { R.open = true; setTimeout(() => { Snd.latch(true); Snd.ping(); }, 700); return; }
+      if (fright()) { const mv = approach(ten); if (mv) { Snd.drag(panOf(ten), distTo(ten)); faceMe(ten); R.came = true; } if (distTo(ten) < 1.0) B.caught = true; }
+    };
+    R.tick = () => { gauges.forEach((q, i) => { q.face.material.color.setHex(on[i] ? 0x9bb34a : 0xa2472a); const a = on[i] ? -.7 : .7; q.nd.rotation.z += (a - q.nd.rotation.z) * .12; }); wheels.forEach(t => { t.m.rotation.z += (t.spin - t.m.rotation.z) * .1; }); };
+    R.line = () => {
+      const s = R.said;
+      if (!s.a) return ['a', 'The boiler room. Five valves, too hot for hands. Look at one last of all, shut your eyes, and I will give it a turn. Each one nudges its neighbours.'];
+      if (R.open && !s.w) return ['w', 'All in the green. Listen to that. It is purring. Go on, while it is pleased with you.'];
+      if (R.came && !s.c) return ['c', fright() ? 'It does not care for the noise. Every turn, it comes to complain.' : 'The Lodger likes to watch the needles.'];
+      if (R.turns >= 2 && !s.b) return ['b', 'A valve turns its own needle and the needle on either side. The end ones have only one neighbour. Poor things.'];
+      if (R.turns >= 5 && !R.open && !s.h) return ['h', 'From where it all started, I would have turned the first, the third and the fifth. But you have been turning things.'];
+      if (R.crept && !s.d) return ['d', 'Do not doze. It takes naps as invitations.'];
+      return null;
+    };
+    return R;
+  }
+
+  // Room: the long view (dawn). A door has been cut in three and hung about the room at three depths.
+  // From one spot they line up into a whole door. Stand there, look at it, and shut your eyes: what you saw is what there is.
+  function roomView() {
+    const R = newRoom('view'), g = R.group, W = walls(g, -3, 3, -6, 5); R.noCreep = true;
+    shell(g, -3, 3, -6, 5, Tex.wall6);
+    odd(R, W.n(art('picture', 1), 1.8, 1.6), { flip: true }); W.w(art('windowMoon'), -3.6, .95); W.w(art('longClock', 6), .8, 0); odd(R, W.w(art('picture', 5), 3.0, 1.6), { flip: true }); W.e(art('bookshelf', 1), -2.4, 0); W.e(art('windowMoon'), 1.0, .95); odd(R, W.e(art('mirror'), 3.4, 1.3));
+    W.s(art('coatHooks'), -1.4, 1.0); odd(R, W.s(art('picture', 3), 1.2, 1.5), { flip: true }); deco(g, art('plant'), 2.65, 0, -5.6, -.4); deco(g, art('armchair'), -2.3, 0, 3.9, .9, true); deco(g, art('stool'), 2.4, 0, .2, -.3, true); deco(g, art('vase', 1), 2.4, .52, .2, 0);
+    lay(g, art('runner'), 0, .01, -2.6, 0); lay(g, art('rug'), -.6, .008, 2.4, 0); pendant(g, 0, -3.4); pendant(g, 0, 2.6);
+    lights(g, { spot: [.3, 2.95, 2.6, 0, 0, -2.6, 1.15, 1.1], points: [[0, 2.0, -3.6, 0xf1b765, .8, 7]], amb: .56 });
+    R.walk = [{ x0: -2.7, x1: 2.7, z0: -5.5, z1: 4.6 }]; R.start = { x: -1.6, z: 4.0, yaw: 0 }; R.fog = [10, 30];
+    const V = { x: 1.7, z: 3.4 }, D = { x: -1.3, z: -5.97 }, EYE = 1.6, a = art('door', 19), DW = a.W, DH = a.H, face = Math.atan2(V.x - D.x, V.z - D.z);
+    lay(g, art('feet'), V.x, .012, V.z, face);
+    const TS = [.34, .72, .52], strips = TS.map((t, k) => {
+      const geo = new T.PlaneGeometry(DW * t, DH / 3 * t), uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, (k + uv.getY(i)) / 3);
+      const m = new T.Mesh(geo, mat(a.tex, { alphaTest: .5 })), cy = -a.pad + DH * (k + .5) / 3;
+      m.position.set(V.x + (D.x - V.x) * t, EYE + (cy - EYE) * t, V.z + (D.z - V.z) * t); m.rotation.y = face; g.add(m);
+      const len = 3 - m.position.y, th = new T.Mesh(new T.BoxGeometry(.008, len, .008), new T.MeshBasicMaterial({ color: 0x1d1712 })); th.position.set(m.position.x, m.position.y + len / 2, m.position.z); g.add(th); m.userData.th = th;
+      const t3 = { id: 'scrap' + k, lookable: false, solid: false, reach: 1.9, moved: 0, x: m.position.x, z: m.position.z, far: 'A piece of a door, on a thread.', use() { Snd.tick(); caption(['The bottom of a door. It is much smaller than it ought to be.', 'The middle of a door, with the handle.', 'The top of a door, with the number on.'][k], 3800); } };
+      m.userData.thing = t3; R.hits.push(m); return m;
+    });
+    const real = thing(R, { id: 'door', node: standing(a, 0), x: D.x, z: D.z + .42, r: .4, reach: 1.9, solid: false, lookable: false, use() { Snd.creak(); nextRoom(); } }); real.node.visible = false; real.gone = true;
+    const lined = () => { const d = Math.hypot(G.x - V.x, G.z - V.z), want = Math.atan2(-(D.x - G.x), -(D.z - G.z)); let dy = G.yaw - want; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); return d < .45 && Math.abs(dy) < .22 && Math.abs(G.pitch) < .3; };
+    R.onShut = () => { if (R.open) return; R.tries = (R.tries || 0) + 1; if (lined()) R.ok = true; else if (Math.hypot(G.x - V.x, G.z - V.z) < .45) R.near = true; };
+    R.onStep = () => { if (R.ok && !R.open) { R.open = true; strips.forEach(m => { m.visible = false; m.userData.th.visible = false; }); real.node.visible = true; real.gone = false; Snd.slide(0, 3); Snd.latch(true); buzz([20, 30, 60]); } };
+    R.onOpen = () => { if (R.open && !R.told) { R.told = true; Snd.ping(); caption('The door is whole, and it is in the wall.', 4000); } };
+    R.line = () => {
+      const s = R.said;
+      if (!s.a) return ['a', 'I took a door apart to clean it, and I cannot think how it went. Three pieces, hung up to dry. From the right place, they look like a door. That is all a door is.'];
+      if (R.open && !s.w) return ['w', 'There. You saw a door, so there is a door. I do the same thing with you, you know.'];
+      if (R.near && !s.n) return ['n', 'You are standing in the right place. Now look at it. Shut your eyes on the whole door, not on your shoes.'];
+      if (R.tries >= 3 && !s.h) return ['h', 'Somebody has left their feet on the floor. Stand where they stood.'];
+      if (R.tries >= 6 && !s.h2) return ['h2', 'Stand on the feet. Turn until the three pieces sit one on top of another. Then rest your eyes.'];
+      if (R.fidgets >= 2 && !s.f) return ['f', 'Nothing else in here is in pieces. I think.'];
+      return null;
+    };
+    return R;
+  }
+
+  const ROOMS = [roomDesk, roomKitchen, roomParlour, roomDining, roomHall, roomLanding, roomLinen, roomNine, roomStairs, roomAttic, roomBox, roomLamps, roomScales, roomGallery, roomGarden, roomLoop, roomTwelve, roomDrawers, roomBoiler, roomSettings, roomView, roomLedger];
 
   function loadRoom(ix) {
     if (room) scene.remove(room.group);
@@ -1367,8 +1542,8 @@
     'Ground floor, walked. The guest rooms are upstairs. Do try to look at everything.', 'Keep them shut while I fold the next room. The linen room. I get muddled in there.',
     'Keep them shut. You have been at it all day. It has got dark again. Room Nine has a guest.', 'Keep them shut. The stairwell next. Hold on to something.',
     'Keep them shut. Up we go. The attic keeps its own time.', 'Keep them shut. Nearly morning. One more room. I have mixed it up a little.',
-    'First floor, walked. Keep them shut. There are more rooms than there were. I have been busy.', 'Keep them shut. The gallery next. Do not touch anything. Well. Touch everything.', 'Keep them shut. A passage next. Do pay attention in it.', 'Keep them shut. You have a good eye. It has got dark again. Mind the doors.',
-    'Keep them shut, and climb. The night nursery. Somebody is asleep in it. Use your ears.', 'Keep them shut. Dinner is served again. You are on the wrong side of it.', 'Keep them shut. It is nearly morning. The ledger room. Bring a pen.'];
+    'First floor, walked. Keep them shut. There are more rooms than there were. I have been busy.', 'Keep them shut. The pantry next. I am owed something in there.', 'Keep them shut. The gallery next. Do not touch anything. Well. Touch everything.', 'Keep them shut. You have earned a sit down. The conservatory. Nothing in it bites.', 'Keep them shut. A passage next. Do pay attention in it.', 'Keep them shut. You have a good eye. It has got dark again. Mind the doors.',
+    'Keep them shut, and climb. The night nursery. Somebody is asleep in it. Use your ears.', 'Keep them shut. Down to the boiler. Mind your hands. It is hot, and it has company.', 'Keep them shut. Dinner is served again. You are on the wrong side of it.', 'Keep them shut. It is nearly morning. I was cleaning a door, and it came apart.', 'Keep them shut. Last of all, the ledger room. Bring a pen.'];
   function nextRoom() { G.loop = null; G.mode = 'moving'; hint(''); forceDark(9, () => { loadRoom(G.ix + 1); Snd.box(.035, G.ix === ROOMS.length - 1 ? 6 : -1); }, BETWEEN[G.ix]); }
   function finish() {
     G.mode = 'end'; G.walk = null;
