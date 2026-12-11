@@ -1,6 +1,6 @@
 {
-  "name": "Blinkfold",
-  "short_name": "Blinkfold",
+  "name": "BlinkFold",
+  "short_name": "BlinkFold",
   "description": "No peeking. Solve the house. A papercraft puzzle game where the house only moves when you're not looking.",
   "start_url": "./",
   "scope": "./",

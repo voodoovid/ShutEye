@@ -1,4 +1,4 @@
-/* Blinkfold (working title was ShutEye; save keys and globals keep the old name on purpose): Chapter 1, the ground floor. One law: while your eyes are open, nothing moves. */
+/* BlinkFold (working title was ShutEye; save keys and globals keep the old name on purpose): Chapter 1, the ground floor. One law: while your eyes are open, nothing moves. */
 (function () {
   'use strict';
   const T = THREE, A = window.Art, $ = id => document.getElementById(id);
@@ -459,20 +459,23 @@
     const a = m.userData.a, ry = m.rotation.y, nx = Math.sin(ry), nz = Math.cos(ry), tx = Math.cos(ry), tz = -Math.sin(ry), h = a.H - a.pad * 2, w = a.W - a.pad * 2, px = m.position.x, py = m.position.y, pz = m.position.z;
     const back = new T.Mesh(new T.PlaneGeometry(w * .86, h * .94), new T.MeshBasicMaterial({ color: what === 'bricks' ? 0x6a4329 : 0x0a0806 })); back.position.set(px + nx * .006, py + h * .47, pz + nz * .006); back.rotation.y = ry; g.add(back);
     m.scale.x = .13; m.position.x = px - tx * w * .47 + nx * .02; m.position.z = pz - tz * w * .47 + nz * .02; Snd.creak();
-    const put = (k, sc, y) => { const i = cutMesh(art(k), false); i.scale.set(sc, sc, 1); i.position.set(px + nx * .014, py + (y || 0), pz + nz * .014); i.rotation.y = ry; g.add(i); return i; };
+    const put = (k, sc, y) => { const i = cutMesh(art.apply(null, [].concat(k)), false); i.scale.set(sc, sc, 1); i.position.set(px + nx * .014, py + (y || 0), pz + nz * .014); i.rotation.y = ry; g.add(i); return i; };
     if (what === 'bricks') { for (let r = 0; r < 9; r++) { const l = new T.Mesh(new T.PlaneGeometry(w * .86, .012), new T.MeshBasicMaterial({ color: 0x3b2a1d })); l.position.set(px + nx * .01, py + .2 + r * .22, pz + nz * .01); l.rotation.y = ry; g.add(l); } return null; }
     if (what === 'tenant') { put('tenant', .82); if (fright()) { setTimeout(() => { Snd.sting(); buzz([120, 50, 220]); }, 200); } return null; }
     if (what === 'mirror') { put('mirror', 1, .7); return null; }
     if (what === 'cat') { put('cat', 1, 0); return null; }
+    if (what === 'eye') { put('eye', 2, 1.15); return null; }
+    if (what === 'doors') { put(['door', 1], .62, 0); put(['door', 1], .3, 0).position.y += .001; return null; }
+    if (what === 'echo') { put('echo', .95, 0); return null; }
     if (what === 'coats') { put('coatHooks', .7, 1.0); put('boots', .8, 0); return null; }
     if (what === 'moth') return G.moths[id] ? null : put('moth', 1, 1.15);
     return null;
   }
-  const MOTHS = ['desk', 'parlour', 'dining', 'linen', 'stairs', 'attic', 'box', 'lamps', 'twelve', 'drawers', 'scales', 'boiler', 'music', 'gates', 'garden', 'bridge'];
+  const MOTHS = ['desk', 'parlour', 'dining', 'linen', 'stairs', 'attic', 'box', 'lamps', 'twelve', 'drawers', 'scales', 'boiler', 'music', 'gates', 'garden', 'bridge', 'hide', 'sizes'];
   const mothCount = () => MOTHS.filter(k => G.moths[k]).length;
   function takeMoth(id, mesh) { G.moths[id] = 1; mesh.visible = false; save(); Snd.ping(); buzz(20); caption('A paper moth. It folds itself into your pocket. ' + mothCount() + ' of ' + MOTHS.length + '.', 4500); }
-  const SECRET_SAY = { moth: 'You opened one of my spare doors. Nobody opens those. Put that back.', tenant: 'That cupboard was occupied. Do knock.', bricks: 'Bricks. I keep meaning to finish that one.', mirror: 'That one only has you in it.', cat: 'So that is where it goes.', coats: 'Those are not yours. I am not sure whose they are. They were here when I was built.' };
-  const SECRET_CAP = { tenant: 'Somebody is standing in the cupboard.', bricks: 'Bricks, behind the door.', mirror: 'A mirror, behind the door.', cat: 'The cat is in the cupboard. It looks at you as if you were the one in a cupboard.', coats: 'Coats and a pair of boots. Still damp.' };
+  const SECRET_SAY = { moth: 'You opened one of my spare doors. Nobody opens those. Put that back.', tenant: 'That cupboard was occupied. Do knock.', bricks: 'Bricks. I keep meaning to finish that one.', mirror: 'That one only has you in it.', cat: 'So that is where it goes.', eye: 'That one is mine. I was only looking.', doors: 'Doors behind doors. I had some left over.', echo: 'That is a spare of you. In case.', coats: 'Those are not yours. I am not sure whose they are. They were here when I was built.' };
+  const SECRET_CAP = { tenant: 'Somebody is standing in the cupboard.', bricks: 'Bricks, behind the door.', eye: 'An eye, behind the door. It blinks before you do.', doors: 'Another door behind the door, and a smaller one painted on that.', echo: 'A paper cut-out, exactly your height. Somebody has been taking measurements.', mirror: 'A mirror, behind the door.', cat: 'The cat is in the cupboard. It looks at you as if you were the one in a cupboard.', coats: 'Coats and a pair of boots. Still damp.' };
   // e: an odd() door that comes and goes with the blinks. While it is there it can be opened, and then it stays.
   function secret(R, e, what, id) {
     const m = e.m; let open = false, item = null; e.secret = true;
@@ -2065,6 +2068,7 @@
     shell(g, -3.3, 3.3, -3.3, 3.3, Tex.wall7);
     W.w(art('windowMoon'), -1.4, .95); W.w(art('coatHooks'), 1.6, 1.0); W.e(art('windowMoon'), 1.2, .95); odd(R, W.e(art('picture', 3), -1.2, 1.6), { flip: true }); W.s(art('sideboard'), 1.2, 0); odd(R, W.s(art('picture', 1), -1.6, 1.5), { flip: true }); odd(R, W.n(art('picture', 5), -1.6, 1.7), { flip: true }); W.n(art('sconce'), 2.4, 1.8);
     pendant(g, 0, 0); deco(g, art('mop'), -3.0, 0, 3.0, .5, true); deco(g, art('plant'), 3.0, 0, 3.0, -.5);
+    secret(R, odd(R, W.w(art('door', 5), 0, 0), { off: true }), 'cat', 'wax');
     lights(g, { spot: [.4, 2.95, 1.6, 0, 0, -1.0, 1.2, 1.15], points: [[0, 2.2, -2.0, 0xf1b765, .8, 7]], amb: .6 });
     R.fog = [9, 28];
     const C = 1.1, px = c => (c - 2) * C, pz = r => (2 - r) * C, BL = [[2, 0], [2, 4], [3, 2], [0, 3], [4, 3], [4, 2]], GOAL = [3, 4];
@@ -2134,6 +2138,7 @@
     shell(g, -3, 3, -3.6, 3.8, Tex.wall3);
     W.w(art('windowMoon'), -1.2, .95); W.w(art('longClock', 4), 1.6, 0); W.e(art('windowMoon'), -1.2, .95); W.e(art('pigeonholes'), 1.4, 1.2); W.s(art('picture', 3), -2.0, 1.5); W.s(art('picture', 0), 2.0, 1.5); W.n(art('picture', 1), -2.0, 1.7); W.n(art('sconce'), .9, 1.9);
     pendant(g, 0, .6); lay(g, art('runner'), 0, .008, .6, 0); deco(g, art('armchair'), -2.3, 0, 2.2, .8, true); deco(g, art('plant', 1), 2.6, 0, -3.1, -.4); deco(g, art('cobweb'), -2.6, 2.2, -3.57);
+    secret(R, odd(R, W.w(art('door', 7), 3.0, 0), { off: true }), 'echo', 'count');
     lights(g, { spot: [.3, 2.95, 1.6, 0, 0, -1.4, 1.1, 1.15], points: [[0, 1.6, -1.6, 0xf1b765, .9, 6], [0, 1.6, 3.2, 0xf1b765, .5, 4]], amb: .5 });
     R.walk = [{ x0: -2.7, x1: 2.7, z0: -3.2, z1: 3.4 }]; R.start = { x: 0, z: 1.6, yaw: 0 }; R.fog = [8, 26];
     table(g, 0, -1.6, 2.8, .6, .8); [-1, 0, 1].forEach(x => blocker(R, x, -1.6, .55)); table(g, 0, 3.3, 1.2, .45, .8); blocker(R, 0, 3.3, .5);
@@ -2169,6 +2174,7 @@
     shell(g, -3.5, 3.5, -6, 5, Tex.wall5);
     W.w(art('windowMoon'), -3.2, .95); W.w(art('dresser'), .6, 0); W.w(art('windowMoon'), 3.4, .95); W.e(art('windowMoon'), -1.2, .95); W.e(art('wardrobe'), 2.4, 0); W.s(art('sofa'), 0, 0); W.s(art('picture', 2), -2.3, 1.5); W.s(art('picture', 5), 2.3, 1.5); W.n(art('sconce'), -1.6, 1.9); W.n(art('sconce'), 1.6, 1.9);
     lay(g, art('runner'), 0, .01, -1.6, 0); pendant(g, 0, -3.0); pendant(g, 0, 2.0); deco(g, art('cobweb'), 3.1, 2.2, -5.97); deco(g, art('hatbox'), -2.9, 0, 4.2, .4, true);
+    secret(R, odd(R, W.e(art('door', 2), -3.8, 0), { off: true }), 'doors', 'small');
     lights(g, { spot: [0, 2.95, 3.4, 0, 0, -1.6, 1.1, 1.2], points: [[0, 2.0, -4.6, 0xf1b765, .9, 7], [0, 2.2, 2.6, 0xf1b765, .7, 7]], amb: .5 });
     R.walk = [{ x0: -3.1, x1: 3.1, z0: -5.5, z1: 4.4 }]; R.start = { x: 0, z: 3.2, yaw: 0 }; R.fog = [10, 30];
     const S = [.18, .38, .58, .78, 1], SIZE = ['The door is the size of a mouse hole.', 'The door is the size of a cat flap. You will not fit.', 'The door comes up to your knee.', 'The door comes up to your chest. Nearly.'];
@@ -2205,6 +2211,7 @@
     const C = 1.2, px = c => (c - 2) * C, pz = r => (2 - r) * C;   // columns 0-4 west to east, rows 0-4 south to north
     W.w(art('windowMoon'), pz(0), .95); W.e(art('windowMoon'), -1.2, .95); W.e(art('coatHooks'), 1.8, 1.0); W.s(art('sofa'), .6, 0); odd(R, W.s(art('picture', 1), -2.0, 1.5), { flip: true }); odd(R, W.n(art('picture', 4), 2.6, 1.7), { flip: true }); W.w(art('plant'), -2.6, 0);
     pendant(g, 0, 0); deco(g, art('plant', 1), 2.9, 0, 3.2, -.5); glow(g, -3.2, 1.3, pz(0), 1.6);
+    secret(R, odd(R, W.w(art('door', 6), 0, 0), { off: true }), 'eye', 'sun');
     lights(g, { spot: [.4, 2.95, 1.8, 0, 0, -1.2, 1.2, 1.15], points: [[-2.6, 1.6, 2.2, 0xf1d58a, .9, 6]], amb: .6 });
     R.walk = [{ x0: -2.95, x1: 2.95, z0: -3.2, z1: 3.25 }]; R.start = { x: 1.2, z: 3.1, yaw: .35 }; R.fog = [9, 28];
     const DEF = [[2, 0, 0], [2, 2, 1], [0, 2, 0], [0, 4, 0], [3, 4, 1], [4, 2, 1]], st = DEF.map(d => d[2]), glassM = new T.MeshBasicMaterial({ color: 0xd9e2dc }), brassM = new T.MeshBasicMaterial({ color: 0xc39a45 });
@@ -2297,6 +2304,7 @@
     shell(g, -3.5, 3.5, -5, 5.4, Tex.wall3);
     W.w(art('windowMoon'), -1.0, .95); W.w(art('windowMoon'), 3.2, .95); W.e(art('windowMoon'), 1.2, .95); W.e(art('wardrobe'), -2.6, 0); W.e(art('longClock', 2), 3.6, 0); W.s(art('sofa'), 0, 0); W.s(art('picture', 3), -2.3, 1.5); W.s(art('picture', 1), 2.3, 1.5); W.n(art('sconce'), .4, 1.9); W.n(art('picture', 5), -.6, 1.7);
     pendant(g, 0, -2.6); pendant(g, 0, 2.6); deco(g, art('cobweb'), 3.1, 2.2, -4.97); deco(g, art('boots'), 3.0, 0, 4.6, -.5, true);
+    secret(R, odd(R, W.w(art('door', 9), 1.2, 0), { off: true }), 'bricks', 'prints');
     lights(g, { spot: [0, 2.95, 3.6, 0, 0, -1.6, 1.1, 1.2], points: [[0, 2.0, -3.4, 0xf1b765, .9, 7], [0, 2.2, 3.0, 0xf1b765, .8, 7]], amb: .52 });
     R.walk = [{ x0: -3.1, x1: 3.1, z0: -4.5, z1: 4.8 }]; R.start = { x: 0, z: 4.2, yaw: 0 }; R.fog = [10, 30];
     const CX = -2.3, CZ = -4.45; deco(g, art('dresser'), CX, 0, CZ, 0, true); blocker(R, CX, CZ, .6);
@@ -2380,6 +2388,7 @@
     deco(g, art('umbrellas'), -2.8, 0, -3.5, .5, true); deco(g, art('boots'), 2.7, 0, -1.2, -.6, true); deco(g, art('hatbox'), -2.7, 0, 1.4, .5, true); deco(g, art('trunk'), 2.6, 0, 2.9, -.7, true); blocker(R, 2.6, 2.9, .5); deco(g, art('boots'), -2.6, 0, 3.4, .8, true); deco(g, art('hatbox'), 2.7, 0, -3.4, -.4, true);
     odd(R, deco(g, art('cat'), 0, 0, 0, 0, true), { roam: true, spots: [[-2.2, 0, -.6, .8], [2.2, 0, .8, -.8], [-.4, 0, 3.4, 2.9]] });
     pendant(g, 0, -1.6); pendant(g, 0, 1.8);
+    secret(R, odd(R, W.n(art('door', 8), 2.2, 0), { off: true }), 'coats', 'warm');
     lights(g, { spot: [.4, 2.95, 2.0, 0, 0, -1.0, 1.2, 1.15], points: [[0, 2.2, -1.6, 0xf1b765, .8, 7]], amb: .6 });
     R.walk = [{ x0: -2.8, x1: 2.8, z0: -3.5, z1: 3.6 }]; R.start = { x: 0, z: 3.0, yaw: 0 }; R.fog = [9, 28];
     const SPOTS = [[-2.0, -2.6], [1.9, -2.2], [-1.6, -.4], [1.4, .2], [2.0, -3.0], [-2.2, .9]], sp = SPOTS[Math.random() * SPOTS.length | 0];
@@ -2418,6 +2427,7 @@
     shell(g, -3.6, 3.6, -4.2, 4.2, Tex.wall6 || Tex.wall2);
     W.w(art('windowMoon'), -2.6, .95); W.w(art('windowMoon'), 2.6, .95); W.e(art('windowMoon'), 0, .95); odd(R, W.s(art('picture', 1), -2.2, 1.5), { flip: true }); odd(R, W.s(art('picture', 4), 2.2, 1.5), { flip: true }); odd(R, W.n(art('picture', 2), -2.4, 1.7), { flip: true }); W.n(art('sconce'), 2.6, 1.8);
     pendant(g, 0, 0); lay(g, art('rug'), 0, .008, 0, 0);
+    secret(R, odd(R, W.w(art('door', 4), 0, 0), { off: true }), 'moth', 'hide');
     lights(g, { spot: [.4, 2.95, 1.0, 0, 0, -.6, 1.25, 1.15], points: [[0, 2.2, 0, 0xf1b765, .8, 8]], amb: .62 });
     R.walk = [{ x0: -3.2, x1: 3.2, z0: -3.8, z1: 3.8 }]; R.start = { x: 0, z: .6, yaw: 0 }; R.fog = [9, 28];
     const PCS = [['wardrobe', -2.0, -2.4, 1], ['sofa', 2.0, -2.2, .5], ['armchair', -2.2, 1.8, .5], ['bookshelf', 2.1, 2.2, 1], ['dresser', 0, -2.9, .9]];
@@ -2450,6 +2460,7 @@
     shell(g, -3, 3, -3.6, 3.6, Tex.wall6);
     W.w(art('windowMoon'), -1.6, .95); W.w(art('dresser'), 1.4, 0); W.e(art('bed'), -1.4, 0); W.e(art('windowMoon'), 1.6, .95); W.s(art('sofa'), -.8, 0); odd(R, W.s(art('picture', 0), 1.8, 1.5), { flip: true }); odd(R, W.n(art('picture', 3), 2.0, 1.7), { flip: true });
     lay(g, art('rug'), 0, .008, .4, 0); deco(g, art('floorLamp'), 2.6, 0, 3.1, -.5); deco(g, art('hatbox'), -2.6, 0, 3.0, .4, true); deco(g, art('boots'), 2.5, 0, -.2, -.6, true); deco(g, art('cat'), -1.2, 0, 1.2, .6, true); glow(g, 0, 2.9, 0, 1.6);
+    secret(R, odd(R, W.w(art('door', 3), -.1, 0), { off: true }), 'moth', 'sizes');
     lights(g, { spot: [.4, 2.95, 1.8, 0, 0, -1.2, 1.2, 1.15], points: [[0, 2.6, 0, 0xf1b765, .8, 7]], amb: .62 });
     R.walk = [{ x0: -2.6, x1: 2.6, z0: -3.1, z1: 3.1 }]; R.start = { x: 0, z: 2.2, yaw: 0 }; R.fog = [9, 28];
     const WX = -1.5, wa = art('wardrobe'), top = wa.H - wa.pad * 2; W.n(wa, WX, 0); blocker(R, WX, -3.3, .55);
@@ -2800,7 +2811,7 @@
 
   // ------------------------------------------------------------------ screens
   function overlay(id, on) { $(id).classList.toggle('on', on); }
-  function syncUpdate() { $('rowUpdate').style.display = Upd && Upd.ready ? '' : 'none'; $('build').textContent = 'Blinkfold ' + VERSION + (Upd && Upd.current ? ' \u00B7 build ' + Upd.current : ''); }
+  function syncUpdate() { $('rowUpdate').style.display = Upd && Upd.ready ? '' : 'none'; $('build').textContent = 'BlinkFold ' + VERSION + (Upd && Upd.current ? ' \u00B7 build ' + Upd.current : ''); }
   function openMenu() { G.mode = 'pause'; syncTilt(); syncOpts(); syncUpdate(); $('aim').textContent = room && GOALS[room.id] ? (ROOM_NAMES[G.ix] || 'This room') + ': ' + GOALS[room.id] : ''; overlay('menu', true); }
   function drawLedger() {
     const s = $('slots'); s.textContent = '';

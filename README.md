@@ -1,4 +1,4 @@
-# Blinkfold
+# BlinkFold
 
 *No peeking. Solve the house.* (Working title was ShutEye; the repository, the address and the save keys keep that name so nobody loses progress or their Home Screen link.)
 
@@ -126,7 +126,7 @@ Every room states its aim in plain words about a second after you enter (the hin
 
 ## The name (v3.7)
 
-The game is called **Blinkfold**, with the line "No peeking. Solve the house." Changed on the title screen, the page title, the Home Screen name and manifest, the pause menu build line and the landscape notice. Not changed: the repository, the URL, `localStorage` keys (`shuteye.v1`, `shuteye.build`) and the `ShutEyeUpdate` global.
+The game is called **BlinkFold**, with the line "No peeking. Solve the house." Changed on the title screen, the page title, the Home Screen name and manifest, the pause menu build line and the landscape notice. Not changed: the repository, the URL, `localStorage` keys (`shuteye.v1`, `shuteye.build`) and the `ShutEyeUpdate` global.
 
 ## The House's voice
 
