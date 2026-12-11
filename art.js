@@ -315,6 +315,287 @@ window.Art = (function () {
     circ(g, 50, H / 2, 30, '#6f7f3a', .8, INK, H / 2 - 16); circ(g, 50, H / 2, 16, '#a2472a', .8, BONE, H / 2 - 24);
   }, { seed: 28, pad: 2, bw: 1, den: 150 });
 
+  // ---- house dressing: furniture, clutter, pictures, lamps. All in the same palette, so the day skin recolours it.
+  const bookshelf = (seed) => cut(1.0, 1.9, (g, H, r) => {
+    rect(g, 0, 0, 100, H, '#4a3320', 1.6); rect(g, 5, 5, 90, H - 12, '#3b2a1d', 1);
+    const cols = [RUST, '#7d3520', '#6f7f3a', BRASS, '#8f3f26', '#2b221b', '#cdb892', '#5d6a30', '#d6caa9'];
+    for (let s = 0; s < 5; s++) {
+      const y0 = 8 + s * 35, yb = y0 + 30; rect(g, 5, yb, 90, 4, '#6a4329', 1);
+      let x = 8; while (x < 86) {
+        const w = 3.5 + r() * 4.5, h = 17 + r() * 11;
+        if (r() < .1) { x += 5; continue; }
+        if (r() < .08 && x < 70) { poly(g, [[x, yb], [x + 5, yb - h], [x + 5 + w, yb - h + 2], [x + w, yb]], cols[r() * cols.length | 0], .8); x += w + 7; continue; }
+        if (r() < .06 && x < 74) { circ(g, x + 6, yb - 6, 6, BRASS, .9, INK, 6); x += 14; continue; }
+        const c = cols[r() * cols.length | 0]; rect(g, x, yb - h, w, h, c, .8); line(g, x + .8, yb - h + 4, x + w - .8, yb - h + 4, .6, 'rgba(255,246,222,.4)'); x += w + .4;
+      }
+    }
+    hatch(g, 6, 6, 88, H - 14, 70, r, .18);
+  }, { seed: 50 + (seed || 0), pad: 3, bw: 1.4 });
+
+  const dresser = () => cut(1.3, 1.95, (g, H, r) => {
+    rect(g, 2, 0, 96, 6, '#3b2a1d', 1.2); rect(g, 5, 6, 90, 78, '#6a4329', 1.4); rect(g, 9, 9, 82, 72, '#3b2a1d', 1);
+    [32, 57].forEach(y => rect(g, 5, y, 90, 3.5, '#6f4a2e', .9));
+    [[20, 22], [40, 22], [60, 22], [80, 22], [24, 47], [50, 47], [76, 47]].forEach(p => { circ(g, p[0], p[1], 8.5, BONE, 1); circ(g, p[0], p[1], 5.2, null, .7, RUST); });
+    [16, 30, 44, 60, 74, 86].forEach(x => { rect(g, x - 3, 71, 6, 8, '#d6caa9', .8); line(g, x + 3, 73, x + 5, 76, .9); });
+    rect(g, 0, 84, 100, 7, '#6f4a2e', 1.4); rect(g, 3, 91, 94, H - 97, WOOD, 1.4);
+    [[8, 96, 26, 16], [37, 96, 26, 16], [66, 96, 26, 16]].forEach(p => { rect(g, p[0], p[1], p[2], p[3], '#9a6c44', 1); circ(g, p[0] + p[2] / 2, p[1] + 8, 1.8, BRASS, .7); });
+    [[8, 116, 40, H - 126], [52, 116, 40, H - 126]].forEach(p => { rect(g, p[0], p[1], p[2], p[3], '#9a6c44', 1); rect(g, p[0] + 5, p[1] + 5, p[2] - 10, p[3] - 10, null, .8, 'rgba(29,23,18,.5)'); });
+    circ(g, 45, 132, 1.8, BRASS, .7); circ(g, 55, 132, 1.8, BRASS, .7);
+    rect(g, 6, H - 6, 8, 6, WOOD2); rect(g, 86, H - 6, 8, 6, WOOD2); hatch(g, 4, 92, 92, H - 98, 50, r, .2);
+  }, { seed: 51, pad: 3, bw: 1.4 });
+
+  const sideboard = () => cut(1.5, .9, (g, H, r) => {
+    rect(g, 0, 0, 100, 5, '#3b2a1d', 1.2); rect(g, 3, 5, 94, H - 12, WOOD, 1.4);
+    [[7, 9, 26, 10], [37, 9, 26, 10], [67, 9, 26, 10]].forEach(p => { rect(g, p[0], p[1], p[2], p[3], '#9a6c44', .9); circ(g, p[0] + 13, p[1] + 5, 1.4, BRASS, .6); });
+    [[7, 23, 41, H - 34], [52, 23, 41, H - 34]].forEach(p => { rect(g, p[0], p[1], p[2], p[3], '#9a6c44', .9); rect(g, p[0] + 4, p[1] + 4, p[2] - 8, p[3] - 8, null, .7, 'rgba(29,23,18,.5)'); });
+    circ(g, 45, 38, 1.4, BRASS, .6); circ(g, 55, 38, 1.4, BRASS, .6);
+    rect(g, 6, H - 7, 6, 7, WOOD2); rect(g, 88, H - 7, 6, 7, WOOD2); hatch(g, 4, 6, 92, H - 14, 40, r, .2);
+  }, { seed: 52, pad: 3, bw: 1.2 });
+
+  const sofa = () => cut(1.8, .98, (g, H, r) => {
+    poly(g, [[8, 34], [10, 8], [20, 2], [80, 2], [90, 8], [92, 34]], '#7d3520', 1.4);
+    [26, 38, 50, 62, 74].forEach(x => circ(g, x, 16, .9, BRASS, .4));
+    poly(g, [[0, 22], [10, 20], [12, 46], [0, 46]], RUST, 1.3); poly(g, [[100, 22], [90, 20], [88, 46], [100, 46]], RUST, 1.3);
+    rect(g, 10, 30, 39, 10, RUST, 1.1); rect(g, 51, 30, 39, 10, RUST, 1.1); rect(g, 2, 40, 96, 8, '#7d3520', 1.3);
+    poly(g, [[60, 30], [64, 16], [78, 18], [76, 31]], '#7f9440', 1);
+    rect(g, 5, 48, 5, H - 49, WOOD2); rect(g, 90, 48, 5, H - 49, WOOD2); hatch(g, 4, 22, 92, 24, 50, r, .22);
+  }, { seed: 53 });
+
+  const stool = () => cut(.42, .52, (g, H) => {
+    line(g, 26, 14, 14, H - 2, 5, WOOD2); line(g, 74, 14, 86, H - 2, 5, WOOD2); line(g, 50, 14, 50, H - 4, 5, WOOD2); line(g, 22, 70, 78, 70, 3, WOOD2);
+    circ(g, 50, 10, 44, WOOD, 1.8, INK, 8);
+  }, { seed: 54, den: 380, bw: 3 });
+
+  const plant = (k) => cut(.7, 1.15, (g, H, r) => {
+    poly(g, [[30, H - 44], [70, H - 44], [64, H - 1], [36, H - 1]], RUST, 1.5); rect(g, 27, H - 50, 46, 8, '#7d3520', 1.4);
+    for (let i = 0; i < 9; i++) {
+      const a = -1.5708 + (i - 4) * .3 + (r() - .5) * .12, L = 70 + r() * 42, ex = 50 + Math.cos(a) * L * .62, ey = H - 48 + Math.sin(a) * L, w = 9 + r() * 4, nx = -Math.sin(a) * w, ny = Math.cos(a) * w * .5;
+      g.beginPath(); g.moveTo(50, H - 48); g.quadraticCurveTo((50 + ex) / 2 + nx, (H - 48 + ey) / 2 + ny, ex, ey); g.quadraticCurveTo((50 + ex) / 2 - nx, (H - 48 + ey) / 2 - ny, 50, H - 48);
+      g.fillStyle = k ? (i % 2 ? '#6f7f3a' : '#5d6a30') : (i % 2 ? '#7f9440' : '#6f7f3a'); g.fill(); g.strokeStyle = INK; g.lineWidth = 1; g.stroke(); line(g, 50, H - 48, ex, ey, .5, 'rgba(29,23,18,.4)');
+    }
+  }, { seed: 55 + (k || 0) });
+
+  const umbrellas = () => cut(.36, .9, (g, H) => {
+    line(g, 38, 60, 28, 6, 3, '#2b221b'); line(g, 28, 6, 20, 12, 3, '#2b221b'); poly(g, [[34, 30], [44, 34], [46, 110], [40, 112]], '#2b221b', 1);
+    line(g, 62, 60, 70, 2, 3, WOOD2); circ(g, 76, 4, 6, null, 3, WOOD2); poly(g, [[58, 26], [68, 28], [62, 112], [56, 110]], RUST, 1);
+    poly(g, [[18, 96], [82, 96], [76, H - 1], [24, H - 1]], BRASS, 1.8); line(g, 18, 104, 82, 104, 1.2); line(g, 22, H - 10, 78, H - 10, 1.2);
+  }, { seed: 57, den: 380, bw: 3 });
+
+  const longClock = (h) => cut(.5, 2.02, (g, H, r) => {
+    poly(g, [[10, 26], [22, 4], [78, 4], [90, 26]], '#3b2a1d', 1.4); rect(g, 8, 26, 84, 88, '#4a3320', 1.5);
+    circ(g, 50, 68, 33, BONE, 1.3); for (let k = 0; k < 12; k++) { const a = k / 12 * 6.2832; line(g, 50 + Math.cos(a) * 26, 68 + Math.sin(a) * 26, 50 + Math.cos(a) * 31, 68 + Math.sin(a) * 31, k % 3 ? 1.2 : 2.6); }
+    const a = ((h == null ? 4 : h) % 12) / 12 * 6.2832 - 1.5708; line(g, 50, 68, 50, 44, 2.2); line(g, 50, 68, 50 + Math.cos(a) * 17, 68 + Math.sin(a) * 17, 3.6); circ(g, 50, 68, 3, RUST, .8);
+    rect(g, 18, 114, 64, H - 150, '#6a4329', 1.5); rect(g, 30, 126, 40, H - 176, '#141a24', 1.2);
+    line(g, 50, 126, 46, H - 86, 1.6, BRASS); circ(g, 45, H - 78, 9, BRASS, 1.2);
+    rect(g, 8, H - 36, 84, 36, '#4a3320', 1.5); rect(g, 18, H - 28, 64, 20, null, 1, 'rgba(29,23,18,.6)'); hatch(g, 10, 28, 80, H - 30, 60, r, .2);
+  }, { seed: 58, pad: 3, bw: 1.6 });
+
+  const mirror = () => cut(.62, .86, (g, H) => {
+    circ(g, 50, H / 2, 49, BRASS, 1.6, INK, H / 2 - 1); circ(g, 50, H / 2, 42, '#4a3320', 1, INK, H / 2 - 8); circ(g, 50, H / 2, 38, '#3a4032', 1.2, INK, H / 2 - 12);
+    g.save(); g.beginPath(); g.ellipse(50, H / 2, 37, H / 2 - 13, 0, 0, 7); g.clip();
+    line(g, 20, 100, 62, 22, 9, 'rgba(255,246,222,.16)'); line(g, 44, 118, 80, 50, 4, 'rgba(255,246,222,.13)'); g.restore();
+    circ(g, 50, 4, 5, BRASS, 1.2);
+  }, { seed: 59, pad: 3, bw: 1.4 });
+
+  // small framed pictures: 0 landscape, 1 oval silhouette, 2 pressed fern, 3 the house, 4 a ship, 5 a moth under glass
+  const picture = (k) => { k = k || 0; const tall = k === 1 || k === 2 || k === 5; return cut(tall ? .38 : .56, tall ? .5 : .42, (g, H, r) => {
+    rect(g, 0, 0, 100, H, k % 2 ? '#3b2a1d' : '#4a3320', 1.8); rect(g, 7, 7, 86, H - 14, BONE, 1.2);
+    const x0 = 14, y0 = 14, w = 72, h = H - 28;
+    if (k === 0) { rect(g, x0, y0, w, h, '#b9aa88', .8); circ(g, 68, y0 + h * .3, 7, '#e9bf78', .7); poly(g, [[x0, y0 + h], [x0, y0 + h * .62], [36, y0 + h * .42], [56, y0 + h * .66], [74, y0 + h * .5], [x0 + w, y0 + h * .68], [x0 + w, y0 + h]], '#6f7f3a', .9); poly(g, [[x0, y0 + h], [x0, y0 + h * .82], [50, y0 + h * .72], [x0 + w, y0 + h * .86], [x0 + w, y0 + h]], '#5d6a30', .8); }
+    else if (k === 1) { circ(g, 50, H / 2, 30, '#d6caa9', 1, INK, h / 2 - 2); poly(g, [[34, H / 2 + h * .42], [38, H / 2 + 12], [44, H / 2 + 6], [40, H / 2 - 8], [44, H / 2 - 22], [56, H / 2 - 26], [64, H / 2 - 16], [63, H / 2 - 4], [68, H / 2 + 2], [62, H / 2 + 5], [60, H / 2 + 12], [68, H / 2 + h * .42]], '#231b16', 0); }
+    else if (k === 2) { rect(g, x0, y0, w, h, '#d6caa9', .8); line(g, 50, y0 + h - 6, 50, y0 + 10, 1.4, '#5d6a30'); for (let y = y0 + 14; y < y0 + h - 12; y += 9) { const L = 6 + (y - y0) * .22; line(g, 50, y + 6, 50 - L, y, 2.2, '#6f7f3a'); line(g, 50, y + 6, 50 + L, y, 2.2, '#6f7f3a'); } }
+    else if (k === 3) { rect(g, x0, y0, w, h, '#b9aa88', .8); poly(g, [[28, y0 + h], [28, y0 + h * .45], [50, y0 + h * .16], [72, y0 + h * .45], [72, y0 + h]], '#7d3520', 1); rect(g, 45, y0 + h * .68, 10, h * .32, '#231b16', .7); [[34, .5], [58, .5]].forEach(p => rect(g, p[0], y0 + h * p[1], 8, 8, '#e9bf78', .7)); rect(g, 46, y0 + h * .3, 8, 7, '#231b16', .7); }
+    else if (k === 4) { rect(g, x0, y0, w, h, '#b9aa88', .8); rect(g, x0, y0 + h * .7, w, h * .3, '#3a4032', .7); poly(g, [[30, y0 + h * .7], [36, y0 + h * .84], [66, y0 + h * .84], [74, y0 + h * .7]], '#4a3320', 1); line(g, 50, y0 + h * .7, 50, y0 + 6, 1.4); poly(g, [[52, y0 + 8], [70, y0 + h * .62], [52, y0 + h * .62]], BONE, .9); poly(g, [[48, y0 + 14], [34, y0 + h * .62], [48, y0 + h * .62]], '#d6caa9', .9); }
+    else { rect(g, x0, y0, w, h, '#d6caa9', .8); poly(g, [[50, H / 2 - 4], [26, H / 2 - 20], [22, H / 2 + 4], [40, H / 2 + 8]], '#b9aa88', 1); poly(g, [[50, H / 2 - 4], [74, H / 2 - 20], [78, H / 2 + 4], [60, H / 2 + 8]], '#b9aa88', 1); poly(g, [[44, H / 2 + 8], [34, H / 2 + 22], [48, H / 2 + 14]], '#cdb892', .8); poly(g, [[56, H / 2 + 8], [66, H / 2 + 22], [52, H / 2 + 14]], '#cdb892', .8); circ(g, 50, H / 2 + 2, 3, '#231b16', 0, null, 12); circ(g, 34, H / 2 - 6, 3, '#231b16', 0); circ(g, 66, H / 2 - 6, 3, '#231b16', 0); line(g, 50, H / 2 + 18, 50, H / 2 + 20, 2, BRASS); }
+  }, { seed: 60 + k, pad: 3, bw: 1.6, den: 420 }); };
+
+  const stove = () => cut(1.25, 1.75, (g, H, r) => {
+    rect(g, 58, 0, 12, 62, '#2b221b', 1.4); rect(g, 55, 20, 18, 4, '#4a433c', 1);
+    rect(g, 0, 62, 100, 7, '#4a433c', 1.4); rect(g, 3, 69, 94, H - 75, '#2b221b', 1.5);
+    rect(g, 9, 76, 38, 34, '#231b16', 1.2); rect(g, 14, 82, 28, 8, '#120e0b', .9); for (let x = 16; x < 41; x += 4) line(g, x, 83, x, 89, 1, RUST);
+    rect(g, 53, 76, 38, 34, '#231b16', 1.2); circ(g, 72, 93, 2.2, BRASS, .8); rect(g, 9, 114, 82, H - 126, '#231b16', 1.2); line(g, 20, 120, 80, 120, 2.4, BRASS);
+    rect(g, 6, H - 6, 8, 6, '#120e0b'); rect(g, 86, H - 6, 8, 6, '#120e0b');
+    // a kettle, and a pan
+    poly(g, [[14, 62], [16, 46], [36, 46], [38, 62]], BRASS, 1.4); line(g, 36, 50, 46, 44, 2.4, BRASS); g.beginPath(); g.arc(26, 46, 9, Math.PI, 0); g.strokeStyle = INK; g.lineWidth = 1.6; g.stroke(); circ(g, 26, 45, 2, '#2b221b', .7);
+    rect(g, 78, 54, 18, 8, '#4a433c', 1.2); line(g, 78, 56, 66, 52, 2.4, '#4a433c');
+    hatch(g, 5, 70, 90, H - 78, 60, r, .2);
+  }, { seed: 66, pad: 3, bw: 1.4 });
+
+  const shelfJars = (seed) => cut(1.2, .46, (g, H, r) => {
+    rect(g, 0, H - 9, 100, 5, WOOD, 1.2); poly(g, [[10, H - 4], [10, H], [16, H - 4]], WOOD2, .8); poly(g, [[90, H - 4], [90, H], [84, H - 4]], WOOD2, .8);
+    let x = 5; const cols = ['#d6caa9', RUST, '#7f9440', BRASS, '#b9aa88', '#7d3520'];
+    while (x < 86) { const w = 7 + r() * 5, h = 13 + r() * 12, c = cols[r() * cols.length | 0]; rect(g, x, H - 9 - h, w, h, c, 1); rect(g, x + 1, H - 12 - h, w - 2, 3.4, '#2b221b', .7); if (r() < .6) rect(g, x + 1.5, H - 9 - h * .62, w - 3, h * .3, BONE, .5); x += w + 1.5 + r() * 3; }
+  }, { seed: 67 + (seed || 0), den: 300, bw: 1.6 });
+
+  const potRack = () => cut(1.15, .66, (g, H) => {
+    line(g, 2, 5, 98, 5, 3, '#2b221b'); [8, 92].forEach(x => line(g, x, 0, x, 5, 2.4, '#2b221b'));
+    [[16, 10], [36, 14], [58, 9]].forEach((p, i) => { line(g, p[0], 5, p[0], 12 + i * 3, 1.4); line(g, p[0], 12 + i * 3, p[0], 26 + i * 2, 3.2, '#4a433c'); circ(g, p[0], 26 + i * 2 + p[1], p[1], i === 1 ? BRASS : '#4a433c', 1.4); circ(g, p[0], 26 + i * 2 + p[1], p[1] - 3.5, null, .7, 'rgba(255,246,222,.3)'); });
+    line(g, 78, 5, 78, 34, 2, BRASS); circ(g, 78, 39, 5.5, BRASS, 1.2); line(g, 90, 5, 90, 30, 2, WOOD2); poly(g, [[86, 30], [94, 30], [93, 46], [87, 46]], WOOD, 1);
+  }, { seed: 69, den: 300, bw: 1.8 });
+
+  const candles = (lit) => cut(.3, .46, (g, H) => {
+    rect(g, 30, H - 7, 40, 7, BRASS, 1.5); rect(g, 46, 80, 8, H - 86, BRASS, 1.4);
+    g.beginPath(); g.moveTo(14, 70); g.quadraticCurveTo(50, 104, 86, 70); g.strokeStyle = BRASS; g.lineWidth = 5; g.stroke();
+    [[14, 34], [50, 22], [86, 34]].forEach(p => { rect(g, p[0] - 6, p[1] + 34, 12, 4, BRASS, 1); rect(g, p[0] - 4, p[1], 8, 34, BONE, 1.2); line(g, p[0], p[1], p[0], p[1] - 4, 1.2);
+      if (lit !== 0) { poly(g, [[p[0], p[1] - 20], [p[0] + 5, p[1] - 8], [p[0], p[1] - 3], [p[0] - 5, p[1] - 8]], '#e9bf78', .8); } });
+  }, { seed: 70, den: 520, bw: 3 });
+
+  const vase = (k) => cut(.3, .52, (g, H, r) => {
+    for (let i = 0; i < 7; i++) { const a = -1.5708 + (i - 3) * .27, L = 52 + r() * 34, ex = 50 + Math.cos(a) * L * .8, ey = H - 62 + Math.sin(a) * L; line(g, 50, H - 60, ex, ey, 1.4, '#5d6a30'); if (k) { poly(g, [[ex, ey - 9], [ex + 3.5, ey + 4], [ex - 3.5, ey + 4]], '#b9aa88', .7); } else circ(g, ex, ey, 7 + r() * 3, i % 2 ? RUST : '#e9bf78', 1); }
+    poly(g, [[38, H - 64], [62, H - 64], [58, H - 48], [72, H - 22], [64, H - 1], [36, H - 1], [28, H - 22], [42, H - 48]], k ? '#3a4032' : '#8f3f26', 1.6); line(g, 34, H - 22, 66, H - 22, 1, BONE);
+  }, { seed: 71 + (k || 0), den: 520, bw: 3 });
+
+  const teaset = () => cut(.5, .24, (g, H) => {
+    rect(g, 0, H - 5, 100, 5, BRASS, 1.2);
+    poly(g, [[14, H - 5], [10, H - 26], [18, H - 36], [38, H - 36], [46, H - 26], [42, H - 5]], BONE, 1.5); line(g, 10, H - 24, 2, H - 32, 2.6, BONE); g.beginPath(); g.arc(46, H - 20, 7, -1.2, 1.2); g.strokeStyle = INK; g.lineWidth = 1.5; g.stroke(); circ(g, 28, H - 38, 3, RUST, .8); line(g, 14, H - 18, 42, H - 18, 1.2, RUST);
+    [[62, 0], [84, 0]].forEach(p => { poly(g, [[p[0] - 7, H - 16], [p[0] + 7, H - 16], [p[0] + 5, H - 6], [p[0] - 5, H - 6]], BONE, 1.2); line(g, p[0] - 9, H - 5.5, p[0] + 9, H - 5.5, 1.6, BONE); line(g, p[0] - 6, H - 12, p[0] + 6, H - 12, .9, RUST); });
+  }, { seed: 73, den: 520, bw: 2.4 });
+
+  const books = () => cut(.34, .2, (g, H) => {
+    [[4, H - 13, 90, 12, RUST, 0], [8, H - 25, 80, 12, '#6f7f3a', .03], [2, H - 37, 86, 12, '#7d3520', -.02], [14, H - 47, 66, 10, BRASS, .05]].forEach(b => { g.save(); g.translate(b[0], b[1]); g.rotate(b[5]); rect(g, 0, 0, b[2], b[3], b[4], 1.2); rect(g, 3, 2.5, b[2] - 6, b[3] - 5, BONE, 0); rect(g, 0, 0, 12, b[3], b[4], 1); g.restore(); });
+  }, { seed: 74, den: 520, bw: 2.4 });
+
+  const pigeonholes = () => cut(1.35, .9, (g, H, r) => {
+    rect(g, 0, 0, 100, H, '#5a3924', 1.4);
+    for (let row = 0; row < 4; row++) for (let i = 0; i < 6; i++) {
+      const x = 3.5 + i * 15.6, y = 4 + row * 15.6; rect(g, x, y, 14, 14, '#3d2718', .8);
+      const k = r(); if (k < .45) { poly(g, [[x + 2, y + 13], [x + 3, y + 5 + r() * 3], [x + 11, y + 4 + r() * 3], [x + 12, y + 13]], k < .2 ? '#d6caa9' : BONE, .6); if (k < .12) rect(g, x + 8, y + 6, 2.4, 2.4, RUST, 0); }
+      else if (k < .6) { circ(g, x + 7, y + 4, 1.1, BRASS, .5); line(g, x + 7, y + 5, x + 7, y + 11, 1.2, BRASS); }
+      rect(g, x + 4, y + 14.2, 6, 1.6, BRASS, 0);
+    }
+  }, { seed: 75, pad: 3, bw: 1.2 });
+
+  const trunk = () => cut(.92, .82, (g, H, r) => {
+    rect(g, 2, H - 44, 96, 44, '#7d3520', 1.5); [22, 78].forEach(x => rect(g, x - 4, H - 44, 8, 44, '#4a3320', 1)); rect(g, 44, H - 28, 12, 9, BRASS, 1); line(g, 2, H - 30, 98, H - 30, 1);
+    rect(g, 10, H - 72, 76, 28, '#6f7f3a', 1.5); [26, 70].forEach(x => rect(g, x - 3, H - 72, 6, 28, '#4a3320', 1)); rect(g, 43, H - 62, 10, 7, BRASS, 1); g.beginPath(); g.arc(48, H - 72, 9, Math.PI, 0); g.strokeStyle = INK; g.lineWidth = 2; g.stroke();
+    rect(g, 22, H - 88, 46, 16, '#cdb892', 1.4); rect(g, 28, H - 83, 12, 7, BONE, .7); rect(g, 52, H - 84, 9, 9, RUST, .7); hatch(g, 4, H - 70, 92, 68, 50, r, .2);
+  }, { seed: 76 });
+
+  const boots = () => cut(.36, .32, (g, H) => {
+    [[6, 0], [52, 4]].forEach(p => { poly(g, [[p[0] + 4, p[1] + 6], [p[0] + 22, p[1] + 6], [p[0] + 22, H - 26], [p[0] + 40, H - 14], [p[0] + 40, H - 2], [p[0] + 2, H - 2]], '#2b221b', 1.8); line(g, p[0] + 2, H - 7, p[0] + 40, H - 7, 1.4, '#4a3320'); rect(g, p[0] + 3, p[1] + 2, 20, 6, '#4a3320', 1.2); });
+  }, { seed: 77, den: 520, bw: 2.6 });
+
+  const pendant = () => cut(.6, .44, (g, H) => {
+    rect(g, 46, 0, 8, 14, BRASS, 1.2); poly(g, [[4, H - 12], [26, 12], [74, 12], [96, H - 12]], '#e9bf78', 1.8);
+    for (let x = 6; x < 97; x += 7) line(g, x, H - 12, x, H - 3, 1.6, RUST); line(g, 30, 18, 14, H - 16, .8, 'rgba(29,23,18,.3)'); line(g, 70, 18, 86, H - 16, .8, 'rgba(29,23,18,.3)');
+  }, { seed: 78, den: 380, bw: 2.4 });
+
+  const chandelier = () => cut(.95, .62, (g, H) => {
+    rect(g, 47, 0, 6, 26, BRASS, 1.2); circ(g, 50, 30, 7, BRASS, 1.4);
+    [[8, 1], [28, .6], [72, .6], [92, 1]].forEach(p => { g.beginPath(); g.moveTo(50, 32); g.quadraticCurveTo((50 + p[0]) / 2, 62, p[0], 40); g.strokeStyle = BRASS; g.lineWidth = 3.4; g.stroke(); rect(g, p[0] - 4, 36, 8, 4, BRASS, 1); rect(g, p[0] - 2.6, 20, 5.2, 16, BONE, 1); poly(g, [[p[0], 8], [p[0] + 3.4, 15], [p[0], 19], [p[0] - 3.4, 15]], '#e9bf78', .7); });
+    [20, 50, 80].forEach(x => { line(g, x, 46, x, 54, .9, BRASS); poly(g, [[x, 54], [x + 2.6, 59], [x, 64], [x - 2.6, 59]], BONE, .7); });
+  }, { seed: 79, den: 380, bw: 2 });
+
+  const cobweb = () => cut(.8, .8, (g) => {
+    const S = 'rgba(230,220,195,.5)'; for (let k = 0; k <= 5; k++) { const a = k / 5 * 1.5708; line(g, 0, 0, Math.cos(a) * 98, Math.sin(a) * 98, .7, S); }
+    for (let d = 16; d < 96; d += 15) { g.beginPath(); for (let k = 0; k <= 5; k++) { const a = k / 5 * 1.5708, rr = d * (k % 2 ? .93 : 1), x = Math.cos(a) * rr, y = Math.sin(a) * rr; k ? g.lineTo(x, y) : g.moveTo(x, y); } g.strokeStyle = S; g.lineWidth = .6; g.stroke(); }
+    circ(g, 44, 38, 2.4, INK, 0); for (let k = 0; k < 4; k++) { line(g, 44, 38, 38 - k, 33 + k * 3, .6); line(g, 44, 38, 50 + k, 33 + k * 3, .6); }
+  }, { seed: 80, border: false, pad: 1 });
+
+  const sack = () => cut(.56, .74, (g, H, r) => {
+    poly(g, [[30, 16], [20, 4], [36, 9], [50, 3], [62, 9], [80, 4], [70, 16], [88, 44], [92, H - 14], [80, H - 1], [20, H - 1], [8, H - 14], [12, 44]], '#cdb892', 1.8);
+    line(g, 30, 16, 70, 16, 3.2, WOOD2); g.fillStyle = RUST; g.font = 'bold 15px Georgia,serif'; g.textAlign = 'center'; g.fillText('FLOUR', 50, 68); rect(g, 22, 76, 56, 3, RUST, 0); rect(g, 22, 44, 56, 3, RUST, 0);
+    g.fillStyle = INK; g.font = '9px Georgia,serif'; g.fillText('40 lb', 50, 96); hatch(g, 14, 22, 72, H - 28, 50, r, .25);
+  }, { seed: 81, den: 320 });
+
+  const crate = () => cut(.62, .5, (g, H, r) => {
+    [[26, 14, 10, '#7f9440'], [44, 10, 12, RUST], [64, 13, 10, '#e9bf78'], [80, 16, 8, '#7f9440'], [34, 20, 9, RUST]].forEach(v => circ(g, v[0], v[1] + 8, v[2], v[3], 1.1));
+    rect(g, 2, 24, 96, H - 25, WOOD, 1.5); [40, 56].forEach(y => line(g, 2, y, 98, y, 1)); [14, 86].forEach(x => rect(g, x - 4, 24, 8, H - 25, WOOD2, 1)); hatch(g, 4, 26, 92, H - 28, 30, r, .25);
+  }, { seed: 82, den: 320 });
+
+  // the cat: the one thing in the house that moves the way it likes
+  const cat = () => cut(.44, .44, (g, H) => {
+    const F = '#2b221b';
+    g.beginPath(); g.moveTo(70, H - 6); g.quadraticCurveTo(100, H - 6, 92, H - 40); g.strokeStyle = INK; g.lineWidth = 9; g.stroke(); g.strokeStyle = F; g.lineWidth = 6.4; g.stroke();
+    poly(g, [[26, H - 1], [22, 56], [34, 36], [58, 36], [72, 56], [76, H - 1]], F, 1.6);
+    poly(g, [[24, 40], [22, 8], [38, 20], [56, 20], [70, 6], [70, 40], [60, 50], [34, 50]], F, 1.6);
+    circ(g, 37, 33, 4.6, '#9bb34a', .8, INK, 3.4); circ(g, 57, 33, 4.6, '#9bb34a', .8, INK, 3.4); line(g, 37, 30, 37, 36, 1.4); line(g, 57, 30, 57, 36, 1.4);
+    poly(g, [[45, 41], [49, 41], [47, 44]], RUST, .5); line(g, 40, H - 1, 40, H - 22, 1, 'rgba(255,246,222,.25)'); line(g, 60, H - 1, 60, H - 22, 1, 'rgba(255,246,222,.25)');
+  }, { seed: 83, den: 420, bw: 2.4 });
+
+  const noticeboard = () => cut(.84, .62, (g, H, r) => {
+    rect(g, 0, 0, 100, H, '#4a3320', 1.6); rect(g, 5, 5, 90, H - 10, '#9a6c44', 1);
+    [[10, 10, 24, 30, -.06, BONE], [38, 8, 26, 20, .05, '#d6caa9'], [68, 12, 22, 32, -.03, BONE], [14, 44, 30, 20, .04, '#d6caa9'], [48, 34, 18, 26, -.08, BONE], [70, 48, 20, 16, .07, '#cdb892']].forEach(p => {
+      g.save(); g.translate(p[0], p[1]); g.rotate(p[4]); rect(g, 0, 0, p[2], p[3], p[5], .8); for (let y = 6; y < p[3] - 3; y += 4.5) line(g, 3, y, p[2] - 3 - r() * 6, y, .5, 'rgba(29,23,18,.45)'); circ(g, p[2] / 2, 2.4, 1.5, RUST, .5); g.restore();
+    });
+  }, { seed: 84, pad: 3, bw: 1.4 });
+
+  const telephone = () => cut(.26, .34, (g, H) => {
+    poly(g, [[20, H - 1], [28, H - 16], [72, H - 16], [80, H - 1]], '#2b221b', 1.8); rect(g, 44, 30, 12, H - 46, '#2b221b', 1.6);
+    poly(g, [[38, 30], [34, 8], [66, 8], [62, 30]], '#2b221b', 1.8); circ(g, 50, 8, 16, BRASS, 1.6, INK, 5);
+    line(g, 56, 60, 86, 52, 2.4, '#2b221b'); poly(g, [[80, 34], [94, 34], [96, 66], [78, 66]], '#2b221b', 1.6); circ(g, 50, H - 9, 5, BONE, .9);
+  }, { seed: 85, den: 520, bw: 3 });
+
+  const radio = () => cut(.44, .36, (g, H, r) => {
+    poly(g, [[4, H - 1], [4, 30], [22, 4], [78, 4], [96, 30], [96, H - 1]], WOOD, 1.8);
+    poly(g, [[16, 48], [16, 34], [30, 14], [70, 14], [84, 34], [84, 48]], '#cdb892', 1.2); for (let x = 22; x < 82; x += 6) line(g, x, 20, x, 47, 1, 'rgba(29,23,18,.45)');
+    rect(g, 30, 54, 40, 10, '#e9bf78', 1); line(g, 44, 54, 44, 64, 1.2, RUST); circ(g, 16, 62, 5.5, BRASS, 1); circ(g, 84, 62, 5.5, BRASS, 1); hatch(g, 6, 30, 88, H - 32, 20, r, .2);
+  }, { seed: 86, den: 520, bw: 2.4 });
+
+  const coatHooks = () => cut(1.0, 1.05, (g, H, r) => {
+    rect(g, 0, 2, 100, 8, WOOD2, 1.4); [12, 37, 63, 88].forEach(x => { circ(g, x, 6, 2.2, BRASS, .8); line(g, x, 8, x, 13, 2, BRASS); });
+    poly(g, [[2, 14], [12, 11], [22, 14], [27, 60], [24, 96], [1, 96], [0, 58]], '#3a4032', 1.4); line(g, 12, 16, 12, 96, .9);
+    poly(g, [[54, 14], [63, 11], [72, 14], [78, 52], [74, 82], [52, 82], [49, 50]], '#7d3520', 1.4); line(g, 63, 16, 63, 82, .9); [34, 52, 68].forEach(y => circ(g, 66, y, 1.2, BRASS, .5));
+    poly(g, [[30, 13], [44, 13], [42, 20], [40, 62], [34, 62], [32, 20]], '#e9bf78', 1.1); for (let y = 22; y < 60; y += 7) line(g, 33, y, 41, y, 1.6, RUST);
+    circ(g, 88, 18, 11, '#2b221b', 1.2, INK, 3.4); poly(g, [[81, 17], [82, 9], [94, 9], [95, 17]], '#2b221b', 1.2); hatch(g, 2, 16, 76, 78, 50, r, .22);
+  }, { seed: 87 });
+
+  const letters = () => cut(.5, .4, (g, H, r) => {
+    [[10, 12, -.3, BONE], [38, 6, .2, '#d6caa9'], [30, 40, .5, BONE], [56, 36, -.15, '#cdb892'], [8, 48, .1, '#d6caa9']].forEach(p => { g.save(); g.translate(p[0], p[1]); g.rotate(p[2]); rect(g, 0, 0, 34, 21, p[3], 1); line(g, 0, 0, 17, 11, .7); line(g, 34, 0, 17, 11, .7); rect(g, 26, 2.5, 5, 6, RUST, 0); g.restore(); });
+  }, { seed: 88, den: 380, bw: 1.6 });
+
+  const bowl = () => cut(.34, .22, (g, H) => {
+    [[30, 18, RUST], [48, 12, '#7f9440'], [66, 18, RUST], [56, 24, '#e9bf78']].forEach(v => circ(g, v[0], v[1] + 6, 12, v[2], 1.1));
+    poly(g, [[6, 30], [94, 30], [78, H - 6], [22, H - 6]], '#8f3f26', 1.8); rect(g, 30, H - 6, 40, 5, '#7c341e', 1.2); line(g, 12, 38, 88, 38, 1.2, BONE);
+  }, { seed: 89, den: 520, bw: 2.6 });
+
+  const bread = () => cut(.44, .16, (g, H) => {
+    rect(g, 0, H - 6, 100, 6, WOOD, 1.2); g.beginPath(); g.ellipse(36, H - 6, 30, 22, 0, Math.PI, 0); g.closePath(); g.fillStyle = '#9a6c44'; g.fill(); g.strokeStyle = INK; g.lineWidth = 1.4; g.stroke();
+    [22, 34, 46].forEach(x => line(g, x, H - 22, x + 5, H - 12, 1.2, '#cdb892')); line(g, 70, H - 8, 96, H - 16, 2.4, '#4a433c'); line(g, 62, H - 7, 72, H - 9, 3, WOOD2);
+  }, { seed: 90, den: 520, bw: 2.2 });
+
+  const mop = () => cut(.4, 1.3, (g, H) => {
+    line(g, 62, 4, 44, H - 50, 3.4, WOOD); poly(g, [[30, H - 52], [58, H - 54], [62, H - 30], [26, H - 30]], BONE, 1.2); for (let x = 30; x < 60; x += 5) line(g, x, H - 50, x - 1, H - 31, .8, 'rgba(29,23,18,.4)');
+    poly(g, [[14, H - 34], [86, H - 34], [78, H - 1], [22, H - 1]], '#4a433c', 1.8); g.beginPath(); g.arc(50, H - 34, 34, Math.PI, 0); g.strokeStyle = INK; g.lineWidth = 1.6; g.stroke(); line(g, 18, H - 24, 82, H - 24, 1);
+  }, { seed: 91, den: 300, bw: 2.4 });
+
+  const cloche = () => cut(.4, .27, (g, H) => {
+    rect(g, 0, H - 5, 100, 5, '#b9aa88', 1.2); g.beginPath(); g.ellipse(50, H - 5, 40, H - 16, 0, Math.PI, 0); g.closePath(); g.fillStyle = '#b9aa88'; g.fill(); g.strokeStyle = INK; g.lineWidth = 1.6; g.stroke();
+    circ(g, 50, 8, 5, BRASS, 1.2); g.beginPath(); g.ellipse(50, H - 5, 30, H - 26, 0, Math.PI * 1.1, Math.PI * 1.5); g.strokeStyle = 'rgba(255,246,222,.5)'; g.lineWidth = 2; g.stroke();
+  }, { seed: 92, den: 520, bw: 2.4 });
+
+  // seen from above, for laying flat
+  const plate = () => cut(.46, .3, (g, H) => {
+    circ(g, 50, H / 2, 24, BONE, 1.4); circ(g, 50, H / 2, 15, null, .9, RUST);
+    line(g, 12, H / 2 - 16, 12, H / 2 + 20, 2.2, '#b9aa88'); [9, 12, 15].forEach(x => line(g, x, H / 2 - 20, x, H / 2 - 10, 1.2, '#b9aa88'));
+    line(g, 88, H / 2 - 4, 88, H / 2 + 20, 2.2, '#b9aa88'); poly(g, [[86, H / 2 - 20], [90, H / 2 - 20], [91, H / 2 - 4], [86, H / 2 - 4]], '#b9aa88', .6);
+  }, { seed: 93, den: 420, bw: 1.6 });
+
+  const runner = () => cut(1.1, 3.2, (g, H) => {
+    rect(g, 0, 0, 100, H, '#7d3520', 1.2); rect(g, 8, 6, 84, H - 12, '#a2472a', .9, BONE); rect(g, 16, 14, 68, H - 28, null, .9, '#6f7f3a');
+    for (let y = 34; y < H - 20; y += 44) { poly(g, [[50, y - 14], [66, y], [50, y + 14], [34, y]], '#6f7f3a', .9, BONE); circ(g, 50, y, 4, BRASS, 0); }
+    for (let x = 3; x < 100; x += 5) { line(g, x, 0, x, -3, 1, BONE); line(g, x, H, x, H + 3, 1, BONE); }
+  }, { seed: 94, pad: 4, bw: 0, border: false, den: 150 });
+
+  // the loose board: a lighter plank let into the floor, with four brass screws and a scuffed middle
+  const board = () => cut(1.0, 1.0, (g, H) => {
+    rect(g, 2, 2, 96, H - 4, '#cdb892', 2.2); [34, 66].forEach(x => line(g, x, 3, x, H - 3, 1.2, 'rgba(29,23,18,.55)'));
+    [[10, 10], [90, 10], [10, H - 10], [90, H - 10]].forEach(p => { circ(g, p[0], p[1], 3.4, BRASS, 1); line(g, p[0] - 2, p[1] - 2, p[0] + 2, p[1] + 2, .9); });
+    circ(g, 50, H / 2, 30, 'rgba(29,23,18,.12)', 0); circ(g, 50, H / 2, 20, 'rgba(29,23,18,.12)', 0);
+    g.strokeStyle = RUST; g.lineWidth = 2; g.setLineDash([5, 4]); g.strokeRect(7, 7, 86, H - 14); g.setLineDash([]);
+  }, { seed: 95, pad: 2, bw: 1, den: 200 });
+
+  const tableSet = () => cut(.5, .34, (g, H) => {   // a jug and two glasses
+    poly(g, [[10, H - 1], [8, 20], [14, 8], [36, 8], [40, 20], [38, H - 1]], '#3a4032', 1.6); g.beginPath(); g.arc(40, H / 2, 9, -1.3, 1.3); g.strokeStyle = INK; g.lineWidth = 1.8; g.stroke(); line(g, 12, 26, 37, 26, 1, BONE);
+    [[60, 0], [82, 0]].forEach(p => { poly(g, [[p[0] - 7, H - 30], [p[0] + 7, H - 30], [p[0] + 5, H - 1], [p[0] - 5, H - 1]], '#b9aa88', 1.2); line(g, p[0] - 5.5, H - 16, p[0] + 5.5, H - 16, 1, RUST); });
+  }, { seed: 96, den: 520, bw: 2.4 });
+
+  function glow() {   // a soft pool of lamplight, drawn straight (never recoloured)
+    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,236,190,1)'); gr.addColorStop(.25, 'rgba(255,214,150,.5)'); gr.addColorStop(.6, 'rgba(255,190,110,.14)'); gr.addColorStop(1, 'rgba(255,180,100,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    return tex(c);
+  }
+
   // The Tenant: torn, not cut, from ruled green ledger paper. No ink outline. Two holes for eyes.
   // The Lodger (calm skin): a tall crane, folded, not torn, from pale patterned paper. One sleepy shut eye.
   const lodger = () => cut(.92, 2.12, (g, H) => {
@@ -364,5 +645,5 @@ window.Art = (function () {
     g.beginPath(); g.moveTo(78, 30); g.lineTo(69, 30); g.moveTo(73, 26); g.lineTo(69, 30); g.lineTo(73, 34); g.stroke();
   }
 
-  return { setSkin(k, o) { o = o || {}; SK = k === 'calm' ? 'calm' : 'eerie'; FIG = o.fig || (SK === 'calm' ? 'lodger' : 'torn'); WR = o.wrong || (SK === 'calm' ? 'asleep' : 'holes'); OPEN = !!o.open; }, col: C, lodger, rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, noteCard, approachGlyph, BONE, INK, RUST, GREEN };
+  return { setSkin(k, o) { o = o || {}; SK = k === 'calm' ? 'calm' : 'eerie'; FIG = o.fig || (SK === 'calm' ? 'lodger' : 'torn'); WR = o.wrong || (SK === 'calm' ? 'asleep' : 'holes'); OPEN = !!o.open; }, col: C, lodger, rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, noteCard, approachGlyph, bookshelf, dresser, sideboard, sofa, stool, plant, umbrellas, longClock, mirror, picture, stove, shelfJars, potRack, candles, vase, teaset, books, pigeonholes, trunk, boots, pendant, chandelier, cobweb, sack, crate, cat, noticeboard, telephone, radio, coatHooks, letters, bowl, bread, mop, cloche, plate, runner, board, tableSet, glow, BONE, INK, RUST, GREEN };
 })();
