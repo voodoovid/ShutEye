@@ -68,6 +68,12 @@ body:not(.play) #reticle,body:not(.play) .hud{opacity:0;pointer-events:none}
 #hint{position:fixed;left:calc(16px + var(--sal));right:calc(16px + var(--sar));top:calc(64px + var(--sat));z-index:6;text-align:center;pointer-events:none;font-style:italic;font-size:17px;line-height:1.35;color:var(--fg);
   text-shadow:var(--tsh);opacity:0;transition:opacity .6s;text-wrap:balance}
 #hint.on{opacity:.9}
+#said{position:fixed;left:calc(18px + var(--sal));right:calc(18px + var(--sar));top:calc(58px + var(--sat));z-index:6;text-align:center;pointer-events:none;font-style:italic;font-size:18px;line-height:1.38;color:var(--fg);text-wrap:balance;opacity:0;transition:opacity .6s;padding:10px 14px;border-radius:10px;background:var(--chipbg);border:1px solid var(--chipbd)}
+#said.on{opacity:.96}
+body.shut #said,body.veil #said{opacity:0}
+#heard p{margin:0 0 8px;font-style:italic;font-size:14px;line-height:1.35;opacity:.85}
+#heardH{margin:14px 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+#ver{opacity:.6;font-size:13px;letter-spacing:.08em}
 
 /* eyelids */
 .lid{position:fixed;left:-25%;width:150%;height:64%;background:var(--lid);z-index:20;pointer-events:none;transition:transform .3s cubic-bezier(.2,.7,.3,1)}
@@ -177,6 +183,7 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
 <div id="reticle"><i></i></div>
 <div id="hint" role="status"></div>
 <div id="caption" role="status"></div>
+<div id="said" role="status"></div>
 <div id="lidT" class="lid"></div><div id="lidB" class="lid"></div>
 <div id="dark"><p id="sub"></p></div>
 
@@ -198,7 +205,7 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
       <button id="gentleT" class="moodb" aria-pressed="false">Gentle<small id="gentleTS">off: a few real frights</small></button>
     </div>
     <button id="begin" class="go">Begin the day shift</button>
-    <p class="fine"><b>Headphones on, sound up.</b> On iPhone, flip the silent switch off and hold the phone upright. Chapter 1 prototype, three rooms, about ten minutes.</p>
+    <p class="fine"><b>Headphones on, sound up.</b> On iPhone, flip the silent switch off and hold the phone upright. Chapter 1, the ground floor: five rooms, about fifteen minutes. <span id="ver"></span></p>
   </div>
 </section>
 
@@ -221,6 +228,8 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
     <h2>The Ledger</h2>
     <p class="sub">Rules of the house, as proven</p>
     <div class="slots" id="slots"></div>
+    <p id="heardH">What the House said</p>
+    <div id="heard"></div>
     <button class="go" data-close="ledger">Close</button>
   </div>
 </section>
@@ -256,9 +265,9 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
 <section id="end" class="overlay">
   <div class="paper">
     <h2>Ground floor, walked.</h2>
-    <p class="sub">End of the prototype</p>
+    <p class="sub">End of Chapter 1 so far &middot; <span id="endVer"></span></p>
     <div class="stats"><div><b id="stBlinks">0</b><span>Blinks</span></div><div><b id="stTime">0:00</b><span>On shift</span></div><div><b id="stCaught">0</b><span id="stCaughtL">Too close</span></div></div>
-    <p>Three rooms of Chapter 1. The guest rooms are upstairs, and they have a rule of their own.</p>
+    <p>Five rooms of the ground floor. The guest rooms are upstairs, and they have a rule of their own.</p>
     <button id="again" class="go">Walk it again</button>
   </div>
 </section>
