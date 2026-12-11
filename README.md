@@ -2,7 +2,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: twenty-six rooms, six house rules. Current version: v2.4 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: twenty-eight rooms, six house rules. Current version: v2.5 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -55,6 +55,11 @@ Four rooms slotted in among the others.
 ## Music Room (v2.4)
 
 - **Music Room** (day): the House plays three, then four, then five bells in the dark. Keep your eyes shut until it has finished, then tap the bells in the same order. A wrong bell and it plays the tune again at the next blink. With sound off the bells are named in the subtitle line.
+
+## Dark Room and Bridge (v2.5)
+
+- **Dark Room** (night): with your eyes open there is no light. For about two seconds after each blink the room is still visible, then it fades to black and you walk from memory. Key on a table in the far left corner, door in the far right, the Tenant somewhere between. Approach still holds, so looking at the key last brings it closer.
+- **Bridge** (dawn): a gap in the floor and three planks. A plank is kept only if it is within three metres and in view when your eyes shut; any other goes pale, then goes. Open your eyes standing on a plank that has gone and you fall back to the start.
 
 ## The House's voice
 
