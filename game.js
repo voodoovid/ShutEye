@@ -182,7 +182,7 @@
   function buzz(p) { try { navigator.vibrate && navigator.vibrate(fright() ? p : 15); } catch (e) { } }
 
   // ------------------------------------------------------------------ the House's voice: heard only in the dark
-  // Recorded lines (voice/lines.js, made by tools/voice.js): one audio file per room, fetched as the room is folded, played through Web Audio.
+  // Recorded lines: not shipped since v1.9 (Thomas prefers the phone's own voice), so Rec.ok is false and everything below is dormant. tools/voice.js can still make them (voice/lines.js): one audio file per room, fetched as the room is folded, played through Web Audio.
   const Rec = (function () {
     const I = window.ShutEyeVoice || null, bufs = {}, wait = {}; let cur = null, want = [];
     function need(g) {
