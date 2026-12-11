@@ -2,7 +2,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: twenty-eight rooms, six house rules. Current version: v2.5 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: thirty rooms, six house rules. Current version: v2.8 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -60,6 +60,21 @@ Four rooms slotted in among the others.
 
 - **Dark Room** (night): with your eyes open there is no light. For about two seconds after each blink the room is still visible, then it fades to black and you walk from memory. Key on a table in the far left corner, door in the far right, the Tenant somewhere between. Approach still holds, so looking at the key last brings it closer.
 - **Bridge** (dawn): a gap in the floor and three planks. A plank is kept only if it is within three metres and in view when your eyes shut; any other goes pale, then goes. Open your eyes standing on a plank that has gone and you fall back to the start.
+
+## Gates, a shelf, and more behind the doors (v2.6)
+
+- **Gate Room** (day): three gates in a row and three levers, each of which moves two gates, so levers alone can never raise all three. The odd one comes from the House: the gate you looked at last changes when your eyes shut.
+- **Sloping Shelf** (day), a phone puzzle: a brass ball on a pivoted shelf with a cup in it. Lean the phone left or right and the shelf leans with it (or tap an end of the shelf to press it down a notch). The ball only drops into the cup if it arrives slowly. Nothing happens here in the dark.
+- **Spare doors**: two new things behind them (the cat; somebody's coats and boots), spare doors in the Conservatory, Bridge, Long View, Gate Room and Sloping Shelf, and three more moths (sixteen in all).
+- **The Passage** has six more possible changes (eighteen in all).
+
+## Room chooser (v2.7)
+
+The pause menu has "Go to a room": a list of all thirty rooms, each with a Go button, so any room can be played without walking the whole shift. Every room is open while the game is being built; before release this should only list rooms already reached.
+
+## Tilt with the eye held, and portrait only (v2.8)
+
+From the first iPhone playtest of the Stairwell. Pour used to read tilt only with the phone face-down. Now, with the eye button held and the phone upright, a small lean (about 11 degrees left or right, 15 away or towards) from where the phone was when the eyes shut tips the room that way; it is worked out from gravity in the plane of the screen, so it does not depend on which way the screen has turned. Sliding the held finger and face-down tilt still work. In the dark a line says what to do and which way the room tipped; on reopening a caption repeats it and slid things leave marks on the floor. The Stairwell states its goal (trunk onto the loose board). On a phone in landscape a cover asks for the phone to be turned upright and eyes-open play waits; iOS web pages cannot lock rotation, so the full fix on a phone is Portrait Orientation Lock.
 
 ## The House's voice
 
