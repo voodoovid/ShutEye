@@ -1,8 +1,10 @@
-# ShutEye
+# BlinkFold
+
+*No peeking. Solve the house.* (Working title was ShutEye; the repository, the address and the save keys keep that name so nobody loses progress or their Home Screen link.)
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: thirty rooms, six house rules. Current version: v2.8.2 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: forty-nine rooms, six house rules. Current version: v3.8 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -75,6 +77,56 @@ The pause menu has "Go to a room": a list of all thirty rooms, each with a Go bu
 ## Tilt with the eye held, and portrait only (v2.8)
 
 From the first iPhone playtest of the Stairwell. Pour used to read tilt only with the phone face-down. Now, with the eye button held and the phone upright, a small lean (about 11 degrees left or right, 15 away or towards) from where the phone was when the eyes shut tips the room that way; it is worked out from gravity in the plane of the screen, so it does not depend on which way the screen has turned. Sliding the held finger and face-down tilt still work. In the dark a line says what to do and which way the room tipped; on reopening a caption repeats it and slid things leave marks on the floor. The Stairwell states its goal (trunk onto the loose board). On a phone in landscape a cover asks for the phone to be turned upright and eyes-open play waits; iOS web pages cannot lock rotation, so the full fix on a phone is Portrait Orientation Lock.
+
+## Aims (v2.9)
+
+Every room states its aim in plain words about a second after you enter (the hint line at the top) and at the top of the pause menu. The aim says what to achieve, not how. They live in `GOALS` in `game.js`, keyed by room id; add one for every new room. Instructions now lead with holding the eye button, which is how the game is actually played on a phone; face-down is mentioned second.
+
+## Clocks, portraits, a looking-glass (v3.0)
+
+- **Clock Shop** (day), Duration: three clocks that run only while your eyes are shut, gaining one, two and three hours a beat. Touch a clock to stop or start it. All three at twelve when your eyes open unlocks the door.
+- **Portrait Room** (night): six portraits; one changes on every blink. Touch the one that changed before blinking again, three times. A miss or a wrong touch brings the Tenant a step nearer.
+- **Looking-Glass Room** (dawn): the far wall is glass with the same room reversed beyond it. The key is only on that side, and you are not in the glass. Look at the key last and blink, and it is fetched through.
+
+## A safe and a long gallery (v3.1)
+
+- **Safe Room** (day): the door's bolt is in a safe. The House tells you the three numbers in the dark, one per blink, in order, round and round. Touch the dial's left or right side to turn it, the middle to set a number. A wrong number starts the combination again. The combination is different every visit.
+- **Long Gallery** (night): three figures stand between you and a door on a time lock that opens after five blinks. A figure in view when your eyes shut stays put; one that is not comes 1.3 m nearer. On a narrow phone screen all three only fit in view from the back of the room.
+
+## The flooded cellar, and ticks in the chooser (v3.2)
+
+- **Flooded Cellar** (dawn): the one thing in the house that moves while you watch. The tide goes out one step per beat while your eyes are shut and comes back in one step every 2.4 seconds while they are open. Three stepping stones, the nearest the lowest: bare all three, then cross at once. A stone that floods under you sends you back to the steps.
+- The room chooser ticks off rooms you have finished (`G.done`, saved with the game).
+
+## A waxed floor, a library, a counting lock, a shy door (v3.3)
+
+- **Waxed Floor** (day): Pour, turned on the guest. Nothing in the room is loose except you: lean with the eye held (or slide the finger, or use arrow keys) and you slide until a crate or a wall stops you. Five slides to the red mat by the door; no dead ends. Rooms opt in with `R.pourSelf(dx, dz)`.
+- **Library** (day): Exchange as a sorting puzzle. Four numbered ledgers stand 3 1 4 2; the last two looked at swap; three swaps put them in order.
+- **Counting Room** (night): Duration. Keep the eyes shut for as many beats as there are candles burning: 4, then 7, then 5 (two of them are on the table behind you, and the House says three).
+- **Small Door** (night): the door shrinks a size if it is in view when the eyes shut and grows a size if it is not; the figure beside it steps nearer whenever it is not in view. Four unwatched blinks bring the door to full height, where it stays.
+
+## Sunbeam, wallpaper, footprints (v3.4)
+
+- **Sun Room** (dawn): a beam from the window, six looking-glasses on posts, and a lock that wants the sun. A glass turns a quarter if it was looked at last. Three turns from the start; one glass is a decoy.
+- **Wallpaper Room** (dawn): bare walls. One wall has a door under its paper, and for four seconds after the eyes open that wall has its eyes open too. Touch it before they close. The wall changes every blink (the first time it is the one behind you).
+- **Footprints** (night): a guest you cannot see walks one stride toward you on every blink and leaves prints. The dresser opens one drawer per blink spent beside it; the key is in the third. Lead the prints away first (two to four blinks at the far end), then go back.
+
+## Packing, lost property, hide and seek (v3.5)
+
+- **Packing Room** (day): Pour with two crates and two loose boards wired to one latch; you tip the floor from a gallery. From the start: right, away, right, towards you, left. No dead ends, and a bell on the rail puts the crates back at the next blink. Rooms opt in with `R.pourMove(dx, dz)`.
+- **Lost Property** (day): a key under one of six floorboards, picked at random. Walk, blink, and the House says warmer or colder; blink within 0.9 m of the spot and the board lifts.
+- **Hide and Seek** (day): the Lodger hides behind a different piece of furniture on every blink, on the side nearest the wall. Walk round and touch him, three times.
+
+## Sizes, dry eyes, a paper copy (v3.6)
+
+- **Tall and Small** (dawn): shut the eyes looking up (pitch over 0.3 rad) and you grow; looking down and you shrink. The key is on top of the wardrobe; the door is in the skirting board. Rooms set the eye height with `R.eyeH`.
+- **The Long Stare** (night): after six seconds open the eyes shut on their own (a bar above the eye button shows it). On every blink the Tenant comes half the distance to you. Fetch the key from the far end and get back.
+- **Yesterday's Guest** (dawn): a paper copy of you stands wherever you stood one blink ago. Two gates, each open only while the copy stands on its loose board.
+- The room chooser has Day, Night and Dawn headings.
+
+## The name (v3.7)
+
+The game is called **BlinkFold**, with the line "No peeking. Solve the house." Changed on the title screen, the page title, the Home Screen name and manifest, the pause menu build line and the landscape notice. Not changed: the repository, the URL, `localStorage` keys (`shuteye.v1`, `shuteye.build`) and the `ShutEyeUpdate` global.
 
 ## The House's voice
 

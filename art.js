@@ -683,6 +683,24 @@ window.Art = (function () {
   const sign = (text) => cut(.7, .2, (g, H) => {
     rect(g, 0, 0, 100, H, BRASS, 1.4); rect(g, 3, 3, 94, H - 6, BONE, .8); g.fillStyle = INK; g.font = 'bold 9.5px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(text), 50, H / 2 + .5, 88);
   }, { pad: 3, bw: 1.4 });
+  // v3.6: a blank paper copy of the guest
+  const echo = () => cut(.62, 1.72, (g, H) => {
+    poly(g, [[30, 62], [70, 62], [84, 150], [72, 152], [66, H - 4], [52, H - 4], [50, 190], [48, H - 4], [34, H - 4], [28, 152], [16, 150]], BONE, 2.4); circ(g, 50, 34, 22, BONE, 2.4);
+    g.setLineDash([5, 5]); line(g, 50, 62, 50, 186, 1.2); line(g, 30, 110, 70, 110, 1.2); g.setLineDash([]);
+  }, { bw: 3, den: 420 });
+  // v3.4: an open eye for the wallpaper
+  const eye = () => cut(.34, .18, (g, H) => {
+    g.beginPath(); g.moveTo(4, H / 2); g.quadraticCurveTo(50, -10, 96, H / 2); g.quadraticCurveTo(50, H + 10, 4, H / 2); g.closePath(); g.fillStyle = BONE; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
+    circ(g, 50, H / 2, 13, RUST, 2); circ(g, 50, H / 2, 6, INK, 1);
+  }, { border: false, den: 600 });
+  // v3.3: a numbered ledger for the library, and a single lit candle for the counting room
+  const tome = (n) => cut(.26, .36, (g, H) => {
+    rect(g, 6, 2, 88, H - 4, RUST, 4); rect(g, 6, 14, 88, 8, BRASS, 2); rect(g, 6, H - 24, 88, 8, BRASS, 2); rect(g, 22, 40, 56, 56, BONE, 3);
+    g.fillStyle = INK; g.font = 'bold 44px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 50, 70);
+  }, { bw: 5, den: 700 });
+  const candle = () => cut(.08, .3, (g, H) => {
+    rect(g, 24, 112, 52, H - 114, BONE, 5); line(g, 50, 112, 50, 96, 5); poly(g, [[50, 16], [74, 76], [50, 104], [26, 76]], '#e9bf78', 4);
+  }, { bw: 5, den: 900 });
   // v2.2: jars with a number on the label, the lump that is owed, vine pieces, a valve wheel, a pair of feet
   const jar = (n) => cut(.2, .3, (g, H) => {
     rect(g, 22, 0, 56, 14, BRASS, 3); poly(g, [[14, 16], [86, 16], [96, 34], [96, H - 2], [4, H - 2], [4, 34]], '#7f9440', 4); rect(g, 16, 58, 68, 56, BONE, 3);
@@ -708,6 +726,11 @@ window.Art = (function () {
   const feet = () => cut(.5, .5, (g, H) => {
     [[32, 1], [68, -1]].forEach(p => { g.save(); g.translate(p[0], 54); g.rotate(-.12 * p[1]); g.beginPath(); g.ellipse(0, 0, 12, 28, 0, 0, 6.2832); g.fillStyle = '#3b2a1d'; g.fill(); g.beginPath(); g.ellipse(0, -40, 10, 7, 0, 0, 6.2832); g.fill(); g.restore(); });
   }, { border: false });
+  const dial = () => cut(.6, .6, (g, H) => {
+    circ(g, 50, 50, 48, '#3b2a1d', 2); circ(g, 50, 50, 40, BONE, 1.4); g.fillStyle = INK; g.font = 'bold 13px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let k = 0; k < 10; k++) { const a = -1.5708 + k / 10 * 6.2832; g.fillText(String(k), 50 + Math.cos(a) * 31, 50 + Math.sin(a) * 31 + .5); line(g, 50 + Math.cos(a + .314) * 36, 50 + Math.sin(a + .314) * 36, 50 + Math.cos(a + .314) * 40, 50 + Math.sin(a + .314) * 40, 1); }
+    circ(g, 50, 50, 15, BRASS, 1.6); circ(g, 50, 50, 5, '#3b2a1d', 0);
+  }, { bw: 3, den: 520 });
   const tenant = () => FIG === 'lodger' ? lodger() : tenantTorn();
 
   // Ledger glyph for the Approach rule: a shut eye, and a thing that has come closer. No words.
@@ -720,5 +743,5 @@ window.Art = (function () {
     g.beginPath(); g.moveTo(78, 30); g.lineTo(69, 30); g.moveTo(73, 26); g.lineTo(69, 30); g.lineTo(73, 34); g.stroke();
   }
 
-  return { setSkin(k, o) { o = o || {}; SK = k === 'calm' ? 'calm' : 'eerie'; FIG = o.fig || (SK === 'calm' ? 'lodger' : 'torn'); WR = o.wrong || (SK === 'calm' ? 'asleep' : 'holes'); OPEN = !!o.open; }, col: C, lodger, rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, noteCard, approachGlyph, bookshelf, dresser, sideboard, sofa, stool, plant, umbrellas, longClock, mirror, picture, stove, shelfJars, potRack, candles, vase, teaset, books, pigeonholes, trunk, boots, pendant, chandelier, cobweb, sack, crate, cat, noticeboard, telephone, radio, coatHooks, letters, bowl, bread, mop, cloche, plate, runner, board, tableSet, wardrobe, linen, dome, pear, bed, stairs, post, hatbox, moth, hatch: trapdoor, ladder, sign, jar, weight, sprig, bud, pot, shears, valve, feet, glow, BONE, INK, RUST, GREEN };
+  return { setSkin(k, o) { o = o || {}; SK = k === 'calm' ? 'calm' : 'eerie'; FIG = o.fig || (SK === 'calm' ? 'lodger' : 'torn'); WR = o.wrong || (SK === 'calm' ? 'asleep' : 'holes'); OPEN = !!o.open; }, col: C, lodger, rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, noteCard, approachGlyph, bookshelf, dresser, sideboard, sofa, stool, plant, umbrellas, longClock, mirror, picture, stove, shelfJars, potRack, candles, vase, teaset, books, pigeonholes, trunk, boots, pendant, chandelier, cobweb, sack, crate, cat, noticeboard, telephone, radio, coatHooks, letters, bowl, bread, mop, cloche, plate, runner, board, tableSet, wardrobe, linen, dome, pear, bed, stairs, post, hatbox, moth, hatch: trapdoor, ladder, sign, jar, weight, sprig, bud, pot, shears, valve, feet, dial, tome, candle, eye, echo, glow, BONE, INK, RUST, GREEN };
 })();

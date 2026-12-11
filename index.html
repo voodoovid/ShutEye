@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="ShutEye: the house only moves when you're not looking. A papercraft puzzle game. Two floors so far.">
+<meta name="description" content="BlinkFold: no peeking. Solve the house. A papercraft puzzle game where the house only moves when you're not looking.">
 <meta name="theme-color" id="themeColor" content="#0e0b09">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ShutEye">
+<meta name="apple-mobile-web-app-title" content="BlinkFold">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<title>ShutEye</title>
+<title>BlinkFold</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=IM+Fell+English:ital@0;1&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
@@ -114,11 +114,11 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
 .overlay.on{display:flex}
 #title{align-items:flex-start;justify-content:flex-start;padding:calc(28px + var(--sat)) calc(22px + var(--sar)) calc(34px + var(--sab)) calc(22px + var(--sal));background:linear-gradient(200deg,rgba(14,11,9,.15) 0%,rgba(14,11,9,.55) 45%,rgba(14,11,9,.94) 100%)}
 #title .block{max-width:640px;margin-top:auto}
-h1{margin:0 0 14px;font-family:var(--display);font-weight:400;font-size:clamp(46px,14.5vw,100px);line-height:.9;display:flex;flex-wrap:nowrap;gap:3px}
+h1{margin:0 0 14px;font-family:var(--display);font-weight:400;font-size:clamp(28px,10.2vw,84px);line-height:.9;display:flex;flex-wrap:nowrap;gap:3px}
 h1 span{display:inline-block;padding:2px 7px 6px;background:var(--bone);color:var(--ink);box-shadow:2px 3px 0 var(--drop)}
 h1 span:nth-child(1){transform:rotate(-3deg)} h1 span:nth-child(2){transform:rotate(2deg) translateY(4px)} h1 span:nth-child(3){transform:rotate(-1deg)}
-h1 span:nth-child(4){transform:rotate(3deg) translateY(-3px)} h1 span:nth-child(5){transform:rotate(-2deg) translateY(5px);background:var(--rust);color:var(--bone)}
-h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:rotate(-2.5deg) translateY(2px)}
+h1 span:nth-child(4){transform:rotate(3deg) translateY(-3px)} h1 span:nth-child(5){transform:rotate(-2deg) translateY(5px)}
+h1 span:nth-child(6){transform:rotate(1.5deg);background:var(--rust);color:var(--bone)} h1 span:nth-child(7){transform:rotate(-2.5deg) translateY(2px)} h1 span:nth-child(8){transform:rotate(2deg) translateY(-3px)} h1 span:nth-child(9){transform:rotate(-1.5deg) translateY(3px)}
 .tag{font-size:21px;font-style:italic;line-height:1.35;margin:0 0 20px;max-width:22em;text-wrap:balance}
 .go{font-family:var(--typed);font-size:17px;letter-spacing:.06em;color:var(--ink);background:var(--lamp);border:0;border-radius:3px;padding:15px 22px 12px;cursor:pointer;box-shadow:3px 4px 0 var(--drop)}
 .go:active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--drop)}
@@ -172,7 +172,7 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
 /* a phone held sideways: still playable, just tighter */
 @media (max-height:480px){
   #noteStage{height:150px}
-  h1{font-size:clamp(38px,17vh,64px);margin-bottom:10px} .tag{font-size:18px;margin-bottom:12px} .mood{margin-bottom:12px;display:inline-flex;vertical-align:middle;margin-right:12px} .fine{margin-top:10px}
+  h1{font-size:clamp(30px,14vh,54px);margin-bottom:10px} .tag{font-size:18px;margin-bottom:12px} .mood{margin-bottom:12px;display:inline-flex;vertical-align:middle;margin-right:12px} .fine{margin-top:10px}
   #title{padding-top:calc(14px + var(--sat));padding-bottom:calc(16px + var(--sab))}
   #caption{bottom:calc(20px + var(--sab));left:calc(84px + var(--sal));right:auto;max-width:calc(50% - 150px);text-align:left}
   #eye{width:84px;height:84px;margin-left:-42px;bottom:calc(14px + var(--sab))} .chip,#inv{bottom:calc(20px + var(--sab))} #inv{right:calc(120px + var(--sar))}
@@ -205,13 +205,13 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
 
 <section id="title" class="overlay on">
   <div class="block">
-    <h1 aria-label="ShutEye"><span>S</span><span>h</span><span>u</span><span>t</span><span>E</span><span>y</span><span>e</span></h1>
-    <p class="tag" id="tag">The house only moves when you're not looking. So stop looking.</p>
+    <h1 aria-label="BlinkFold"><span>B</span><span>l</span><span>i</span><span>n</span><span>k</span><span>F</span><span>o</span><span>l</span><span>d</span></h1>
+    <p class="tag" id="tag">No peeking. Solve the house.</p>
     <div class="mood">
       <button id="gentleT" class="moodb" aria-pressed="false">Gentle<small id="gentleTS">off: a few real frights</small></button>
     </div>
     <button id="begin" class="go">Begin the day shift</button>
-    <p class="fine"><b>Headphones on, sound up.</b> On iPhone, flip the silent switch off and hold the phone upright. Thirty rooms so far, six house rules, and paper moths behind the spare doors. Over an hour. <span id="ver"></span></p>
+    <p class="fine"><b>Headphones on, sound up.</b> On iPhone, flip the silent switch off and hold the phone upright. Forty-nine rooms so far, six house rules, and paper moths behind the spare doors. Over an hour. <span id="ver"></span></p>
   </div>
 </section>
 
@@ -242,7 +242,7 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
 </section>
 
 <p id="tip"></p>
-<div id="turn"><div><b>Turn the phone upright.</b><br>ShutEye is played in portrait. Nothing moves until you do.<br><small style="opacity:.7">To stop the screen turning at all, switch on Portrait Orientation Lock in Control Centre.</small></div></div>
+<div id="turn"><div><b>Turn the phone upright.</b><br>BlinkFold is played in portrait. Nothing moves until you do.<br><small style="opacity:.7">To stop the screen turning at all, switch on Portrait Orientation Lock in Control Centre.</small></div></div>
 
 <section id="rooms" class="overlay">
   <div class="paper">
@@ -257,6 +257,7 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
   <div class="paper">
     <h2>Paused</h2>
     <p class="sub" id="menuSub">Nothing moves while you read this</p>
+    <p id="aim" style="margin:0 0 10px;font-size:14px;line-height:1.45"></p>
     <div class="row"><span>Gentle <small style="opacity:.7">(softens the frights)</small></span><button id="optGentle">Off</button></div>
     <div class="row"><span>Sound</span><button id="optSound">On</button></div>
     <div class="row"><span>Words in the dark</span><button id="optSub">On</button></div>
@@ -288,7 +289,7 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
     <h2>Signed, and filed.</h2>
     <p class="sub">End of the house so far &middot; <span id="endVer"></span></p>
     <div class="stats"><div><b id="stBlinks">0</b><span>Blinks</span></div><div><b id="stTime">0:00</b><span>On shift</span></div><div><b id="stCaught">0</b><span id="stCaughtL">Too close</span></div></div>
-    <p>Thirty rooms, for now. The House is still building, and it has kept a note of the bargain you struck.</p>
+    <p>Forty-nine rooms, for now. The House is still building, and it has kept a note of the bargain you struck.</p>
     <button id="again" class="go">Walk it again</button>
   </div>
 </section>
