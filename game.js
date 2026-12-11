@@ -9,7 +9,8 @@
   // ------------------------------------------------------------------ state
   const G = { ix: 0, wrong: 0, ledger: 0, blinks: 0, caught: 0, elapsed: 0, mode: 'title', hasKey: false,
     yaw: 0, pitch: 0, x: 0, z: 0, walk: null, pending: null, bob: 0, stepAcc: 0, last: null, gaze: null, gazeT: 0,
-    opts: { sound: true, sub: true, voice: 'airy' }, sensor: false };
+    opts: { sound: true, sub: true, voice: 'airy', skin: 'eerie' }, sensor: false };
+  const calm = () => G.opts.skin === 'calm';
   const src = { key: false, btn: false, palm: false, face: false };
   const B = { phase: 'open', t: 0, shutT: 0, target: null, stepped: false, spoke: false, creepAt: 7, forced: 0, onDark: null, line: null, caught: false, lineId: null, lineT: 0 };
   const keys = {};
@@ -18,9 +19,55 @@
   function save() { try { localStorage.setItem('shuteye.v1', JSON.stringify({ ix: G.ix, wrong: G.wrong, ledger: G.ledger, opts: G.opts })); } catch (e) { } }
   function load() { try { return JSON.parse(localStorage.getItem('shuteye.v1') || 'null'); } catch (e) { return null; } }
 
+  // ------------------------------------------------------------------ skins: one house, two moods. Same rooms, same rule.
+  // Eerie is the night shift. Calm is the morning round: the Tenant is the Lodger (a folded crane), nothing jumps, nothing hurries you.
+  const SKIN = {
+    eerie: { clear: 0x0a0806, theme: '#0e0b09', hemi: [0x8d7c68, 0x2a1c12, 0, 1], spot: [0xffe0ad, 1], pt: 1, glow: 0xb7cc66, glow2: 0x9bb34a, glowK: 1, beyond: 0x000000,
+      ui: { tag: "The house only moves when you're not looking. So stop looking.", begin: 'Begin the night shift', resume: 'Go back on shift', cardSub: "Night caretaker's terms",
+        term1: 'Walk every floor once before morning.', term2: 'The house has had no guests for forty years. Send the bills anyway.',
+        law: 'While your eyes are open, nothing moves. While they are shut, the house does.', clockin: 'Clock in', menuSub: 'Nothing moves while you read this', stCaughtL: 'Too close' } },
+    calm: { clear: 0xf3ead8, theme: '#f3ead8', hemi: [0xfff6e6, 0xd9c7ae, .34, 1], spot: [0xfff1d2, .5], pt: .45, glow: 0xfff0c0, glow2: 0xfff0c0, glowK: .5, beyond: 0xfff3d0,
+      ui: { tag: 'The house only moves while your eyes are resting. So rest them.', begin: 'Begin the morning round', resume: 'Back to the morning round', cardSub: "Morning caretaker's notes",
+        term1: 'Walk every floor once. There is no hurry.', term2: 'The house has had no guests for forty years. Open the curtains anyway.',
+        law: 'While your eyes are open, nothing moves. While they rest, the house does.', clockin: 'Begin', menuSub: 'Nothing moves while you rest here', stCaughtL: 'Nestled' } }
+  };
+  const sk = () => SKIN[calm() ? 'calm' : 'eerie'];
+  // The calm House says the same things at the same moments, in a kinder voice. Keyed by the night line.
+  const CALM_WORDS = {
+    'There you are. Keep them shut a moment. I can only stretch when nobody is watching.': 'Good morning. Keep them closed a moment, and breathe. I like to stretch while you rest.',
+    'Take your key and walk your floor. I have bills to send.': 'There is your key. Take your time. The morning is not going anywhere.',
+    'Something came closer. Things in this house are fond of attention.': 'Something came closer. Things here lean toward whoever looked at them last.',
+    'You are the new caretaker. The last one never learned to blink properly.': 'You are the new caretaker. There is nothing to hurry for. Look, then rest.',
+    'Nothing in here ignores a good long look.': 'Choose one thing. Look at it kindly, then close your eyes.',
+    'Whatever you saw last misses you the most.': 'Whatever you saw last will come a little nearer.',
+    'The House speaks only in the dark. Stay shut to listen.': 'The House speaks only while your eyes are closed. Rest, and listen.',
+    'That is the Tenant. It has been here longer than the wallpaper.': 'That is the Lodger. It folded itself, years ago, and stayed.',
+    'Closer. You asked for that, you know.': 'It came closer. It likes being looked at.',
+    'It will want that back.': 'It does not mind. It was keeping the key warm for you.',
+    'It cannot move while you stare at it. Nor can I. We have that in common.': 'It only moves while your eyes are closed. So do I. We are both a little shy.',
+    'I do not want it to reach you. I only want your rounds done by morning.': 'Leave it a little room. It nestles, and then I have to tidy up.',
+    'Closer. It cannot move while you watch it.': 'A little closer. It holds still while you watch.',
+    'The key, off its neck. It did not move.': 'The key, from around its neck. It held still for you.',
+    'It is standing in the doorway.': 'The Lodger is standing in the doorway.',
+    'Locked. The key hangs around its neck.': "Locked. The key hangs around the Lodger's neck.",
+    'The Long Hall. The way out is at the far end. It has always been at the far end.': 'The Long Hall. The door is far away. Let it come to you.',
+    'Oh. It came along. Those two were glued together once.': 'Oh, the Lodger came along. It wanted to see you off.',
+    'You have moved it before. It comes when it is looked at.': 'You know how to move it. Look, then rest.',
+    'It is here. Open your eyes. Open the door.': 'It is here. Open your eyes when you are ready.',
+    'There. Doors are loyal to whoever looked at them last.': 'There. The door heard you. Each breath brings it closer.',
+    'Do you hear a second sheet of paper? No. Neither do I.': 'In. And out. The hall is folding itself shorter.',
+    'I want nothing from you but your rounds. Believe that.': 'Almost. You are doing nothing, and doing it well.',
+    'You cannot walk to it. So do not walk.': 'You cannot walk to it. So stop walking, and rest.',
+    'The floor is torn away. The door is a long way off.': 'The floor stops here. The door is a long way off.',
+    'Ground floor, walked. The guest rooms are upstairs. Do try to look at everything.': 'Ground floor, walked. The guest rooms are upstairs, whenever you are ready.',
+    'Too close. Let me fold that back for you. I have kept one small thing for my trouble.': 'It has nestled right up to you. Let me set the room back. One of the portraits has dozed off, I see.',
+    'Again.': 'Breathe in.', 'I am still here.': 'And out.', 'Go on.': 'No hurry.', 'I am the house.': 'Good morning. I am the house.'
+  };
+  const tr = text => (calm() && CALM_WORDS[text]) || text;
+
   // ------------------------------------------------------------------ sound (all synthesised)
   const Snd = (function () {
-    let ac = null, master, noise, ambGain;
+    let ac = null, master, noise, ambGain, busE, busC, padGain;
     function init() {
       if (ac) { if (ac.state !== 'running') ac.resume(); return; }
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -28,8 +75,17 @@
       const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
       const len = ac.sampleRate * 2; noise = ac.createBuffer(1, len, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       const s = ac.createBufferSource(); s.buffer = noise; s.loop = true; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 170;
-      ambGain = ac.createGain(); ambGain.gain.value = .22; s.connect(lp); lp.connect(ambGain); ambGain.connect(master); s.start();
-      const o = ac.createOscillator(); o.frequency.value = 51; const og = ac.createGain(); og.gain.value = .018; o.connect(og); og.connect(master); o.start();
+      busE = ac.createGain(); busE.gain.value = calm() ? 0 : 1; busE.connect(master); busC = ac.createGain(); busC.gain.value = calm() ? 1 : 0; busC.connect(master);
+      ambGain = ac.createGain(); ambGain.gain.value = .22; s.connect(lp); lp.connect(ambGain); ambGain.connect(busE); s.start();
+      const o = ac.createOscillator(); o.frequency.value = 51; const og = ac.createGain(); og.gain.value = .018; o.connect(og); og.connect(busE); o.start();
+      // calm bed: soft air and a slow open chord that swells while your eyes are closed
+      const s2 = ac.createBufferSource(); s2.buffer = noise; s2.loop = true; const lp2 = ac.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 520; const ag = ac.createGain(); ag.gain.value = .035; s2.connect(lp2); lp2.connect(ag); ag.connect(busC); s2.start();
+      padGain = ac.createGain(); padGain.gain.value = .55; const plp = ac.createBiquadFilter(); plp.type = 'lowpass'; plp.frequency.value = 1400; padGain.connect(plp); plp.connect(busC);
+      [[146.83, .05, .07], [220, .04, .11], [293.66, .032, .05], [369.99, .02, .09], [440, .014, .13]].forEach((v, i) => {
+        const po = ac.createOscillator(); po.type = i < 2 ? 'triangle' : 'sine'; po.frequency.value = v[0]; po.detune.value = (i % 2 ? 4 : -4);
+        const pg = ac.createGain(); pg.gain.value = v[1]; const lfo = ac.createOscillator(); lfo.frequency.value = v[2]; const lg = ac.createGain(); lg.gain.value = v[1] * .6; lfo.connect(lg); lg.connect(pg.gain);
+        po.connect(pg); pg.connect(padGain); po.start(); lfo.start();
+      });
     }
     function out(pan) { const g = ac.createGain(); if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = clamp(pan || 0, -1, 1); g.connect(p); p.connect(master); } else g.connect(master); return g; }
     function rough(n) { const a = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = Math.sin(Math.PI * i / (n - 1)) * (.35 + Math.random() * .65); a[0] = 0; a[n - 1] = 0; return a; }
@@ -50,25 +106,31 @@
     const near = d => clamp(1.5 / (1 + d * .3), .22, 1);
     const E5 = 659.26, F5 = 698.46, G5 = 783.99, A5 = 880, B5 = 987.77, C6 = 1046.5, D6 = 1174.66, E6 = 1318.51;
     const TUNE = [E5, A5, C6, B5, A5, E5, G5, F5, E5, A5, C6, E6, D6, B5, A5];
+    const D5 = 587.33, Fs5 = 739.99, TUNE_C = [D5, Fs5, A5, B5, A5, Fs5, E5, D5, Fs5, A5, D6, B5, A5, Fs5, D5];
     return {
       init,
       setOn(v) { if (ac) master.gain.setTargetAtTime(v ? .9 : 0, ac.currentTime, .05); },
-      dark(v) { if (ac) ambGain.gain.setTargetAtTime(v ? .6 : .22, ac.currentTime, .25); },
-      slide(pan, d) { const g = near(d) * .55; nz({ dur: .78, f0: 650, f1: 2700, q: .9, gain: g, pan, rough: 26 }); for (let k = 0; k < 5; k++) nz({ t: .45 + Math.random() * .45, dur: .03, type: 'highpass', f0: 3400, gain: g * .5, pan }); },
+      setSkin() { if (!ac) return; busE.gain.setTargetAtTime(calm() ? 0 : 1, ac.currentTime, .4); busC.gain.setTargetAtTime(calm() ? 1 : 0, ac.currentTime, .4); },
+      dark(v) { if (ac) { ambGain.gain.setTargetAtTime(v ? .6 : .22, ac.currentTime, .25); padGain.gain.setTargetAtTime(v ? 1 : .55, ac.currentTime, .9); } },
+      slide(pan, d) { const g = near(d) * (calm() ? .32 : .55); nz({ dur: .78, f0: 650, f1: 2700, q: .9, gain: g, pan, rough: 26 }); for (let k = 0; k < 5; k++) nz({ t: .45 + Math.random() * .45, dur: .03, type: 'highpass', f0: 3400, gain: g * .5, pan }); },
       strain(pan) { nz({ dur: .22, f0: 500, f1: 800, q: 2, gain: .12, pan }); },
-      drag(pan, d) { const g = near(d); nz({ dur: 1.25, type: 'lowpass', f0: 520, f1: 240, q: 2, gain: g * .8, pan, rough: 34 }); tone({ f: 60, f1: 41, dur: 1.0, gain: g * .4, pan }); for (let k = 0; k < 7; k++) nz({ t: .1 + Math.random() * 1, dur: .04, type: 'bandpass', f0: 1500, q: 3, gain: g * .35, pan }); },
-      haul(pan, d) { const g = near(d * .5); nz({ dur: 1.7, type: 'lowpass', f0: 150, f1: 90, q: 1, gain: g * 1.1, pan, rough: 30 }); nz({ dur: 1.3, f0: 500, f1: 1800, q: .8, gain: g * .35, pan, rough: 30 }); nz({ t: .3, dur: 1.1, type: 'lowpass', f0: 380, q: 3, gain: g * .28, pan: -pan * .5, rough: 22 }); },
+      drag(pan, d) { const g = near(d);
+        if (calm()) { nz({ dur: .9, f0: 900, f1: 1900, q: .8, gain: g * .3, pan, rough: 22 }); [0, .16, .3].forEach(t => nz({ t: .25 + t, dur: .09, f0: 1500, q: 1.2, gain: g * .16, pan })); return; }
+        nz({ dur: 1.25, type: 'lowpass', f0: 520, f1: 240, q: 2, gain: g * .8, pan, rough: 34 }); tone({ f: 60, f1: 41, dur: 1.0, gain: g * .4, pan }); for (let k = 0; k < 7; k++) nz({ t: .1 + Math.random() * 1, dur: .04, type: 'bandpass', f0: 1500, q: 3, gain: g * .35, pan }); },
+      haul(pan, d) { const g = near(d * .5) * (calm() ? .55 : 1); nz({ dur: 1.7, type: 'lowpass', f0: 150, f1: 90, q: 1, gain: g * 1.1, pan, rough: 30 }); nz({ dur: 1.3, f0: 500, f1: 1800, q: .8, gain: g * .35, pan, rough: 30 }); nz({ t: .3, dur: 1.1, type: 'lowpass', f0: 380, q: 3, gain: g * .28, pan: -pan * .5, rough: 22 }); },
       step() { nz({ dur: .07, type: 'lowpass', f0: 280, gain: .13 }); },
       ping() { tone({ f: 2093, dur: .7, gain: .12 }); tone({ t: .09, f: 3136, dur: .9, gain: .1 }); },
       rattle() { [0, .09, .2].forEach(t => nz({ t, dur: .06, type: 'lowpass', f0: 520, gain: .3 })); },
-      creak() { tone({ type: 'sawtooth', f: 88, f1: 172, dur: .75, gain: .09, lp: 900 }); nz({ dur: .7, f0: 700, f1: 1200, q: 6, gain: .08 }); },
-      sting() { [110, 116.5, 233.1, 659, 698].forEach((f, i) => tone({ type: 'sawtooth', f, f1: f * .97, dur: 1.7, gain: .13, att: .004, lp: 2400, pan: i % 2 ? .4 : -.4 })); nz({ dur: .55, f0: 1400, f1: 300, q: .6, gain: .9, rough: 16 }); tone({ f: 46, dur: 1.4, gain: .5 }); },
-      snip() { const pan = Math.random() * 1.6 - .8; nz({ dur: .05, f0: 4200, q: 9, gain: .07, pan }); nz({ t: .13, dur: .05, f0: 3700, q: 9, gain: .06, pan }); },
+      creak() { if (calm()) { tone({ type: 'triangle', f: 110, f1: 150, dur: .6, gain: .04, lp: 700 }); nz({ dur: .5, f0: 700, f1: 1000, q: 5, gain: .035 }); return; } tone({ type: 'sawtooth', f: 88, f1: 172, dur: .75, gain: .09, lp: 900 }); nz({ dur: .7, f0: 700, f1: 1200, q: 6, gain: .08 }); },
+      sting() { if (calm()) { [D5, Fs5, A5, D6].forEach((f, i) => { tone({ t: i * .11, f, dur: 2.4, gain: .07, att: .01, pan: i % 2 ? .3 : -.3 }); tone({ t: i * .11, f: f * 2, dur: .8, gain: .012, att: .01 }); }); return; } [110, 116.5, 233.1, 659, 698].forEach((f, i) => tone({ type: 'sawtooth', f, f1: f * .97, dur: 1.7, gain: .13, att: .004, lp: 2400, pan: i % 2 ? .4 : -.4 })); nz({ dur: .55, f0: 1400, f1: 300, q: .6, gain: .9, rough: 16 }); tone({ f: 46, dur: 1.4, gain: .5 }); },
+      snip() { const pan = Math.random() * 1.6 - .8;
+        if (calm()) { const f = 2300 + Math.random() * 900, n = 2 + (Math.random() * 3 | 0); for (let k = 0; k < n; k++) tone({ t: k * .13, f: f * (k % 2 ? 1.12 : 1), f1: f * 1.3, dur: .09, gain: .022, att: .01, pan }); return; }
+        nz({ dur: .05, f0: 4200, q: 9, gain: .07, pan }); nz({ t: .13, dur: .05, f0: 3700, q: 9, gain: .06, pan }); },
       scratch() { nz({ dur: .4, f0: 2500, q: 1.5, gain: .2, rough: 14 }); },
-      box(vol, missing) { TUNE.forEach((f, i) => { if (i === missing) return; const t = i * .43 + (i % 2) * .03; tone({ t, f, dur: 1.2, gain: vol, att: .003 }); tone({ t, f: f * 3, dur: .35, gain: vol * .14, att: .002 }); }); }
+      box(vol, missing) { const c = calm(); (c ? TUNE_C : TUNE).forEach((f, i) => { if (i === missing && !c) return; const t = c ? i * .52 : i * .43 + (i % 2) * .03; tone({ t, f, dur: 1.2, gain: vol, att: .003 }); tone({ t, f: f * 3, dur: .35, gain: vol * .14, att: .002 }); }); }
     };
   })();
-  function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } }
+  function buzz(p) { try { navigator.vibrate && navigator.vibrate(calm() ? 15 : p); } catch (e) { } }
 
   // ------------------------------------------------------------------ the House's voice: heard only in the dark
   const Voice = (function () {
@@ -90,7 +152,7 @@
         if (SS.speaking || SS.pending) SS.cancel();
         const u = new SpeechSynthesisUtterance(text), v = chosen();
         if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
-        u.rate = .82; u.pitch = .6; u.volume = vol == null ? 1 : vol; cur = u; // keep a reference: Safari drops utterances that get collected
+        u.rate = calm() ? .8 : .82; u.pitch = calm() ? 1 : .6; u.volume = vol == null ? 1 : vol; cur = u; // keep a reference: Safari drops utterances that get collected
         SS.speak(u);
       } catch (e) { }
     }
@@ -99,11 +161,11 @@
       get claude() { return !!tts || waiting; },
       list, chosen,
       unlock() { if (unlocked || !this.system) return; unlocked = true; speak(' ', 0); }, // iOS only lets a page speak after a tap has started it once
-      sample() { if (this.system && G.opts.sound) speak('I am the house.'); },
+      sample() { if (this.system && G.opts.sound) speak(tr('I am the house.')); },
       say(text) {
-        sub.textContent = text; sub.classList.add('on');
+        text = tr(text); sub.textContent = text; sub.classList.add('on');
         if (!G.opts.sound) return;
-        if (tts) { try { const p = tts.speak(text, { voice: G.opts.voice, rate: .9, language: 'en' }); p && p.catch && p.catch(() => { }); } catch (e) { } }
+        if (tts) { try { const p = tts.speak(text, { voice: G.opts.voice, rate: calm() ? .85 : .9, language: 'en' }); p && p.catch && p.catch(() => { }); } catch (e) { } }
         else if (!waiting && SS) speak(text);
       },
       stop() {
@@ -117,9 +179,8 @@
   // ------------------------------------------------------------------ renderer
   const canvas = $('view');
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.outputEncoding = T.sRGBEncoding; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.setClearColor(0x0a0806);
-  const NIGHT = new T.Color(0x0a0806).convertSRGBToLinear();
-  const scene = new T.Scene(); scene.fog = new T.Fog(NIGHT, 7, 24);
+  renderer.outputEncoding = T.sRGBEncoding; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; 
+  const scene = new T.Scene(); scene.fog = new T.Fog(0x000000, 7, 24);
   const cam = new T.PerspectiveCamera(66, 1, .05, 60); cam.rotation.order = 'YXZ';
   const ray = new T.Raycaster();
   function resize() {
@@ -130,8 +191,20 @@
   addEventListener('resize', resize); resize();
 
   // ------------------------------------------------------------------ shared textures and builders
-  const Tex = { wall: A.wall(3), wall2: A.wall(8, '#b9b08e', 'rgba(111,127,58,.24)'), wall3: A.wall(12, '#c2ae8e', 'rgba(110,44,24,.22)'), floor: A.floor(5), ceil: A.card('#2a2019', 2), bone: A.card('#d8ccae', 4), wood: A.card('#7a5334', 6), panel: A.panel(), torn: A.tornEdge(), crease: A.crease() };
-  const artCache = {};
+  let Tex = null; const mkTex = () => ({ wall: A.wall(3), wall2: A.wall(8, '#b9b08e', 'rgba(111,127,58,.24)'), wall3: A.wall(12, '#c2ae8e', 'rgba(110,44,24,.22)'), floor: A.floor(5), ceil: A.card('#2a2019', 2), bone: A.card('#d8ccae', 4), wood: A.card('#7a5334', 6), panel: A.panel(), torn: A.tornEdge(), crease: A.crease() });
+  let artCache = {};
+  // put the chosen skin on everything that is drawn or lit. The room itself is rebuilt by whoever calls this.
+  function applySkin() {
+    const k = calm() ? 'calm' : 'eerie', S = SKIN[k];
+    if (Tex) { Object.keys(Tex).forEach(n => Tex[n].dispose()); Object.keys(artCache).forEach(n => artCache[n].tex.dispose()); }
+    A.setSkin(k); Tex = mkTex(); artCache = {};
+    renderer.setClearColor(S.clear); scene.fog.color.set(S.clear).convertSRGBToLinear();
+    document.body.classList.toggle('calm', k === 'calm'); $('themeColor').setAttribute('content', S.theme);
+    Object.keys(S.ui).forEach(id => { if (id !== 'begin' && id !== 'resume') $(id).textContent = S.ui[id]; });
+    $('begin').textContent = G.ix > 0 ? S.ui.resume : S.ui.begin;
+    $('skinE').setAttribute('aria-pressed', k === 'eerie'); $('skinC').setAttribute('aria-pressed', k === 'calm'); $('optSkin').textContent = k === 'calm' ? 'Calm' : 'Eerie';
+    Snd.setSkin();
+  }
   function art(name, arg) { const k = name + (arg == null ? '' : ':' + arg); return artCache[k] || (artCache[k] = A[name](arg)); }
   function rep(t, rx, ry) { const c = t.clone(); c.needsUpdate = true; c.wrapS = c.wrapT = T.RepeatWrapping; c.repeat.set(rx, ry || 1); return c; }
   function mat(map, o) { return new T.MeshPhongMaterial(Object.assign({ map, specular: 0x000000, shininess: 0, side: T.DoubleSide }, o || {})); }
@@ -164,10 +237,11 @@
     return n;
   }
   function lights(g, o) {
-    g.add(new T.HemisphereLight(0x8d7c68, 0x2a1c12, o.amb == null ? .5 : o.amb));
-    const s = new T.SpotLight(0xffe0ad, o.spot[6] || 1.1, 16, o.spot[7] || 1.05, .65, 1.1); s.position.set(o.spot[0], o.spot[1], o.spot[2]); s.target.position.set(o.spot[3], o.spot[4], o.spot[5]);
+    const S = sk();
+    g.add(new T.HemisphereLight(S.hemi[0], S.hemi[1], (o.amb == null ? .5 : o.amb) * S.hemi[3] + S.hemi[2]));
+    const s = new T.SpotLight(S.spot[0], (o.spot[6] || 1.1) * S.spot[1], 16, o.spot[7] || 1.05, .65, 1.1); s.position.set(o.spot[0], o.spot[1], o.spot[2]); s.target.position.set(o.spot[3], o.spot[4], o.spot[5]);
     s.castShadow = true; s.shadow.mapSize.set(1024, 1024); s.shadow.bias = -.0015; s.shadow.camera.near = .5; s.shadow.camera.far = 16; g.add(s); g.add(s.target);
-    (o.points || []).forEach(p => { const l = new T.PointLight(p[3], p[4], p[5], 1.6); l.position.set(p[0], p[1], p[2]); g.add(l); });
+    (o.points || []).forEach(p => { const l = new T.PointLight(calm() && p[3] === 0x9bb34a ? S.glow : p[3], p[4] * S.pt, p[5], 1.6); l.position.set(p[0], p[1], p[2]); g.add(l); });
   }
   function newRoom(id) { return { id, group: new T.Group(), things: [], hits: [], walk: [], n: 0, said: {}, tenant: null, idle: 0 }; }
   function thing(R, o) {
@@ -177,7 +251,7 @@
     R.things.push(t); return t;
   }
   function trail(R, x0, z0, x1, z1) {
-    const L = Math.hypot(x1 - x0, z1 - z0), m = new T.Mesh(new T.PlaneGeometry(.42, L), new T.MeshBasicMaterial({ map: rep(Tex.crease, 1, L / .9), transparent: true, depthWrite: false, opacity: .75, color: 0xb4a48c }));
+    const L = Math.hypot(x1 - x0, z1 - z0), m = new T.Mesh(new T.PlaneGeometry(.42, L), new T.MeshBasicMaterial({ map: rep(Tex.crease, 1, L / .9), transparent: true, depthWrite: false, opacity: calm() ? .5 : .75, color: 0xb4a48c }));
     m.rotation.x = -Math.PI / 2; const p = new T.Group(); p.add(m); p.position.set((x0 + x1) / 2, .012 + R.things.length * .0001, (z0 + z1) / 2); p.rotation.y = Math.atan2(x1 - x0, z1 - z0); R.group.add(p);
   }
   const posOf = t => t.host || t;
@@ -204,8 +278,8 @@
   }
 
   // ------------------------------------------------------------------ rooms
-  function caption(text, ms) { const c = $('caption'); c.textContent = text; c.classList.add('on'); clearTimeout(caption.t); caption.t = setTimeout(() => c.classList.remove('on'), ms || 3200); }
-  function hint(text, ms) { const h = $('hint'); clearTimeout(hint.t); if (!text) { h.classList.remove('on'); return; } h.textContent = text; h.classList.add('on'); if (ms) hint.t = setTimeout(() => h.classList.remove('on'), ms); }
+  function caption(text, ms) { const c = $('caption'); c.textContent = tr(text); c.classList.add('on'); clearTimeout(caption.t); caption.t = setTimeout(() => c.classList.remove('on'), ms || 3200); }
+  function hint(text, ms) { const h = $('hint'); clearTimeout(hint.t); if (!text) { h.classList.remove('on'); return; } h.textContent = tr(text); h.classList.add('on'); if (ms) hint.t = setTimeout(() => h.classList.remove('on'), ms); }
   const IDLE = ['Mm.', 'Again.', 'I am still here.', 'Go on.'];
 
   // Room 1: the front desk. Teaches Approach.
@@ -298,9 +372,9 @@
     W.add(pl, pr, lint, hinge);
     const ff = new T.Mesh(new T.PlaneGeometry(2.6, 8), mat(rep(Tex.floor, 1.3, 4))); ff.rotation.x = -Math.PI / 2; ff.position.set(0, 0, -4); W.add(ff);
     const cliff = new T.Mesh(new T.PlaneGeometry(2.6, 3), mat(Tex.wood)); cliff.position.set(0, -1.5, 0); W.add(cliff);
-    const back = new T.Mesh(new T.PlaneGeometry(2.6, 3), new T.MeshBasicMaterial({ color: 0x000000 })); back.position.set(0, 1.5, -2.8); W.add(back);
-    const gl = new T.PointLight(0xb7cc66, 1.0, 9, 1); gl.position.set(0, 1.7, 1.9); W.add(gl);
-    const gl2 = new T.PointLight(0x9bb34a, .7, 4, 1.5); gl2.position.set(0, 2.2, -1.2); W.add(gl2);
+    const back = new T.Mesh(new T.PlaneGeometry(2.6, 3), new T.MeshBasicMaterial({ color: sk().beyond })); back.position.set(0, 1.5, -2.8); W.add(back);
+    const gl = new T.PointLight(sk().glow, 1.0 * sk().glowK, 9, 1); gl.position.set(0, 1.7, 1.9); W.add(gl);
+    const gl2 = new T.PointLight(sk().glow2, .7 * sk().glowK, 4, 1.5); gl2.position.set(0, 2.2, -1.2); W.add(gl2);
     const ten = makeTenant(R, 0, -.65, W); ten.node.position.set(0, 0, -.65);
     const wall = thing(R, { id: 'endwall', node: W, hitNodes: [pl, pr, lint, hinge], rail: true, step: 3, stopZ: -3.5, x: 0, z: -18.5, reach: 2.0, solid: false,
       far: 'The floor is torn away. The door is a long way off.',
@@ -389,7 +463,7 @@
         if (!l && (room.idle++ % 2 === 1)) l = [null, IDLE[(room.idle >> 1) % IDLE.length]];
         if (l) { B.lineId = l[0]; B.lineT = ts; Voice.say(l[1]); }
       }
-      if (tn && tn.active && !B.caught && G.mode === 'play' && ts > B.creepAt) { // stay shut too long and it comes on its own
+      if (tn && tn.active && !B.caught && G.mode === 'play' && !calm() && ts > B.creepAt) { // stay shut too long and it comes on its own
         B.creepAt += 5; const m = approach(tn); if (m) { Snd.drag(panOf(tn), distTo(tn)); buzz([40, 40, 90]); room.crept = true; checkCaught(); }
       }
       if (ts > B.snipAt) { B.snipAt += 5 + Math.random() * 8; Snd.snip(); }
@@ -570,6 +644,14 @@
     G.opts.sysVoice = v[(v.indexOf(c) + 1) % v.length].name; syncOpts(); Voice.sample();
   });
   $('optTilt').addEventListener('click', initSensors);
+  function pickSkin(k) { if (k === G.opts.skin) return false; G.opts.skin = k; save(); return true; }
+  // on the title screen the house changes in front of you; mid-shift it changes behind your eyelids
+  $('skinE').addEventListener('click', () => { if (pickSkin('eerie')) { applySkin(); loadRoom(G.ix); } });
+  $('skinC').addEventListener('click', () => { if (pickSkin('calm')) { applySkin(); loadRoom(G.ix); } });
+  $('optSkin').addEventListener('click', () => {
+    pickSkin(calm() ? 'eerie' : 'calm'); $('optSkin').textContent = calm() ? 'Calm' : 'Eerie';
+    overlay('menu', false); G.mode = 'moving'; forceDark(2.6, () => { applySkin(); loadRoom(G.ix); Snd.box(.035, -1); });
+  });
   window.__syncVoice = () => syncOpts();
   $('optRoom').addEventListener('click', () => { overlay('menu', false); G.mode = 'moving'; forceDark(1.6, () => loadRoom(G.ix)); });
   function newNight() { G.wrong = G.ledger = G.blinks = G.caught = 0; G.elapsed = 0; G.ledgerSeen = false; $('btnLedger').classList.remove('new'); }
@@ -602,12 +684,14 @@
     if (s.opts) Object.assign(G.opts, s.opts);
     const from = d && d.ix != null ? d : s;
     G.wrong = from.wrong || 0; G.ledger = from.ledger || 0; G.ledgerSeen = !!G.ledger;
-    loadRoom(clamp(from.ix || 0, 0, ROOMS.length - 1));
-    if (G.ix > 0) $('begin').textContent = 'Go back on shift';
+    G.ix = clamp(from.ix || 0, 0, ROOMS.length - 1);
+    try { const q = new URLSearchParams(location.search).get('skin'); if (q === 'calm' || q === 'eerie') G.opts.skin = q; } catch (e) { }
+    applySkin();
+    loadRoom(G.ix);
     syncOpts(); frame();
   }
   const hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) try { hot.snapshot(() => ({ ix: G.ix, wrong: G.wrong, ledger: G.ledger })); } catch (e) { }
   if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
-  window.__shuteye = { G, B, src, get room() { return room; }, loadRoom, tap };
+  window.__shuteye = { G, B, src, get room() { return room; }, loadRoom, tap, applySkin, pickSkin };
 })();

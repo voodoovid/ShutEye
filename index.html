@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="description" content="ShutEye: the house only moves when you're not looking. A papercraft puzzle game. Chapter 1 prototype.">
-<meta name="theme-color" content="#0e0b09">
+<meta name="theme-color" id="themeColor" content="#0e0b09">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -24,10 +24,26 @@
   --body:"IM Fell English",Georgia,"Times New Roman",serif;
   --typed:"Special Elite","Courier New",Courier,monospace;
   /* layout: full-bleed 3D view; controls on the edges; cards pinned bottom-left like notes taped to the desk */
+  /* roles that change with the skin */
+  --fg:#e6dcc3; --fg-dim:#b9ad8f; --tsh:0 1px 0 #000,0 0 12px #000; --chipbg:rgba(14,11,9,.55); --chipbd:rgba(230,220,195,.45); --veil:rgba(14,11,9,.72); --lid:#050403; --drop:rgba(0,0,0,.55);
   color-scheme:dark;
 }
+/* calm skin: the same paper model on the same desk, early in the morning */
+body.calm{--bone:#fdf9ee; --bone-dim:#8a7d72; --rust:#d98a6a; --green:#8fbf9f; --ink:#4a403a; --night:#f3ead8; --lamp:#f3cd77;
+  --fg:#4a403a; --fg-dim:#7a6e64; --tsh:0 1px 0 #fffaf0,0 0 12px #fffaf0; --chipbg:rgba(255,251,240,.72); --chipbd:rgba(74,64,58,.4); --veil:rgba(243,234,216,.74); --lid:#35140c; --drop:rgba(90,70,50,.3);
+  color-scheme:light}
+body.calm.veil #view{filter:blur(5px) brightness(1.03) saturate(.9)}
+body.calm #vignette{background:radial-gradient(ellipse at 50% 46%,rgba(255,250,236,0) 46%,rgba(255,248,230,.3) 80%,rgba(255,246,224,.7) 100%)}
+body.calm #grain{opacity:.1}
+body.calm #title{background:linear-gradient(200deg,rgba(255,250,236,.1) 0%,rgba(255,250,236,.55) 45%,rgba(255,250,236,.95) 100%)}
+body.calm #dark{background:radial-gradient(ellipse at 50% 40%,#6e2f19 0%,#35140c 70%)}
+body.calm #sub{color:rgba(255,226,192,.75)}
+body.calm .paper{box-shadow:0 18px 50px rgba(90,70,50,.3),4px 5px 0 rgba(90,70,50,.25)}
+body.calm .paper .go{box-shadow:3px 4px 0 rgba(217,138,106,.9)}
+body.calm #eye{border-color:rgba(74,64,58,.5)}
+body.calm .moodb[aria-pressed="true"]{background:#e9a88c;border-color:#e9a88c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;width:100%;position:fixed;inset:0;margin:0;background:var(--night);color:var(--bone);font-family:var(--body);overflow:hidden;overscroll-behavior:none;
+html,body{height:100%;width:100%;position:fixed;inset:0;margin:0;background:var(--night);color:var(--fg);font-family:var(--body);overflow:hidden;overscroll-behavior:none;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;transition:filter .6s}
 body.veil #view{filter:blur(5px) brightness(.5) saturate(.8)}
@@ -36,29 +52,29 @@ body.veil #view{filter:blur(5px) brightness(.5) saturate(.8)}
 
 /* reticle: a pencil mark that brackets whatever you are looking at */
 #reticle{position:fixed;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:4;pointer-events:none;opacity:.55;transition:opacity .2s}
-#reticle::before{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:var(--bone)}
+#reticle::before{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:var(--fg)}
 #reticle i{position:absolute;inset:0;opacity:0;transform:scale(1.5);transition:opacity .18s,transform .18s;
   background:
-   linear-gradient(var(--bone),var(--bone)) 0 0/9px 2px no-repeat,linear-gradient(var(--bone),var(--bone)) 0 0/2px 9px no-repeat,
-   linear-gradient(var(--bone),var(--bone)) 100% 0/9px 2px no-repeat,linear-gradient(var(--bone),var(--bone)) 100% 0/2px 9px no-repeat,
-   linear-gradient(var(--bone),var(--bone)) 0 100%/9px 2px no-repeat,linear-gradient(var(--bone),var(--bone)) 0 100%/2px 9px no-repeat,
-   linear-gradient(var(--bone),var(--bone)) 100% 100%/9px 2px no-repeat,linear-gradient(var(--bone),var(--bone)) 100% 100%/2px 9px no-repeat}
+   linear-gradient(var(--fg),var(--fg)) 0 0/9px 2px no-repeat,linear-gradient(var(--fg),var(--fg)) 0 0/2px 9px no-repeat,
+   linear-gradient(var(--fg),var(--fg)) 100% 0/9px 2px no-repeat,linear-gradient(var(--fg),var(--fg)) 100% 0/2px 9px no-repeat,
+   linear-gradient(var(--fg),var(--fg)) 0 100%/9px 2px no-repeat,linear-gradient(var(--fg),var(--fg)) 0 100%/2px 9px no-repeat,
+   linear-gradient(var(--fg),var(--fg)) 100% 100%/9px 2px no-repeat,linear-gradient(var(--fg),var(--fg)) 100% 100%/2px 9px no-repeat}
 #reticle.on{opacity:.95} #reticle.on i{opacity:1;transform:none}
 body:not(.play) #reticle,body:not(.play) .hud{opacity:0;pointer-events:none}
 
 #caption{position:fixed;left:calc(16px + var(--sal));right:calc(16px + var(--sar));bottom:calc(132px + var(--sab));z-index:6;text-align:center;pointer-events:none;font-family:var(--typed);font-size:15px;letter-spacing:.02em;
-  color:var(--bone);text-shadow:0 1px 0 #000,0 0 12px #000;opacity:0;transition:opacity .35s}
+  color:var(--fg);text-shadow:var(--tsh);opacity:0;transition:opacity .35s}
 #caption.on{opacity:1}
-#hint{position:fixed;left:calc(16px + var(--sal));right:calc(16px + var(--sar));top:calc(64px + var(--sat));z-index:6;text-align:center;pointer-events:none;font-style:italic;font-size:17px;line-height:1.35;color:var(--bone);
-  text-shadow:0 1px 0 #000,0 0 14px #000;opacity:0;transition:opacity .6s;text-wrap:balance}
+#hint{position:fixed;left:calc(16px + var(--sal));right:calc(16px + var(--sar));top:calc(64px + var(--sat));z-index:6;text-align:center;pointer-events:none;font-style:italic;font-size:17px;line-height:1.35;color:var(--fg);
+  text-shadow:var(--tsh);opacity:0;transition:opacity .6s;text-wrap:balance}
 #hint.on{opacity:.9}
 
 /* eyelids */
-.lid{position:fixed;left:-25%;width:150%;height:64%;background:#050403;z-index:20;pointer-events:none;transition:transform .3s cubic-bezier(.2,.7,.3,1)}
+.lid{position:fixed;left:-25%;width:150%;height:64%;background:var(--lid);z-index:20;pointer-events:none;transition:transform .3s cubic-bezier(.2,.7,.3,1)}
 #lidT{top:0;border-radius:0 0 50% 50%/0 0 36% 36%;transform:translateY(-103%)}
 #lidB{bottom:0;border-radius:50% 50% 0 0/36% 36% 0 0;transform:translateY(103%)}
 body.shut .lid{transform:none;transition:transform .16s cubic-bezier(.5,0,.9,.5)}
-#dark{position:fixed;inset:0;background:#050403;z-index:21;pointer-events:none;opacity:0;transition:opacity .1s;display:flex;align-items:flex-end;justify-content:center;padding:0 24px 30vh}
+#dark{position:fixed;inset:0;background:var(--lid);z-index:21;pointer-events:none;opacity:0;transition:opacity .1s;display:flex;align-items:flex-end;justify-content:center;padding:0 24px 30vh}
 body.shut #dark{opacity:1;transition:opacity .1s .13s}
 #sub{max-width:30em;margin:0;text-align:center;font-style:italic;font-size:19px;line-height:1.4;color:rgba(230,220,195,.5);text-wrap:balance;opacity:0;transition:opacity .5s}
 #sub.on{opacity:1}
@@ -66,18 +82,18 @@ body.nosub #sub{display:none}
 
 /* HUD */
 .hud{position:fixed;z-index:25;transition:opacity .4s}
-#eye{left:50%;bottom:calc(26px + var(--sab));width:92px;height:92px;margin-left:-46px;border-radius:50%;border:2px solid rgba(230,220,195,.55);background:rgba(14,11,9,.55);color:var(--bone);
+#eye{left:50%;bottom:calc(26px + var(--sab));width:92px;height:92px;margin-left:-46px;border-radius:50%;border:2px solid var(--chipbd);background:var(--chipbg);color:var(--fg);
   display:grid;place-items:center;cursor:pointer;padding:0;touch-action:none}
 #eye svg{width:54px;height:54px;pointer-events:none}
 #eye .open{transition:opacity .12s} #eye .closed{opacity:0;transition:opacity .12s}
 body.shut #eye{border-color:rgba(230,220,195,.12);background:transparent}
 body.shut #eye .open{opacity:0} body.shut #eye .closed{opacity:.28}
-.chip{top:calc(14px + var(--sat));height:44px;min-width:44px;padding:0 12px;border-radius:4px;border:1.5px solid rgba(230,220,195,.4);background:rgba(14,11,9,.55);color:var(--bone);
+.chip{top:calc(14px + var(--sat));height:44px;min-width:44px;padding:0 12px;border-radius:4px;border:1.5px solid var(--chipbd);background:var(--chipbg);color:var(--fg);
   font-family:var(--typed);font-size:13px;letter-spacing:.08em;cursor:pointer;display:flex;align-items:center;gap:8px}
 #btnMenu{left:calc(14px + var(--sal))} #btnLedger{right:calc(14px + var(--sar))}
 #btnLedger.new{border-color:var(--green);box-shadow:0 0 0 3px rgba(155,179,74,.25);animation:pulse 1.6s ease-in-out 4}
 @keyframes pulse{50%{box-shadow:0 0 0 9px rgba(155,179,74,0)}}
-#inv{right:calc(14px + var(--sar));top:calc(68px + var(--sat));width:44px;height:44px;display:none;place-items:center;border-radius:4px;border:1.5px dashed rgba(230,220,195,.4);background:rgba(14,11,9,.55)}
+#inv{right:calc(14px + var(--sar));top:calc(68px + var(--sat));width:44px;height:44px;display:none;place-items:center;border-radius:4px;border:1.5px dashed var(--chipbd);background:var(--chipbg)}
 #inv.on{display:grid}
 body.shut .chip,body.shut #inv{opacity:0;pointer-events:none}
 button:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
@@ -88,15 +104,20 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
 #title{align-items:flex-end;justify-content:flex-start;padding:calc(28px + var(--sat)) calc(22px + var(--sar)) calc(34px + var(--sab)) calc(22px + var(--sal));background:linear-gradient(200deg,rgba(14,11,9,.15) 0%,rgba(14,11,9,.55) 45%,rgba(14,11,9,.94) 100%)}
 #title .block{max-width:640px}
 h1{margin:0 0 14px;font-family:var(--display);font-weight:400;font-size:clamp(46px,14.5vw,100px);line-height:.9;display:flex;flex-wrap:nowrap;gap:3px}
-h1 span{display:inline-block;padding:2px 7px 6px;background:var(--bone);color:var(--ink);box-shadow:2px 3px 0 rgba(0,0,0,.55)}
+h1 span{display:inline-block;padding:2px 7px 6px;background:var(--bone);color:var(--ink);box-shadow:2px 3px 0 var(--drop)}
 h1 span:nth-child(1){transform:rotate(-3deg)} h1 span:nth-child(2){transform:rotate(2deg) translateY(4px)} h1 span:nth-child(3){transform:rotate(-1deg)}
 h1 span:nth-child(4){transform:rotate(3deg) translateY(-3px)} h1 span:nth-child(5){transform:rotate(-2deg) translateY(5px);background:var(--rust);color:var(--bone)}
 h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:rotate(-2.5deg) translateY(2px)}
 .tag{font-size:21px;font-style:italic;line-height:1.35;margin:0 0 20px;max-width:22em;text-wrap:balance}
-.go{font-family:var(--typed);font-size:17px;letter-spacing:.06em;color:var(--ink);background:var(--lamp);border:0;border-radius:3px;padding:15px 22px 12px;cursor:pointer;box-shadow:3px 4px 0 rgba(0,0,0,.6)}
-.go:active{transform:translate(2px,3px);box-shadow:1px 1px 0 rgba(0,0,0,.6)}
-.fine{font-family:var(--typed);font-size:12.5px;line-height:1.6;color:var(--bone-dim);margin:18px 0 0;max-width:34em}
-.fine b{color:var(--bone);font-weight:400}
+.go{font-family:var(--typed);font-size:17px;letter-spacing:.06em;color:var(--ink);background:var(--lamp);border:0;border-radius:3px;padding:15px 22px 12px;cursor:pointer;box-shadow:3px 4px 0 var(--drop)}
+.go:active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--drop)}
+/* mood: two paper tabs, the chosen one lifted off the desk */
+.mood{display:flex;gap:10px;margin:0 0 18px}
+.moodb{font-family:var(--typed);font-size:15px;letter-spacing:.06em;line-height:1.25;text-align:left;min-height:48px;padding:9px 16px 6px;border:1.5px solid var(--chipbd);border-radius:3px;background:var(--chipbg);color:var(--fg);cursor:pointer}
+.moodb small{display:block;font-size:11px;letter-spacing:.08em;opacity:.75}
+.moodb[aria-pressed="true"]{background:var(--bone);color:var(--ink);border-color:var(--bone);box-shadow:2px 3px 0 var(--drop);transform:rotate(-1deg)}
+.fine{font-family:var(--typed);font-size:12.5px;line-height:1.6;color:var(--fg-dim);margin:18px 0 0;max-width:34em}
+.fine b{color:var(--fg);font-weight:400}
 
 .paper{margin:auto;width:min(430px,calc(100% - 32px));background:var(--bone);color:var(--ink);padding:26px 24px 24px;font-family:var(--typed);font-size:15px;line-height:1.55;
   box-shadow:0 18px 50px rgba(0,0,0,.7),4px 5px 0 rgba(0,0,0,.5);transform:rotate(-.8deg);position:relative}
@@ -106,7 +127,7 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
 .paper ol{margin:0 0 16px;padding-left:22px} .paper li{margin:0 0 7px} .paper p{margin:0 0 14px}
 .paper .go{background:var(--ink);color:var(--bone);box-shadow:3px 4px 0 rgba(162,71,42,.9)}
 .paper .law{font-family:var(--body);font-style:italic;font-size:19px;line-height:1.3}
-#card,#ledger,#menu,#end{background:rgba(14,11,9,.72);padding:24px 0}
+#card,#ledger,#menu,#end{background:var(--veil);padding:24px 0}
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 16px}
 .slots div{aspect-ratio:1.5;border:1.5px dashed rgba(29,23,18,.45);display:grid;place-items:center}
 .slots canvas{width:100%;height:100%}
@@ -141,7 +162,11 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
 <section id="title" class="overlay on">
   <div class="block">
     <h1 aria-label="ShutEye"><span>S</span><span>h</span><span>u</span><span>t</span><span>E</span><span>y</span><span>e</span></h1>
-    <p class="tag">The house only moves when you're not looking. So stop looking.</p>
+    <p class="tag" id="tag">The house only moves when you're not looking. So stop looking.</p>
+    <div class="mood" role="group" aria-label="Mood">
+      <button id="skinE" class="moodb" aria-pressed="true">Eerie<small>night shift</small></button>
+      <button id="skinC" class="moodb" aria-pressed="false">Calm<small>morning round</small></button>
+    </div>
     <button id="begin" class="go">Begin the night shift</button>
     <p class="fine"><b>Headphones on, sound up.</b> On iPhone or iPad, turn silent mode off. Chapter 1 prototype, three rooms, about ten minutes.</p>
   </div>
@@ -150,12 +175,12 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
 <section id="card" class="overlay">
   <div class="paper">
     <h2>Wrenfold Boarding House</h2>
-    <p class="sub">Night caretaker's terms</p>
+    <p class="sub" id="cardSub">Night caretaker's terms</p>
     <ol>
-      <li>Walk every floor once before morning.</li>
-      <li>The house has had no guests for forty years. Send the bills anyway.</li>
+      <li id="term1">Walk every floor once before morning.</li>
+      <li id="term2">The house has had no guests for forty years. Send the bills anyway.</li>
     </ol>
-    <p class="law">While your eyes are open, nothing moves. While they are shut, the house does.</p>
+    <p class="law" id="law">While your eyes are open, nothing moves. While they are shut, the house does.</p>
     <p id="how"></p>
     <button id="clockin" class="go">Clock in</button>
   </div>
@@ -173,7 +198,8 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
 <section id="menu" class="overlay">
   <div class="paper">
     <h2>Paused</h2>
-    <p class="sub">Nothing moves while you read this</p>
+    <p class="sub" id="menuSub">Nothing moves while you read this</p>
+    <div class="row"><span>Mood <small style="opacity:.7">(restarts this room)</small></span><button id="optSkin">Eerie</button></div>
     <div class="row"><span>Sound</span><button id="optSound">On</button></div>
     <div class="row"><span>Words in the dark</span><button id="optSub">On</button></div>
     <div class="row"><span>The House's voice</span><button id="optVoice">Default</button></div>
@@ -188,7 +214,7 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
   <div class="paper">
     <h2>Ground floor, walked.</h2>
     <p class="sub">End of the prototype</p>
-    <div class="stats"><div><b id="stBlinks">0</b><span>Blinks</span></div><div><b id="stTime">0:00</b><span>On shift</span></div><div><b id="stCaught">0</b><span>Too close</span></div></div>
+    <div class="stats"><div><b id="stBlinks">0</b><span>Blinks</span></div><div><b id="stTime">0:00</b><span>On shift</span></div><div><b id="stCaught">0</b><span id="stCaughtL">Too close</span></div></div>
     <p>Three rooms of Chapter 1. The guest rooms are upstairs, and they have a rule of their own.</p>
     <button id="again" class="go">Walk it again</button>
   </div>
