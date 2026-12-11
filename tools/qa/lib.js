@@ -15,7 +15,7 @@ window.QA = (() => {
     if (!n) { const p = posOf(t); return new T3.Vector3(p.x, t.eyeY == null ? 1.1 : t.eyeY, p.z); }
     return box.getCenter(new T3.Vector3());
   }
-  function face(p, y) { const dx = p.x - G.x, dz = p.z - G.z, dy = (y == null ? p.y : y) - 1.6; G.yaw = Math.atan2(-dx, -dz); G.pitch = Math.max(-1.05, Math.min(1.05, Math.atan2(dy, Math.hypot(dx, dz)))); }
+  function face(p, y) { const dx = p.x - G.x, dz = p.z - G.z, dy = (y == null ? p.y : y) - (S.room.eyeH || 1.6); G.yaw = Math.atan2(-dx, -dz); G.pitch = Math.max(-1.05, Math.min(1.05, Math.atan2(dy, Math.hypot(dx, dz)))); }
   const inRects = (x, z) => S.room.walk.some(r => !r.off && x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1);
   const blocked = (x, z) => S.room.things.some(t => t.solid && !t.hang && !t.gone && t.ng !== 2 && Math.hypot(x - t.x, z - t.z) < t.r && Math.hypot(G.x - t.x, G.z - t.z) >= t.r);
   // every spot that can be walked to from where the player stands
@@ -32,7 +32,7 @@ window.QA = (() => {
   const tapHit = (nx, ny) => { const ray = new T3.Raycaster(); ray.setFromCamera(new T3.Vector2(nx, ny), S.cam); const hs = ray.intersectObjects(S.room.hits, false).filter(h => { const q = h.object.userData.thing; return q.use && !q.gone && q !== G.seat && h.object.visible && (q.ng !== 2 || q.ghostUse); }); return hs.length ? hs[0].object.userData.thing : null; };
   // where on the screen a thing can actually be tapped from here (its own pixels, not something in front of it), or null
   function spot(t) {
-    S.cam.position.set(G.x, 1.6, G.z); S.cam.rotation.set(G.pitch, G.yaw, 0); S.cam.updateMatrixWorld(true);
+    S.cam.position.set(G.x, S.room.eyeH || 1.6, G.z); S.cam.rotation.set(G.pitch, G.yaw, 0); S.cam.updateMatrixWorld(true);
     const box = new T3.Box3(); let n = 0; S.room.group.updateMatrixWorld(true); meshes(t).forEach(m => { if (shown(m)) { box.expandByObject(m); n++; } }); if (!n) return null;
     let x0 = 1, x1 = -1, y0 = 1, y1 = -1; for (let i = 0; i < 8; i++) { const v = new T3.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).project(S.cam); if (v.z > 1) continue; x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
     x0 = Math.max(x0, -.9); x1 = Math.min(x1, .9); y0 = Math.max(y0, -.8); y1 = Math.min(y1, .9); let best = null, bd = 9, cnt = 0;
@@ -73,6 +73,8 @@ window.QA = (() => {
     await until(() => B.phase === 'open', 3000); S.loadRoom(ix); if (o.loop) G.loop = o.loop; G.mode = 'play'; await frames(3); log.length = 0;
     if (!inRects(G.x, G.z) || blocked(G.x, G.z)) note('START NOT WALKABLE');
   }
+  // walk in real time at the game's walking speed, only while the eyes are open; stops at walls
+  async function walk(p, stop) { let last = performance.now(); for (;;) { await frames(1); const n = performance.now(), dt = Math.min(.1, (n - last) / 1000); last = n; if (G.mode !== 'play') return false; if (B.phase !== 'open') continue; const dx = p.x - G.x, dz = p.z - G.z, d = Math.hypot(dx, dz); if (d < .08) return true; if (stop && stop()) return false; const st = Math.min(d, 1.9 * dt), nx = G.x + dx / d * st, nz = G.z + dz / d * st; if (!inRects(nx, nz)) { note('WALK blocked at ' + nx.toFixed(2) + ',' + nz.toFixed(2)); return false; } G.x = nx; G.z = nz; G.yaw = Math.atan2(-dx, -dz); } }
   const leaving = () => (G.mode === 'moving' || G.mode === 'end') && nowS() < B.forced;
-  return { S, G, B, sleep, until, thing, meshes, centre, face, reach, goto, near, use, gaze, blink, open, start, leaving, note, log, frames, inRects, blocked };
+  return { walk, S, G, B, sleep, until, thing, meshes, centre, face, reach, goto, near, use, gaze, blink, open, start, leaving, note, log, frames, inRects, blocked };
 })();

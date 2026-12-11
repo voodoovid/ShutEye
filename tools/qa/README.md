@@ -17,3 +17,7 @@ Plays every room in a phone-sized portrait browser the way a person would: looks
     node tools/qa/upd.js                 # auto-update check; needs a stamped copy served on 8766 and writable at /tmp/site
 
 `lib.js` (helpers: reachability flood fill, look, tap, blink) and `solvers.js` (one solution per room id) are injected into the page and use `window.__shuteye`. A new room needs a solver in `solvers.js` and its id in `IDS` in `run.js`, in ROOMS order. A solver returns a string when it fails; a room passes when the solver ends with the room being left.
+
+- `hints.js`: in every room, checks that the goal hint, the House line box and the caption do not overlap after a blink.
+- `aim.js`: times how long the "Aim:" goal hint takes to appear, with and without blinking first.
+- `QA.walk(p)` in lib.js walks in real time at the game's 1.9 m/s (used for timed rooms: Flooded Cellar, The Long Stare, Footprints).
