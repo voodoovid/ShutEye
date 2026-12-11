@@ -2,7 +2,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: two floors, eleven rooms, five house rules. Current version: v1.9 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: twenty-two rooms, six house rules. Current version: v2.2 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -22,6 +22,29 @@ Through the Long Hall the shift goes on upstairs, and each room there runs on a 
 - **Stairwell** (night), **Pour**: with your eyes shut the room leans the way the face-down phone leans (prop one edge up), and loose things slide until something stops them. Without a tilt sensor, hold the eye and slide that finger, or hold Space and press an arrow key.
 - **Attic** (night), **Duration**: the lock is a clock that runs one hour a tick while your eyes are shut and runs back when you look. It opens at twelve and says five; something behind you steps on every tick. Count seven by ear. With sound off, the dark shows the count.
 - **Box Room** (dawn), Exchange again: the door and its key are across a floor that is not there.
+
+## Further up (v2.0)
+
+- **Spare doors.** Doors that pop in after a blink can be opened while they are there. Behind each is a shallow cupboard: a paper moth to collect (nine in the house, counted in the Ledger and kept between shifts), bricks, a mirror, or somebody standing in it.
+- **Lamp Room** (day): three hanging lamps on one cord. Tap a lamp to pull it down a notch; its neighbour goes up one. The door unlocks when all three hang level with the rail. A lamp you looked at last also comes down a notch in the dark.
+- **The Passage** (day): walk it again and again. If everything is as it was, go on through the far door; if anything has changed, go back. Four right in a row lets you out. Twelve possible changes.
+- **Twelve Doors** (night): every door can be opened and none is the way on. The way on is a hatch in the ceiling that the House has put away because nobody looks up. Look up, blink, pull the cord.
+
+## The top of the house (v2.1)
+
+- **Gallery** (day): six crooked pictures. Tap to straighten. Any picture that is out of view when your eyes shut slips again, so the last blink has to be taken from the back of the room with all six in front of you.
+- **Night Nursery** (night), Duration: the key is in a five-drawer tallboy and drops one drawer on every knock while your eyes are shut; the knocks get lower as it goes down. Count, then open the right drawer. A wrong drawer brings the Tenant a step closer.
+- **Place Settings** (night), Exchange: the door is behind a barred hatch. Sit in a chair and you become the first thing looked at; look at a chair on the far side and blink, and you trade places with it, chair and all.
+- **Ledger Room** (dawn), **Bargain**: three cords, each suspends one house rule for the room (LET IT WALK, LET IT GO, TRADE PLACES), and only one bargain may be struck. Each is a different way past the Tenant standing in the doorway.
+
+## In between (v2.2)
+
+Four rooms slotted in among the others.
+
+- **Pantry** (day), Exchange: a pair of scales with nine owed on the left pan. Nothing may be handled; jars move only by being the last two things looked at. Get the 4 and the 5 onto the right pan.
+- **Conservatory** (day), Duration, no threat: a vine grows one joint per beat while your eyes are shut and keeps what it has grown. The bud opens (with the key in it) only if it is in the strip of sun when you look: five or six joints. Too tall, cut it back with the shears.
+- **Boiler Room** (night): five valves too hot to touch. A valve turns if it was the last thing you looked at when your eyes shut, and flips its own gauge and its neighbours'. Three turns at least. Each turn brings the Tenant a step nearer.
+- **The Long View** (dawn): a door cut in three and hung at three depths. From the feet painted on the floor the pieces line up into one door; blink while looking at it from there and the door is real.
 
 ## The House's voice
 

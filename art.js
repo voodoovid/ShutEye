@@ -202,7 +202,7 @@ window.Art = (function () {
     [[16, 18, 30, 62], [54, 18, 30, 62], [16, 92, 30, 86], [54, 92, 30, 86]].forEach(p => { rect(g, p[0], p[1], p[2], p[3], '#7c341e', 1.2); line(g, p[0] + 2, p[1] + 2, p[0] + p[2] - 2, p[1] + 2, .8, 'rgba(255,246,222,.25)'); });
     circ(g, 81, 106, 3.6, BRASS, 1); circ(g, 81, 116, 1.2, INK, 0);
     circ(g, 50, 13, 6, BONE, 1, INK, 4.4);
-    g.fillStyle = INK; g.font = '6px Georgia,serif'; g.textAlign = 'center'; g.fillText(String(num || 1), 50, 15.2);
+    g.fillStyle = INK; g.font = '6px Georgia,serif'; g.textAlign = 'center'; g.fillText(String(num == null ? 1 : num), 50, 15.2);
     hatch(g, 10, 10, 80, H - 12, 90, r, .2);
   }, { seed: 14 + (num || 0), pad: 3, bw: 1.6 });
 
@@ -670,6 +670,44 @@ window.Art = (function () {
   }, { seed: 61 });
   const post = () => cut(.34, 1.25, (g, H) => { rect(g, 30, 40, 40, H - 60, '#6a4329', 3); rect(g, 18, H - 24, 64, 24, '#3b2a1d', 3); rect(g, 20, 30, 60, 14, '#3b2a1d', 3); circ(g, 50, 16, 16, BRASS, 3); line(g, 42, 60, 42, H - 34, 2, 'rgba(255,246,222,.25)'); }, { bw: 4 });
   const hatbox = () => cut(.5, .36, (g, H) => { rect(g, 6, 20, 88, H - 20, '#cdb892', 1.6); rect(g, 2, 8, 96, 16, '#8f3f26', 1.6); for (let x = 14; x < 92; x += 14) rect(g, x, 26, 6, H - 28, '#8f3f26', .6); g.beginPath(); g.moveTo(34, 8); g.quadraticCurveTo(50, -3, 66, 8); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); });
+  const moth = () => cut(.3, .22, (g, H) => {
+    poly(g, [[50, 30], [8, 6], [2, 44], [30, 52]], BONE, 2.4); poly(g, [[50, 30], [92, 6], [98, 44], [70, 52]], BONE, 2.4); poly(g, [[50, 40], [24, 54], [34, H - 4]], '#d6caa9', 2.2); poly(g, [[50, 40], [76, 54], [66, H - 4]], '#d6caa9', 2.2);
+    rect(g, 46, 22, 8, 40, '#3b2a1d', 1.6); circ(g, 22, 28, 6, RUST, 1.4); circ(g, 78, 28, 6, RUST, 1.4); line(g, 48, 22, 40, 8, 1.6); line(g, 52, 22, 60, 8, 1.6);
+  }, { bw: 4 });
+  const trapdoor = () => cut(1.0, 1.0, (g, H) => {
+    rect(g, 0, 0, 100, 100, '#3b2a1d', 1.6); rect(g, 7, 7, 86, 86, '#6a4329', 1.4); [28, 50, 72].forEach(x => line(g, x, 8, x, 92, 1, '#3b2a1d')); rect(g, 7, 20, 86, 6, '#6f4a2e', 1); rect(g, 7, 74, 86, 6, '#6f4a2e', 1); circ(g, 50, 50, 7, null, 2.4, BRASS);
+  }, { seed: 71 });
+  const ladder = () => cut(.55, 2.95, (g, H) => {
+    rect(g, 4, 0, 12, H, '#6a4329', 3); rect(g, 84, 0, 12, H, '#6a4329', 3); for (let y = 24; y < H - 10; y += 48) rect(g, 14, y, 72, 9, '#6f4a2e', 2.4);
+  }, { bw: 3.4, seed: 73 });
+  const sign = (text) => cut(.7, .2, (g, H) => {
+    rect(g, 0, 0, 100, H, BRASS, 1.4); rect(g, 3, 3, 94, H - 6, BONE, .8); g.fillStyle = INK; g.font = 'bold 9.5px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(text), 50, H / 2 + .5, 88);
+  }, { pad: 3, bw: 1.4 });
+  // v2.2: jars with a number on the label, the lump that is owed, vine pieces, a valve wheel, a pair of feet
+  const jar = (n) => cut(.2, .3, (g, H) => {
+    rect(g, 22, 0, 56, 14, BRASS, 3); poly(g, [[14, 16], [86, 16], [96, 34], [96, H - 2], [4, H - 2], [4, 34]], '#7f9440', 4); rect(g, 16, 58, 68, 56, BONE, 3);
+    g.fillStyle = INK; g.font = 'bold 52px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 50, 88);
+  }, { bw: 5, den: 700 });
+  const weight = (n) => cut(.34, .34, (g, H) => {
+    circ(g, 50, 14, 10, null, 5, BRASS); poly(g, [[30, 24], [70, 24], [94, H - 2], [6, H - 2]], '#3b2a1d', 3.4); g.fillStyle = BONE; g.font = 'bold 40px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 50, 66);
+  }, { bw: 4, den: 600 });
+  const sprig = (k) => cut(.5, .3, (g, H) => {
+    g.beginPath(); g.moveTo(50, H); g.quadraticCurveTo(k ? 62 : 38, H / 2, 50, 0); g.strokeStyle = '#5d6a30'; g.lineWidth = 6; g.stroke();
+    const leaf = (x, y, d) => { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + d * 24, y - 22, x + d * 44, y - 6); g.quadraticCurveTo(x + d * 22, y + 10, x, y); g.fillStyle = d > 0 ? '#7f9440' : '#6f7f3a'; g.fill(); g.strokeStyle = INK; g.lineWidth = 1.6; g.stroke(); };
+    leaf(k ? 56 : 44, 44, k ? 1 : -1); leaf(k ? 46 : 54, 20, k ? -1 : 1);
+  }, { bw: 3, pad: 4 });
+  const bud = (open) => cut(.44, .44, (g, H) => {
+    if (open) { for (let i = 0; i < 8; i++) { const a = i / 8 * 6.2832; poly(g, [[50, 50], [50 + Math.cos(a - .3) * 34, 50 + Math.sin(a - .3) * 34], [50 + Math.cos(a) * 48, 50 + Math.sin(a) * 48], [50 + Math.cos(a + .3) * 34, 50 + Math.sin(a + .3) * 34]], i % 2 ? '#8f3f26' : RUST, 1.6); } circ(g, 50, 50, 17, BRASS, 1.6); rect(g, 44, 46, 16, 5, INK, 0); circ(g, 42, 48.5, 6, null, 2.4, INK); }
+    else { poly(g, [[50, 16], [72, 44], [64, 80], [36, 80], [28, 44]], '#7f9440', 2); line(g, 50, 18, 50, 78, 1.4); line(g, 40, 34, 44, 78, 1, 'rgba(29,23,18,.5)'); line(g, 60, 34, 56, 78, 1, 'rgba(29,23,18,.5)'); }
+  }, { bw: 3 });
+  const pot = () => cut(.5, .4, (g, H) => { rect(g, 6, 0, 88, 16, '#7d3520', 2); poly(g, [[12, 16], [88, 16], [76, H - 1], [24, H - 1]], RUST, 2.2); line(g, 22, 34, 78, 34, 1.4, BONE); }, { bw: 3 });
+  const shears = () => cut(.4, .2, (g, H) => { line(g, 34, 14, 96, 32, 5, '#d6caa9'); line(g, 34, 36, 96, 18, 5, '#d6caa9'); circ(g, 18, 12, 11, null, 5, RUST); circ(g, 18, 38, 11, null, 5, RUST); circ(g, 44, 25, 3, INK, 0); }, { bw: 3 });
+  const valve = () => cut(.46, .46, (g, H) => {
+    circ(g, 50, 50, 42, null, 9, RUST); for (let i = 0; i < 4; i++) { const a = i / 4 * 3.1416; line(g, 50 - Math.cos(a) * 40, 50 - Math.sin(a) * 40, 50 + Math.cos(a) * 40, 50 + Math.sin(a) * 40, 6, RUST); } circ(g, 50, 50, 10, BRASS, 2); circ(g, 50, 12, 4, BONE, 1);
+  }, { bw: 3 });
+  const feet = () => cut(.5, .5, (g, H) => {
+    [[32, 1], [68, -1]].forEach(p => { g.save(); g.translate(p[0], 54); g.rotate(-.12 * p[1]); g.beginPath(); g.ellipse(0, 0, 12, 28, 0, 0, 6.2832); g.fillStyle = '#3b2a1d'; g.fill(); g.beginPath(); g.ellipse(0, -40, 10, 7, 0, 0, 6.2832); g.fill(); g.restore(); });
+  }, { border: false });
   const tenant = () => FIG === 'lodger' ? lodger() : tenantTorn();
 
   // Ledger glyph for the Approach rule: a shut eye, and a thing that has come closer. No words.
@@ -682,5 +720,5 @@ window.Art = (function () {
     g.beginPath(); g.moveTo(78, 30); g.lineTo(69, 30); g.moveTo(73, 26); g.lineTo(69, 30); g.lineTo(73, 34); g.stroke();
   }
 
-  return { setSkin(k, o) { o = o || {}; SK = k === 'calm' ? 'calm' : 'eerie'; FIG = o.fig || (SK === 'calm' ? 'lodger' : 'torn'); WR = o.wrong || (SK === 'calm' ? 'asleep' : 'holes'); OPEN = !!o.open; }, col: C, lodger, rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, noteCard, approachGlyph, bookshelf, dresser, sideboard, sofa, stool, plant, umbrellas, longClock, mirror, picture, stove, shelfJars, potRack, candles, vase, teaset, books, pigeonholes, trunk, boots, pendant, chandelier, cobweb, sack, crate, cat, noticeboard, telephone, radio, coatHooks, letters, bowl, bread, mop, cloche, plate, runner, board, tableSet, wardrobe, linen, dome, pear, bed, stairs, post, hatbox, glow, BONE, INK, RUST, GREEN };
+  return { setSkin(k, o) { o = o || {}; SK = k === 'calm' ? 'calm' : 'eerie'; FIG = o.fig || (SK === 'calm' ? 'lodger' : 'torn'); WR = o.wrong || (SK === 'calm' ? 'asleep' : 'holes'); OPEN = !!o.open; }, col: C, lodger, rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, noteCard, approachGlyph, bookshelf, dresser, sideboard, sofa, stool, plant, umbrellas, longClock, mirror, picture, stove, shelfJars, potRack, candles, vase, teaset, books, pigeonholes, trunk, boots, pendant, chandelier, cobweb, sack, crate, cat, noticeboard, telephone, radio, coatHooks, letters, bowl, bread, mop, cloche, plate, runner, board, tableSet, wardrobe, linen, dome, pear, bed, stairs, post, hatbox, moth, hatch: trapdoor, ladder, sign, jar, weight, sprig, bud, pot, shears, valve, feet, glow, BONE, INK, RUST, GREEN };
 })();
