@@ -2,7 +2,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: thirty rooms, six house rules. Current version: v2.6 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: thirty rooms, six house rules. Current version: v2.7 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -67,6 +67,10 @@ Four rooms slotted in among the others.
 - **Sloping Shelf** (day), a phone puzzle: a brass ball on a pivoted shelf with a cup in it. Lean the phone left or right and the shelf leans with it (or tap an end of the shelf to press it down a notch). The ball only drops into the cup if it arrives slowly. Nothing happens here in the dark.
 - **Spare doors**: two new things behind them (the cat; somebody's coats and boots), spare doors in the Conservatory, Bridge, Long View, Gate Room and Sloping Shelf, and three more moths (sixteen in all).
 - **The Passage** has six more possible changes (eighteen in all).
+
+## Room chooser (v2.7)
+
+The pause menu has "Go to a room": a list of all thirty rooms, each with a Go button, so any room can be played without walking the whole shift. Every room is open while the game is being built; before release this should only list rooms already reached.
 
 ## The House's voice
 

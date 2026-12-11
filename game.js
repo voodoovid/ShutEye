@@ -4,7 +4,7 @@
   const T = THREE, A = window.Art, $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const now = () => performance.now() / 1000;
-  const VERSION = 'v2.6';   // shown in the game; bump on every release
+  const VERSION = 'v2.7';   // shown in the game; bump on every release
   const TOUCH = window.matchMedia && matchMedia('(pointer:coarse)').matches;
 
   // ------------------------------------------------------------------ state
@@ -2147,6 +2147,13 @@
     Upd.onReady = () => syncUpdate();
     $('optUpdate').addEventListener('click', () => Upd.apply());
   }
+  const ROOM_NAMES = ['Front Desk', 'Kitchen', 'Parlour', 'Dining Room', 'Long Hall', 'Landing', 'Linen Room', 'Room Nine', 'Stairwell', 'Attic', 'Box Room', 'Lamp Room', 'Pantry', 'Gate Room', 'Music Room', 'Sloping Shelf', 'Gallery', 'Conservatory', 'Turning Room', 'The Passage', 'Twelve Doors', 'Night Nursery', 'Boiler Room', 'Lift', 'Dark Room', 'Place Settings', 'The Long View', 'Bridge', 'Twin Room', 'Ledger Room'];
+  $('optRooms').addEventListener('click', () => {
+    const L = $('roomList'); L.textContent = '';
+    ROOMS.forEach((f, i) => { const d = document.createElement('div'); d.className = 'row'; const sp = document.createElement('span'); sp.textContent = (i + 1) + '. ' + (ROOM_NAMES[i] || 'Room') + ' '; const sm = document.createElement('small'); sm.style.opacity = .7; sm.textContent = '(' + PHASES[i] + ')'; sp.appendChild(sm);
+      const b = document.createElement('button'); b.textContent = i === G.ix ? 'Here' : 'Go'; b.addEventListener('click', () => { overlay('rooms', false); G.loop = null; G.seat = null; G.mode = 'moving'; hint(''); forceDark(1.6, () => { loadRoom(i); save(); }); }); d.appendChild(sp); d.appendChild(b); L.appendChild(d); });
+    overlay('menu', false); overlay('rooms', true); const here = L.children[G.ix]; if (here) here.scrollIntoView({ block: 'center' });
+  });
   $('optRoom').addEventListener('click', () => { overlay('menu', false); G.mode = 'moving'; forceDark(1.6, () => loadRoom(G.ix)); });
   function newNight() { G.wrong = G.ledger = G.blinks = G.caught = 0; G.elapsed = 0; G.ledgerSeen = false; G.heard = []; $('btnLedger').classList.remove('new'); }
   $('optNight').addEventListener('click', () => { overlay('menu', false); newNight(); G.mode = 'moving'; forceDark(1.6, () => loadRoom(0)); });
