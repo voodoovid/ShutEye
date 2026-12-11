@@ -2,7 +2,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: thirty-three rooms, six house rules. Current version: v3.0 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: thirty-five rooms, six house rules. Current version: v3.1 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -85,6 +85,11 @@ Every room states its aim in plain words about a second after you enter (the hin
 - **Clock Shop** (day), Duration: three clocks that run only while your eyes are shut, gaining one, two and three hours a beat. Touch a clock to stop or start it. All three at twelve when your eyes open unlocks the door.
 - **Portrait Room** (night): six portraits; one changes on every blink. Touch the one that changed before blinking again, three times. A miss or a wrong touch brings the Tenant a step nearer.
 - **Looking-Glass Room** (dawn): the far wall is glass with the same room reversed beyond it. The key is only on that side, and you are not in the glass. Look at the key last and blink, and it is fetched through.
+
+## A safe and a long gallery (v3.1)
+
+- **Safe Room** (day): the door's bolt is in a safe. The House tells you the three numbers in the dark, one per blink, in order, round and round. Touch the dial's left or right side to turn it, the middle to set a number. A wrong number starts the combination again. The combination is different every visit.
+- **Long Gallery** (night): three figures stand between you and a door on a time lock that opens after five blinks. A figure in view when your eyes shut stays put; one that is not comes 1.3 m nearer. On a narrow phone screen all three only fit in view from the back of the room.
 
 ## The House's voice
 

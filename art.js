@@ -708,6 +708,11 @@ window.Art = (function () {
   const feet = () => cut(.5, .5, (g, H) => {
     [[32, 1], [68, -1]].forEach(p => { g.save(); g.translate(p[0], 54); g.rotate(-.12 * p[1]); g.beginPath(); g.ellipse(0, 0, 12, 28, 0, 0, 6.2832); g.fillStyle = '#3b2a1d'; g.fill(); g.beginPath(); g.ellipse(0, -40, 10, 7, 0, 0, 6.2832); g.fill(); g.restore(); });
   }, { border: false });
+  const dial = () => cut(.6, .6, (g, H) => {
+    circ(g, 50, 50, 48, '#3b2a1d', 2); circ(g, 50, 50, 40, BONE, 1.4); g.fillStyle = INK; g.font = 'bold 13px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let k = 0; k < 10; k++) { const a = -1.5708 + k / 10 * 6.2832; g.fillText(String(k), 50 + Math.cos(a) * 31, 50 + Math.sin(a) * 31 + .5); line(g, 50 + Math.cos(a + .314) * 36, 50 + Math.sin(a + .314) * 36, 50 + Math.cos(a + .314) * 40, 50 + Math.sin(a + .314) * 40, 1); }
+    circ(g, 50, 50, 15, BRASS, 1.6); circ(g, 50, 50, 5, '#3b2a1d', 0);
+  }, { bw: 3, den: 520 });
   const tenant = () => FIG === 'lodger' ? lodger() : tenantTorn();
 
   // Ledger glyph for the Approach rule: a shut eye, and a thing that has come closer. No words.
@@ -720,5 +725,5 @@ window.Art = (function () {
     g.beginPath(); g.moveTo(78, 30); g.lineTo(69, 30); g.moveTo(73, 26); g.lineTo(69, 30); g.lineTo(73, 34); g.stroke();
   }
 
-  return { setSkin(k, o) { o = o || {}; SK = k === 'calm' ? 'calm' : 'eerie'; FIG = o.fig || (SK === 'calm' ? 'lodger' : 'torn'); WR = o.wrong || (SK === 'calm' ? 'asleep' : 'holes'); OPEN = !!o.open; }, col: C, lodger, rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, noteCard, approachGlyph, bookshelf, dresser, sideboard, sofa, stool, plant, umbrellas, longClock, mirror, picture, stove, shelfJars, potRack, candles, vase, teaset, books, pigeonholes, trunk, boots, pendant, chandelier, cobweb, sack, crate, cat, noticeboard, telephone, radio, coatHooks, letters, bowl, bread, mop, cloche, plate, runner, board, tableSet, wardrobe, linen, dome, pear, bed, stairs, post, hatbox, moth, hatch: trapdoor, ladder, sign, jar, weight, sprig, bud, pot, shears, valve, feet, glow, BONE, INK, RUST, GREEN };
+  return { setSkin(k, o) { o = o || {}; SK = k === 'calm' ? 'calm' : 'eerie'; FIG = o.fig || (SK === 'calm' ? 'lodger' : 'torn'); WR = o.wrong || (SK === 'calm' ? 'asleep' : 'holes'); OPEN = !!o.open; }, col: C, lodger, rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, noteCard, approachGlyph, bookshelf, dresser, sideboard, sofa, stool, plant, umbrellas, longClock, mirror, picture, stove, shelfJars, potRack, candles, vase, teaset, books, pigeonholes, trunk, boots, pendant, chandelier, cobweb, sack, crate, cat, noticeboard, telephone, radio, coatHooks, letters, bowl, bread, mop, cloche, plate, runner, board, tableSet, wardrobe, linen, dome, pear, bed, stairs, post, hatbox, moth, hatch: trapdoor, ladder, sign, jar, weight, sprig, bud, pot, shears, valve, feet, dial, glow, BONE, INK, RUST, GREEN };
 })();
