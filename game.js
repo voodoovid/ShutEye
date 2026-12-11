@@ -4,7 +4,7 @@
   const T = THREE, A = window.Art, $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const now = () => performance.now() / 1000;
-  const VERSION = 'v2.3';   // shown in the game; bump on every release
+  const VERSION = 'v2.4';   // shown in the game; bump on every release
   const TOUCH = window.matchMedia && matchMedia('(pointer:coarse)').matches;
 
   // ------------------------------------------------------------------ state
@@ -12,7 +12,7 @@
     yaw: 0, pitch: 0, x: 0, z: 0, walk: null, pending: null, bob: 0, stepAcc: 0, last: null, gaze: null, gazeT: 0,
     opts: { sound: true, sub: true, voice: 'airy', gentle: false }, sensor: false, heard: [], moths: {} };
   // One shift, three phases: day (calm), night (eerie), dawn (calm again, but not quite right). One entry per room.
-  const PHASES = ['day', 'day', 'night', 'night', 'dawn', 'day', 'day', 'night', 'night', 'night', 'dawn', 'day', 'day', 'day', 'day', 'day', 'day', 'night', 'night', 'night', 'night', 'night', 'dawn', 'dawn', 'dawn'];   // ground floor, then upstairs
+  const PHASES = ['day', 'day', 'night', 'night', 'dawn', 'day', 'day', 'night', 'night', 'night', 'dawn', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'night', 'night', 'night', 'night', 'night', 'dawn', 'dawn', 'dawn'];   // ground floor, then upstairs
   const phase = () => PHASES[G.ix] || 'day';
   const gentle = () => !!G.opts.gentle;                                   // the Gentle setting softens the frights
   const light = () => phase() !== 'night';                                // daylight look and sound
@@ -165,6 +165,7 @@
       done() { tone({ t: .25, f: 1318.5, dur: .5, gain: .05, att: .01 }); tone({ t: .37, f: 987.8, dur: .7, gain: .04, att: .01 }); },
       swap(a, b) { nz({ dur: .5, f0: 700, f1: 2600, q: .9, gain: .3, pan: a, rough: 20 }); nz({ t: .12, dur: .5, f0: 2600, f1: 700, q: .9, gain: .3, pan: b, rough: 20 }); tone({ t: .5, f: 880, dur: .5, gain: .05 }); },
       // the lock that is a clock, heard in the dark: loud enough to count under the House's talk
+      bell(f) { tone({ f, dur: 1.1, gain: .34, att: .003 }); tone({ f: f * 2.76, dur: .5, gain: .08, att: .002 }); },
       knock(f) { tone({ type: 'triangle', f, f1: f * .82, dur: .22, gain: .6, att: .002 }); nz({ dur: .05, type: 'lowpass', f0: f * 1.5, gain: .45 }); },
       tock() { tone({ f: 620, f1: 480, dur: .12, gain: .55, att: .002 }); nz({ dur: .04, type: 'highpass', f0: 2400, gain: .4 }); },
       foot(pan, d) { const g = near(d); nz({ t: .35, dur: .16, type: 'lowpass', f0: 240, gain: g * .5, pan }); nz({ t: .42, dur: .3, f0: 1400, q: 2, gain: g * .12, pan, rough: 10 }); },
@@ -455,7 +456,7 @@
     if (what === 'moth') return G.moths[id] ? null : put('moth', 1, 1.15);
     return null;
   }
-  const MOTHS = ['desk', 'parlour', 'dining', 'linen', 'stairs', 'attic', 'box', 'lamps', 'twelve', 'drawers', 'scales', 'boiler'];
+  const MOTHS = ['desk', 'parlour', 'dining', 'linen', 'stairs', 'attic', 'box', 'lamps', 'twelve', 'drawers', 'scales', 'boiler', 'music'];
   const mothCount = () => MOTHS.filter(k => G.moths[k]).length;
   function takeMoth(id, mesh) { G.moths[id] = 1; mesh.visible = false; save(); Snd.ping(); buzz(20); caption('A paper moth. It folds itself into your pocket. ' + mothCount() + ' of ' + MOTHS.length + '.', 4500); }
   const SECRET_SAY = { moth: 'You opened one of my spare doors. Nobody opens those. Put that back.', tenant: 'That cupboard was occupied. Do knock.', bricks: 'Bricks. I keep meaning to finish that one.', mirror: 'That one only has you in it.' };
@@ -1625,7 +1626,49 @@
     return R;
   }
 
-  const ROOMS = [roomDesk, roomKitchen, roomParlour, roomDining, roomHall, roomLanding, roomLinen, roomNine, roomStairs, roomAttic, roomBox, roomLamps, roomScales, roomGallery, roomGarden, roomTurn, roomLoop, roomTwelve, roomDrawers, roomBoiler, roomLift, roomSettings, roomView, roomTwin, roomLedger];
+  // Room: the music room (day). The House plays a few bells in the dark. Play them back in the same order with your eyes open.
+  // Three tunes: three notes, four, then five. A wrong bell, and the House plays the tune again at the next blink.
+  function roomMusic() {
+    const R = newRoom('music'), g = R.group, W = walls(g, -3, 3, -3.6, 3.5); R.beat = .75; R.quietBeat = true; R.noCreep = true;
+    shell(g, -3, 3, -3.6, 3.5, Tex.wall2);
+    W.w(art('windowMoon'), -1.4, .95); W.w(art('bookshelf', 2), 1.4, 0); W.e(art('musicTable'), 1.2, 0); W.e(art('windowMoon'), -1.2, .95); odd(R, W.n(art('picture', 3), -2.0, 1.7), { flip: true }); odd(R, W.s(art('picture', 5), -1.2, 1.5), { flip: true }); W.s(art('coatHooks'), 1.4, 1.0);
+    deco(g, art('armchair'), -2.2, 0, 2.6, .8, true); deco(g, art('plant'), 2.65, 0, 3.1, -.5); deco(g, art('radio'), -2.5, .0, -3.0, .4, true); lay(g, art('rug'), 0, .008, .6, 0); pendant(g, 0, .2);
+    odd(R, deco(g, art('cat'), 0, 0, 0, 0, true), { roam: true, spots: [[-2.2, .42, 2.6, .8], [2.3, 0, 1.6, -.8], [-2.4, 0, -1.4, .6]] });
+    secret(R, odd(R, W.w(art('door', 6), 2.9, 0), { off: true }), 'moth', 'music');
+    lights(g, { spot: [.4, 2.95, 1.8, 0, 0, -1.2, 1.2, 1.1], points: [[0, 2.0, -2.0, 0xf1b765, .9, 7]], amb: .56 });
+    R.walk = [{ x0: -2.7, x1: 2.7, z0: -3.2, z1: 3.1 }]; R.start = { x: 0, z: 1.6, yaw: 0 }; R.fog = [8, 26];
+    const TX = 0, TZ = -1.9, XS = [-.66, -.22, .22, .66], F = [392, 494, 587, 784], WHICH = ['far left', 'left', 'right', 'far right'], LEN = [3, 4, 5];
+    table(g, TX, TZ, 1.9, .6, .95); blocker(R, -.6, TZ, .45); blocker(R, 0, TZ, .45); blocker(R, .6, TZ, .45);
+    let round = 0, seq = [], at = 0, heard = false;
+    const newSeq = () => { seq = []; for (let i = 0; i < LEN[round]; i++) { let n; do { n = Math.random() * 4 | 0; } while (i && n === seq[i - 1]); seq.push(n); } at = 0; heard = false; };
+    const bells = XS.map((x, i) => { const m = cutMesh(art('bell')); m.position.y = .985; m.scale.set(1.3 + i * -.12, 1.3 + i * -.12, 1); const t = thing(R, { id: 'bell' + i, node: m, x: TX + x, z: TZ + .05, fixed: true, solid: false, hang: true, lookable: false, reach: 2.0, m, hop: 0, far: 'Four brass bells, big to small.',
+      use() {
+        Snd.bell(F[i]); t.hop = 1; buzz(10); if (R.open) return;
+        if (!heard) { caption('A bell. The House has not played you anything yet. Rest your eyes and listen.', 3800); return; }
+        if (i !== seq[at]) { at = 0; heard = false; R.wrongs = (R.wrongs || 0) + 1; caption('Not that one. The House will play it again when you rest your eyes.', 4000); return; }
+        at++; if (at < seq.length) return;
+        round++; if (round >= LEN.length) { R.open = true; setTimeout(() => { Snd.latch(true); Snd.ping(); caption('That was the tune. The lock lets go.', 4000); }, 500); return; }
+        R.rounds = round; newSeq(); caption('That was it. ' + round + ' of three. The next one is longer. Rest your eyes.', 4200);
+      } }); return t; });
+    thing(R, { id: 'door', node: standing(art('door', 26), 0), x: -1.9, z: -3.15, r: .4, reach: 1.8, solid: false, lookable: false,
+      use() { if (!R.open) { Snd.rattle(); caption('Locked. It wants to hear three tunes played back.', 4000); return; } Snd.creak(); nextRoom(); } });
+    R.onBeat = n => { if (R.open || n > seq.length) return; const i = seq[n - 1]; Snd.bell(F[i]); bells[i].hop = 1; if (n === seq.length) heard = true; if (!G.opts.sound) { $('sub').textContent = 'bell ' + n + ': ' + WHICH[i]; $('sub').classList.add('on'); } };
+    R.onShut = () => { at = 0; };
+    R.tick = () => bells.forEach(t => { t.hop *= .88; t.m.position.y = .985 + t.hop * .08; });
+    R.debug = () => seq.slice(); newSeq();
+    R.line = () => {
+      const s = R.said;
+      if (!s.a) return ['a', 'The music room. I shall play you something on the bells. Keep your eyes shut until I have finished. Then play it back to me.'];
+      if (R.open && !s.w) return ['w', 'Lovely. Nobody has played with me in years. The last one had no ear at all.'];
+      if (R.wrongs && !s.x) return ['x', 'No, no. Listen again. The big bell is the low one.'];
+      if (R.rounds && !s.r) return ['r', 'Good. Again. A longer one.'];
+      if (R.n >= 3 && !heard && !R.rounds && !s.h) return ['h', 'You opened your eyes before I had finished. Wait for the last bell.'];
+      return null;
+    };
+    return R;
+  }
+
+  const ROOMS = [roomDesk, roomKitchen, roomParlour, roomDining, roomHall, roomLanding, roomLinen, roomNine, roomStairs, roomAttic, roomBox, roomLamps, roomScales, roomMusic, roomGallery, roomGarden, roomTurn, roomLoop, roomTwelve, roomDrawers, roomBoiler, roomLift, roomSettings, roomView, roomTwin, roomLedger];
 
   function loadRoom(ix) {
     if (room) scene.remove(room.group);
@@ -1641,7 +1684,7 @@
     'Ground floor, walked. The guest rooms are upstairs. Do try to look at everything.', 'Keep them shut while I fold the next room. The linen room. I get muddled in there.',
     'Keep them shut. You have been at it all day. It has got dark again. Room Nine has a guest.', 'Keep them shut. The stairwell next. Hold on to something.',
     'Keep them shut. Up we go. The attic keeps its own time.', 'Keep them shut. Nearly morning. One more room. I have mixed it up a little.',
-    'First floor, walked. Keep them shut. There are more rooms than there were. I have been busy.', 'Keep them shut. The pantry next. I am owed something in there.', 'Keep them shut. The gallery next. Do not touch anything. Well. Touch everything.', 'Keep them shut. You have earned a sit down. The conservatory. Nothing in it bites.', 'Keep them shut. I shall turn the next room for you. Several times.', 'Keep them shut. A passage next. Do pay attention in it.', 'Keep them shut. You have a good eye. It has got dark again. Mind the doors.',
+    'First floor, walked. Keep them shut. There are more rooms than there were. I have been busy.', 'Keep them shut. The pantry next. I am owed something in there.', 'Keep them shut. The music room. I have been practising.', 'Keep them shut. The gallery next. Do not touch anything. Well. Touch everything.', 'Keep them shut. You have earned a sit down. The conservatory. Nothing in it bites.', 'Keep them shut. I shall turn the next room for you. Several times.', 'Keep them shut. A passage next. Do pay attention in it.', 'Keep them shut. You have a good eye. It has got dark again. Mind the doors.',
     'Keep them shut, and climb. The night nursery. Somebody is asleep in it. Use your ears.', 'Keep them shut. Down to the boiler. Mind your hands. It is hot, and it has company.', 'Keep them shut. We shall take the lift. It is shy. It only runs in the dark.', 'Keep them shut. Dinner is served again. You are on the wrong side of it.', 'Keep them shut. It is nearly morning. I was cleaning a door, and it came apart.', 'Keep them shut. One more before the ledger. I made it twice, to be sure.', 'Keep them shut. Last of all, the ledger room. Bring a pen.'];
   function nextRoom() { G.loop = null; G.mode = 'moving'; hint(''); forceDark(9, () => { loadRoom(G.ix + 1); Snd.box(.035, G.ix === ROOMS.length - 1 ? 6 : -1); }, BETWEEN[G.ix]); }
   function finish() {
@@ -1697,7 +1740,7 @@
       if (ts > B.snipAt) { B.snipAt += (room.birdPan == null ? 5 : 2.5) + Math.random() * (room.birdPan == null ? 8 : 3); Snd.snip(room.birdPan); }
       if (room.dark) room.dark(ts);
       if (room.pour && G.mode === 'play' && B.stepped) pourUpdate(ts);
-      if (room.beat && G.mode === 'play' && B.stepped && ts > B.beatAt) { B.beatAt += room.beat; B.beats++; Snd.tock(); room.onBeat(B.beats); }
+      if (room.beat && G.mode === 'play' && B.stepped && ts > B.beatAt) { B.beatAt += room.beat; B.beats++; if (!room.quietBeat) Snd.tock(); room.onBeat(B.beats); }
       if (ts > 1.0 && !want) { B.phase = 'opening'; B.t = 0; onOpen(ts); }
     } else if (B.phase === 'opening') { if (B.t > .26) B.phase = 'open'; }
   }
