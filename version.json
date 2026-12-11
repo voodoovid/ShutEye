@@ -1,10 +1,10 @@
 {
-  "version": "51e080bacada",
-  "built": "2026-12-11T16:58:27Z",
+  "version": "f03987575882",
+  "built": "2026-12-11T17:16:56Z",
   "files": {
     "index.html": "2fbff8cc4662dc18ff72752de96cc0a817a24610b74980924d8318a8792cd526",
     "update.js": "02016b67cc28d7fadc8306c911d3e634127667062108cd6929c68efd0b04873e",
-    "game.js": "dd845b857874e3cd24248c170bab2e9d043280b37d3d5f92ee1aed912558fa3e",
+    "game.js": "6c372bdf412845b49d3dc2ae18d590f9a644078468e42f7a7c7def7db5cfdf5d",
     "art.js": "a61e6ca474538a1e629b02ce6d0d5eb4d2c70dc48a275e6e30da7a9b9caa5d8d",
     "three.min.js": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2",
     "manifest.webmanifest": "d34f0aa0e96144f11984898512ea408721233bb70b650b726ea0793e3ebab8a0",

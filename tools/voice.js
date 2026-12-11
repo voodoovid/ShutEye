@@ -10,13 +10,12 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto'), cp
 const root = path.join(__dirname, '..'), src = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
 // The voice: Piper (neural), the VCTK British set, speaker p254: a deep southern English man (about 80 Hz), licensed CC BY 4.0, so it can ship in a paid game.
 // Get the model once (not kept in the repo, 77 MB):  https://huggingface.co/rhasspy/piper-voices  en/en_GB/vctk/medium/en_GB-vctk-medium.onnx and .onnx.json into tools/models/
-// and  pip install piper-tts.  VOICE=flite node tools/voice.js  brings back the v1.8 synthetic voice (needs ffmpeg with libflite).
+// and  pip install piper-tts.
 const MODEL = process.env.PIPER_MODEL || path.join(__dirname, 'models', 'en_GB-vctk-medium.onnx'), SPEAKER = process.env.PIPER_SPEAKER || '76', SLOW = '1.18';
-const FLITE = process.env.VOICE === 'flite';
 const ROOM = 'aecho=0.85:0.5:55|110|190:0.28|0.2|0.12', LOUD = 'acompressor=threshold=-22dB:ratio=5:attack=5:release=120:makeup=6,loudnorm=I=-12:TP=-1.5:LRA=7,alimiter=limit=0.89';
 // gravel: a fast flutter (roughness) and soft clipping (grit) on top of the natural voice. GRAVEL=0 leaves it clean, GRAVEL=2 is heavier and a little lower.
 const GRAVEL = { 0: 'highpass=f=60,equalizer=f=160:t=q:w=1:g=2', 1: 'highpass=f=60,tremolo=f=37:d=0.35,volume=9dB,asoftclip=type=tanh,equalizer=f=160:t=q:w=1:g=3,equalizer=f=2600:t=q:w=1.2:g=2,lowpass=f=7000', 2: 'rubberband=pitch=0.92,highpass=f=55,tremolo=f=31:d=0.6,volume=15dB,asoftclip=type=tanh,equalizer=f=150:t=q:w=1:g=4,equalizer=f=2600:t=q:w=1.2:g=3,lowpass=f=6000' }[process.env.GRAVEL || 1];
-const CHAIN = FLITE ? 'asetrate=16000*0.9,aresample=22050,highpass=f=70,equalizer=f=180:t=q:w=1:g=3,equalizer=f=3200:t=q:w=1.5:g=-3,' + ROOM + ',' + LOUD : GRAVEL + ',' + ROOM + ',' + LOUD;
+const CHAIN = GRAVEL + ',' + ROOM + ',' + LOUD;
 const RATE = 22050, GAP = .3;
 
 const LIT = /'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"/g;
@@ -52,8 +51,7 @@ const outDir = path.join(root, 'voice'); fs.mkdirSync(outDir, { recursive: true 
 fs.readdirSync(outDir).forEach(f => fs.unlinkSync(path.join(outDir, f)));
 const index = { files: {}, lines: {} }; let n = 0, total = 0;
 const clean = t => t.replace(/’/g, "'"), all = [].concat(...Object.values(groups)), rawOf = t => path.join(tmp, 'raw' + all.indexOf(t) + '.wav');
-if (FLITE) all.forEach(t => { const txt = path.join(tmp, 'l.txt'); fs.writeFileSync(txt, clean(t) + '\n'); ff(['-f', 'lavfi', '-i', 'flite=textfile=' + txt + ':voice=awb', rawOf(t)]); });
-else { const jobs = path.join(tmp, 'jobs.json'); fs.writeFileSync(jobs, JSON.stringify(all.map(t => [clean(t), rawOf(t)]))); cp.execFileSync('python3', [path.join(__dirname, 'piper_batch.py'), MODEL, SPEAKER, SLOW, jobs], { stdio: 'inherit' }); }
+{ const jobs = path.join(tmp, 'jobs.json'); fs.writeFileSync(jobs, JSON.stringify(all.map(t => [clean(t), rawOf(t)]))); cp.execFileSync('python3', [path.join(__dirname, 'piper_batch.py'), MODEL, SPEAKER, SLOW, jobs], { stdio: 'inherit' }); }
 for (const g of Object.keys(groups)) {
   const parts = []; let at = 0;
   groups[g].forEach(text => {
