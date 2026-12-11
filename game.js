@@ -4,7 +4,7 @@
   const T = THREE, A = window.Art, $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const now = () => performance.now() / 1000;
-  const VERSION = 'v2.7';   // shown in the game; bump on every release
+  const VERSION = 'v2.8';   // shown in the game; bump on every release
   const TOUCH = window.matchMedia && matchMedia('(pointer:coarse)').matches;
 
   // ------------------------------------------------------------------ state
@@ -416,14 +416,14 @@
     const L = R.things.filter(t => t.loose && !t.gone), Bx = R.pourBox; let far = 0;
     L.sort((a, b) => (b.x * dx + b.z * dz) - (a.x * dx + a.z * dz));   // the ones furthest downhill go first
     L.forEach(t => {
-      let d = 0;
+      let d = 0; const ox = t.x, oz = t.z;
       for (; d < 14; d += .05) {
         const nx = t.x + dx * .05, nz = t.z + dz * .05;
         if (nx < Bx.x0 + t.r || nx > Bx.x1 - t.r || nz < Bx.z0 + t.r || nz > Bx.z1 - t.r) break;
         if (R.things.some(o => o !== t && o.solid && !o.gone && !o.hang && Math.hypot(nx - o.x, nz - o.z) < t.r + o.r)) break;
         t.x = nx; t.z = nz;
       }
-      if (d > .1) { t.node.position.x = t.x; t.node.position.z = t.z; t.moved++; far = Math.max(far, d); }
+      if (d > .1) { t.node.position.x = t.x; t.node.position.z = t.z; t.moved++; far = Math.max(far, d); if (t.solid !== false) trail(R, ox, oz, t.x, t.z); }
     });
     return far;
   }
@@ -434,14 +434,24 @@
       // which edge of the face-down phone is low, as the player sees it: left and right are mirrored once it is turned over
       const b = G.beta * RAD, g = G.gamma * RAD; dx = -Math.cos(b) * Math.sin(g); dy = -Math.sin(b);
       const m = Math.hypot(dx, dy); if (m < .2) { if (m < .12) B.pourKey = B.cand = ''; return; }
+    } else if (!src.face && G.sensor && G.beta != null && !G.opts.noTilt && B.lean0 && ts > .5) {
+      // eyes held shut with the button, phone upright: how far it has been leaned since the eyes shut. Worked out from where gravity sits
+      // in the plane of the screen, so it reads the same whichever way the screen has turned, and a small lean is enough.
+      const l = leanNow(); let dr = l.roll - B.lean0.roll, dp = l.pitch - B.lean0.pitch; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); dp = Math.atan2(Math.sin(dp), Math.cos(dp));
+      dx = dr / (11 * RAD); dy = dp / (15 * RAD);
+      const m = Math.hypot(dx, dy); if (m < 1) { if (m < .55) B.pourKey = B.cand = ''; return; }
     } else return;
     const sy = Math.sin(G.yaw), cy = Math.cos(G.yaw), wx = -sy * dy + cy * dx, wz = -cy * dy - sy * dx;
     const ax = Math.abs(wx) > Math.abs(wz) ? { x: Math.sign(wx), z: 0 } : { x: 0, z: Math.sign(wz) }, key = ax.x + ',' + ax.z;
     if (!one) { if (key === B.pourKey) return; if (key !== B.cand) { B.cand = key; B.candT = now(); return; } if (now() - B.candT < .4) return; B.pourKey = key; }   // a lean has to be held a moment to count
     const far = pour(room, ax.x, ax.z); Snd.lean(clamp(dx * 3, -1, 1), far); buzz(far ? [30, 60, 30] : 10);
+    const way = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'to your right' : 'to your left') : (dy > 0 ? 'away from you' : 'towards you');
+    B.pourSaid = 'You tipped the room ' + way + '. ' + (far ? 'What was loose slid that way. The marks on the floor show where.' : 'Nothing slid: everything loose was already up against something.'); tip('The room tips ' + way + '.' + (far ? ' Something heavy slides.' : ' Nothing moves.'));
     room.pours = (room.pours || 0) + 1; if (far) room.slid = (room.slid || 0) + 1;
   }
-  const pourHow = () => !TOUCH ? 'Hold Space and press an arrow key: the room pours that way.' : G.sensor && !G.opts.noTilt ? 'Face-down, prop one edge of the phone up: the room pours to the low side. Or hold the eye and slide that finger.' : 'Hold the eye and slide that finger: the room pours that way.';
+  const pourHow = () => !TOUCH ? 'Hold Space and press an arrow key: the room tips that way.' : (G.sensor && !G.opts.noTilt ? 'Hold the eye button down and lean the phone a little left, right, away or towards you: the room tips that way. Sliding that finger works too.' : 'Hold the eye button down and slide that finger left, right, up or down: the room tips that way.');
+  function leanNow() { const b = G.beta * RAD, g = G.gamma * RAD, gx = Math.cos(b) * Math.sin(g), gy = Math.sin(b), gz = Math.cos(b) * Math.cos(g); return { roll: Math.atan2(gx, gy), pitch: Math.atan2(gz, gy) }; }
+  function tip(text) { const e = $('tip'); if (!text) { e.classList.remove('on'); return; } e.textContent = text; e.classList.add('on'); }
 
   // ------------------------------------------------------------------ spare doors, and what is behind them
   // A door painted on a wall can be opened where it stands: the leaf folds aside and there is a shallow cupboard behind it.
@@ -949,16 +959,16 @@
       latched: 'Latched. The wire runs to a loose board by the wall, next to the post.',
       sayMe: 'The board dips. The latch lifts. Step off, and it drops.', sayIt: 'The board dips under the trunk. Across the room, the latch lifts.', sayOff: 'The latch drops.', tooLight: 'Too light. The board does not notice a hatbox.' });
     R.onStep = (t, moved) => { if ((t === trunk || t === box) && !moved) R.strained = true; };
-    R.onOpen = () => { if (!R.told) { R.told = true; hint(pourHow(), 11000); } };
+    R.tick = () => { if (!R.told && G.mode === 'play' && B.phase === 'open') { R.told = true; hint('Slide the trunk onto the loose board by the far wall. ' + pourHow(), 16000); } };
     R.line = () => {
       const s = R.said;
-      if (!s.a) return ['a', 'The stairwell. Mind your footing. While your eyes are shut, this part of me leans whichever way you lean.'];
+      if (!s.a) return ['a', 'The stairwell. While your eyes are shut, this part of me leans whichever way you tip it, and whatever is loose slides. The trunk wants to be on the loose board, by the door.'];
       if (R.itOn && !s.w) return ['w', 'The trunk is on the board. I did not think you had it in you.'];
       if (R.slid && !s.p) return ['p', 'Hear that? Everything loose went to the low side. I do love a good lean.'];
       if (R.strained && !s.k) return ['k', 'Looking will not fetch it. It is far too heavy to come when called. It only slides.'];
       if (R.n >= 2 && !R.pours && !s.t) return ['t', 'Tip me. Go on. Any way you like. Nothing in here is nailed down, except the posts.'];
       if (R.slid >= 2 && !R.wasOn && !s.l) return ['l', 'Pour it all at the door. Trust me. Everything ends up at the door in the end.'];
-      if (R.slid >= 5 && !R.wasOn && !s.h) return ['h', 'A trunk slides until something stops it. The post by the board would stop it. If the trunk came along the wall.'];
+      if (R.slid >= 5 && !R.wasOn && !s.h) return ['h', 'A trunk slides until something stops it. Face the door. Tip me right, then away from you, then left. The post by the board will stop it.'];
       if (R.fidgets >= 4 && !s.f) return ['f', 'The stairs go up. They have always gone up. Do not count them.'];
       return null;
     };
@@ -1885,7 +1895,7 @@
     const n = now(), forced = n < B.forced, want = wantShut() || forced;
     B.t += dt;
     if (B.phase === 'open') {
-      if (want) { B.phase = 'closing'; B.t = 0; replay(''); B.target = forced ? null : G.last; if (forced) G.swA = G.swB = null; P.sx = P.sy = P.ax = P.ay = 0; document.body.classList.add('shut'); Snd.dark(true); hint(''); G.walk = null; }
+      if (want) { B.phase = 'closing'; B.t = 0; replay(''); B.target = forced ? null : G.last; if (forced) G.swA = G.swB = null; P.sx = P.sy = P.ax = P.ay = 0; B.pourSaid = ''; B.lean0 = G.sensor && G.beta != null ? leanNow() : null; if (room.pour && !forced) tip(src.face ? 'Lift one edge of the phone: the room tips to the low side.' : !TOUCH ? 'Press an arrow key: the room tips that way.' : B.lean0 && !G.opts.noTilt ? 'Keep holding the eye, and lean the phone a little: left, right, away from you or towards you. The room tips that way. (Sliding your finger works too.)' : 'Keep holding, and slide your finger left, right, up or down: the room tips that way.'); document.body.classList.add('shut'); Snd.dark(true); hint(''); G.walk = null; }
     } else if (B.phase === 'closing') {
       if (B.t > .19) {
         B.phase = 'shut'; B.shutT = n; B.stepped = B.spoke = false; B.creepAt = 7; B.caught = false; B.lineId = null; B.heard = null; B.moved = 0; B.snipAt = room.birdPan == null ? 4 + Math.random() * 6 : 1.2; room.breathAt = 1.8; B.pourKey = B.cand = ''; B.beats = 0; B.beatAt = room.beat || 0; if (room.onShut && !B.onDark) room.onShut();
@@ -1908,7 +1918,7 @@
       if (room.pour && G.mode === 'play' && B.stepped) pourUpdate(ts);
       if (room.beat && G.mode === 'play' && B.stepped && ts > B.beatAt) { B.beatAt += room.beat; B.beats++; if (!room.quietBeat) Snd.tock(); room.onBeat(B.beats); }
       if (ts > 1.0 && !want) { B.phase = 'opening'; B.t = 0; onOpen(ts); }
-    } else if (B.phase === 'opening') { if (B.t > .26) B.phase = 'open'; }
+    } else if (B.phase === 'opening') { if (B.t > .26) { B.phase = 'open'; tip(''); if (room.pour && B.pourSaid && G.mode === 'play') caption(B.pourSaid, 5200); } }
   }
   function caughtNow(tn) {
     if (G.mode === 'caught') return; G.seat = null;
@@ -2104,6 +2114,10 @@
   });
   $('clockin').addEventListener('click', () => { Snd.init(); stayAwake(); overlay('card', false); startPlay(); });
   $('btnMenu').addEventListener('click', openMenu);
+  // phones are played upright: in landscape a cover asks for the phone to be turned back, and anything that runs with the eyes open waits
+  const LAND = window.matchMedia ? matchMedia('(orientation: landscape) and (max-height: 540px) and (pointer: coarse)') : null;
+  function onLand() { if (!LAND) return; if (LAND.matches) { if (G.mode === 'play' && B.phase === 'open') { G.mode = 'pause'; G.turned = true; G.walk = null; } } else if (G.turned) { G.turned = false; if (G.mode === 'pause' && !document.querySelector('.overlay.on')) G.mode = 'play'; } }
+  if (LAND) { LAND.addEventListener ? LAND.addEventListener('change', onLand) : LAND.addListener(onLand); }
   $('btnLedger').addEventListener('click', () => { $('btnLedger').classList.remove('new'); drawLedger(); G.mode = 'pause'; overlay('ledger', true); });
   document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { overlay(b.dataset.close, false); G.noteOpen = false; G.mode = 'play'; }));
   function syncOpts() {

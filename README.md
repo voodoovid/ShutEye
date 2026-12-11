@@ -2,7 +2,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: thirty rooms, six house rules. Current version: v2.7 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: thirty rooms, six house rules. Current version: v2.8 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -71,6 +71,10 @@ Four rooms slotted in among the others.
 ## Room chooser (v2.7)
 
 The pause menu has "Go to a room": a list of all thirty rooms, each with a Go button, so any room can be played without walking the whole shift. Every room is open while the game is being built; before release this should only list rooms already reached.
+
+## Tilt with the eye held, and portrait only (v2.8)
+
+From the first iPhone playtest of the Stairwell. Pour used to read tilt only with the phone face-down. Now, with the eye button held and the phone upright, a small lean (about 11 degrees left or right, 15 away or towards) from where the phone was when the eyes shut tips the room that way; it is worked out from gravity in the plane of the screen, so it does not depend on which way the screen has turned. Sliding the held finger and face-down tilt still work. In the dark a line says what to do and which way the room tipped; on reopening a caption repeats it and slid things leave marks on the floor. The Stairwell states its goal (trunk onto the loose board). On a phone in landscape a cover asks for the phone to be turned upright and eyes-open play waits; iOS web pages cannot lock rotation, so the full fix on a phone is Portrait Orientation Lock.
 
 ## The House's voice
 

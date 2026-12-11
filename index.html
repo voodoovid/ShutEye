@@ -84,6 +84,10 @@ body.shut .lid{transform:none;transition:transform .16s cubic-bezier(.5,0,.9,.5)
 body.shut #dark{opacity:1;transition:opacity .1s .13s}
 #sub{max-width:30em;margin:0;text-align:center;font-style:italic;font-size:19px;line-height:1.4;color:rgba(230,220,195,.5);text-wrap:balance;opacity:0;transition:opacity .5s}
 #sub.on{opacity:1}
+#tip{position:fixed;left:24px;right:24px;top:calc(20vh + var(--sat));z-index:22;margin:0;text-align:center;font-family:var(--typed);font-size:16px;line-height:1.45;color:rgba(230,220,195,.72);text-wrap:balance;pointer-events:none;opacity:0;transition:opacity .3s}
+body.shut #tip.on{opacity:1}
+#turn{display:none;position:fixed;inset:0;z-index:99;background:#0e0b09;color:#e6dcc3;align-items:center;justify-content:center;text-align:center;font-family:var(--typed);font-size:18px;line-height:1.5;padding:24px}
+@media (orientation:landscape) and (max-height:540px) and (pointer:coarse){#turn{display:flex}}
 body.nosub #sub{display:none}
 
 /* HUD */
@@ -235,6 +239,9 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
     <button class="go" data-close="ledger">Close</button>
   </div>
 </section>
+
+<p id="tip"></p>
+<div id="turn"><div><b>Turn the phone upright.</b><br>ShutEye is played in portrait. Nothing moves until you do.<br><small style="opacity:.7">To stop the screen turning at all, switch on Portrait Orientation Lock in Control Centre.</small></div></div>
 
 <section id="rooms" class="overlay">
   <div class="paper">
