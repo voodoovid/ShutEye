@@ -959,7 +959,8 @@
       latched: 'Latched. The wire runs to a loose board by the wall, next to the post.',
       sayMe: 'The board dips. The latch lifts. Step off, and it drops.', sayIt: 'The board dips under the trunk. Across the room, the latch lifts.', sayOff: 'The latch drops.', tooLight: 'Too light. The board does not notice a hatbox.' });
     R.onStep = (t, moved) => { if ((t === trunk || t === box) && !moved) R.strained = true; };
-    R.tick = () => { if (!R.told && G.mode === 'play' && B.phase === 'open') { R.told = true; hint('Slide the trunk onto the loose board by the far wall. ' + pourHow(), 16000); } };
+    const boardTick = R.tick;   // the board and its latch live in this tick: keep it running
+    R.tick = () => { boardTick(); if (!R.told && G.mode === 'play' && B.phase === 'open') { R.told = true; hint('Slide the trunk onto the loose board by the far wall. ' + pourHow(), 16000); } };
     R.line = () => {
       const s = R.said;
       if (!s.a) return ['a', 'The stairwell. While your eyes are shut, this part of me leans whichever way you tip it, and whatever is loose slides. The trunk wants to be on the loose board, by the door.'];
