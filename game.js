@@ -4,7 +4,7 @@
   const T = THREE, A = window.Art, $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const now = () => performance.now() / 1000;
-  const VERSION = 'v4.0';   // shown in the game; bump on every release
+  const VERSION = 'v4.1';   // shown in the game; bump on every release
   const TOUCH = window.matchMedia && matchMedia('(pointer:coarse)').matches;
 
   // ------------------------------------------------------------------ state
@@ -2738,8 +2738,8 @@
       if (d < .04) endWalk();
       else { const st = Math.min(d, 1.9 * dt); moved = tryMove(dx / d * st, dz / d * st); if (!moved) endWalk(); }
     }
-    if (keys.ArrowLeft) G.yaw += 1.7 * dt; if (keys.ArrowRight) G.yaw -= 1.7 * dt;
-    if (keys.ArrowUp) G.pitch = clamp(G.pitch + 1.2 * dt, -1, 1); if (keys.ArrowDown) G.pitch = clamp(G.pitch - 1.2 * dt, -1, 1);
+    const ix = G.opts.invX ? -1 : 1, iy = G.opts.invY ? -1 : 1; if (keys.ArrowLeft) G.yaw += 1.7 * dt * ix; if (keys.ArrowRight) G.yaw -= 1.7 * dt * ix;
+    if (keys.ArrowUp) G.pitch = clamp(G.pitch + 1.2 * dt * iy, -1, 1); if (keys.ArrowDown) G.pitch = clamp(G.pitch - 1.2 * dt * iy, -1, 1);
     if (moved) { G.bob += moved * 4.4; G.stepAcc += moved; if (G.stepAcc > .72) { G.stepAcc = 0; Snd.step(); } }
   }
   // the held pointer, once it has stayed put long enough to count as a hold and not a tap or a drag
@@ -2774,7 +2774,7 @@
   canvas.addEventListener('pointermove', e => {
     const p = ptrs.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; p.moved += Math.abs(dx) + Math.abs(dy);
-    if (G.mode === 'play' && B.phase === 'open' && !p.palm && (ptrs.size === 1 || (holdP && holdP.walking && ptrs.size === 2))) { const k = .0052; G.yaw += dx * k; G.pitch = clamp(G.pitch + dy * (p.walking ? k * .5 : k), -1.05, 1.05); }
+    if (G.mode === 'play' && B.phase === 'open' && !p.palm && (ptrs.size === 1 || (holdP && holdP.walking && ptrs.size === 2))) { const k = .0052; G.yaw += dx * k * (G.opts.invX ? -1 : 1); G.pitch = clamp(G.pitch + dy * (p.walking ? k * .5 : k) * (G.opts.invY ? -1 : 1), -1.05, 1.05); }
   });
   function ptrEnd(e, up) {
     const p = ptrs.get(e.pointerId); if (!p) return; ptrs.delete(e.pointerId);
@@ -2871,12 +2871,14 @@
   $('btnLedger').addEventListener('click', () => { if (G.mode !== 'play') return; $('btnLedger').classList.remove('new'); drawLedger(); G.mode = 'pause'; overlay('ledger', true); });
   document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { overlay(b.dataset.close, false); G.noteOpen = false; G.mode = 'play'; }));
   function syncOpts() {
-    $('optSound').textContent = G.opts.sound ? 'On' : 'Off'; $('optRec').textContent = !Rec.ok || G.opts.rec === false ? 'Phone' : 'Natural'; $('optSub').textContent = G.opts.sub ? 'On' : 'Off';
+    $('optSound').textContent = G.opts.sound ? 'On' : 'Off'; $('optRec').textContent = !Rec.ok || G.opts.rec === false ? 'Phone' : 'Natural'; $('optSub').textContent = G.opts.sub ? 'On' : 'Off'; $('optInvX').textContent = G.opts.invX ? 'On' : 'Off'; $('optInvY').textContent = G.opts.invY ? 'On' : 'Off';
     const sv = Voice.chosen(); $('optVoice').textContent = Voice.claude ? G.opts.voice[0].toUpperCase() + G.opts.voice.slice(1) : sv ? sv.name.replace(/\s*\(.*$/, '').slice(0, 12) : 'None'; document.body.classList.toggle('nosub', !G.opts.sub); Snd.setOn(G.opts.sound); save();
   }
   $('optSound').addEventListener('click', () => { G.opts.sound = !G.opts.sound; syncOpts(); });
   $('optRec').addEventListener('click', () => { if (!Rec.ok) return; G.opts.rec = G.opts.rec === false; syncOpts(); Rec.stop(); Voice.sample(G.opts.rec); });
   $('optSub').addEventListener('click', () => { G.opts.sub = !G.opts.sub; syncOpts(); });
+  $('optInvX').addEventListener('click', () => { G.opts.invX = !G.opts.invX; syncOpts(); });
+  $('optInvY').addEventListener('click', () => { G.opts.invY = !G.opts.invY; syncOpts(); });
   $('optVoice').addEventListener('click', () => {
     if (Voice.claude) { const v = ['airy', 'buttery', 'glassy', 'rounded']; G.opts.voice = v[(v.indexOf(G.opts.voice) + 1) % v.length]; syncOpts(); return; }
     const v = Voice.list(); if (!v.length) return; const c = Voice.chosen();
