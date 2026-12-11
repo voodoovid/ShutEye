@@ -4,7 +4,7 @@
   const T = THREE, A = window.Art, $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const now = () => performance.now() / 1000;
-  const VERSION = 'v1.8';   // shown in the game; bump on every release
+  const VERSION = 'v1.8.1';   // shown in the game; bump on every release
   const TOUCH = window.matchMedia && matchMedia('(pointer:coarse)').matches;
 
   // ------------------------------------------------------------------ state
@@ -93,11 +93,14 @@
   const Snd = (function () {
     let ac = null, master, duckG, noise, ambGain, busE, busC, padGain, duckT = 0;
     const bedE = () => !light() ? 1 : fright() ? .3 : 0; // at dawn the night's hum has not quite left
+    // iOS stops the audio clock whenever a system sheet comes up (the motion-sensor question, a call, the app switcher) and does not always start it again
+    function wakeAudio() { if (ac && ac.state !== 'running') { try { const p = ac.resume(); p && p.catch && p.catch(() => { }); } catch (e) { } } }
+    ['pointerdown', 'pointerup', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, wakeAudio, true));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeAudio(); });
     function init() {
-      if (ac) { if (ac.state !== 'running') ac.resume(); return; }
+      if (ac) { wakeAudio(); return; }
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }   // newer iPhones: sound even with the ringer switch off
-      ac = new AC(); master = ac.createGain(); master.gain.value = G.opts.sound ? .9 : 0;
+      ac = new AC(); ac.onstatechange = () => { if (ac.state !== 'running' && !document.hidden) setTimeout(wakeAudio, 250); }; master = ac.createGain(); master.gain.value = G.opts.sound ? .9 : 0;
       const comp = ac.createDynamicsCompressor(); duckG = ac.createGain(); master.connect(duckG); duckG.connect(comp); comp.connect(ac.destination);
       const len = ac.sampleRate * 2; noise = ac.createBuffer(1, len, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       const s = ac.createBufferSource(); s.buffer = noise; s.loop = true; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 170;
@@ -136,7 +139,7 @@
     let vOut = null;
     return {
       init,
-      get ctx() { return ac; },
+      get ctx() { return ac; }, wake: wakeAudio,
       // the recorded voice has its own way out: well above everything else, never ducked, with a limiter so it can be pushed hard
       voiceOut() { if (!vOut) { vOut = ac.createGain(); vOut.gain.value = 2.2; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 4; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .15; vOut.connect(lim); lim.connect(ac.destination); } return vOut; },
       // while the House is speaking, everything else drops well back so the voice carries. secs is a backstop in case the device never says it has finished.
@@ -187,13 +190,16 @@
     }
     function stop() { if (cur) { const s = cur; cur = null; try { s.stop(); } catch (e) { } } }
     return {
-      ok: !!I, stop, has: t => !!(I && I.lines[t]), missed: [], played: 0,
+      ok: !!I, stop, has: t => !!(I && I.lines[t]), missed: [], played: 0, stalled: 0,
       keep(list) { if (list) want = list; Object.keys(bufs).forEach(g => { if (want.indexOf(g) < 0) delete bufs[g]; }); want.forEach(need); },
-      play(text, onend) {
+      play(text, onend, stalled) {
         const L = I && I.lines[text], ac = Snd.ctx; if (!L) this.missed.push(text);
         if (!L || !ac || !bufs[L[0]]) { if (L) need(L[0]); return false; }
+        if (ac.state !== 'running') { Snd.wake(); return false; }
         stop(); const s = ac.createBufferSource(); s.buffer = bufs[L[0]]; s.playbackRate.value = light() ? 1 : .93; s.connect(Snd.voiceOut());
-        s.onended = () => { if (cur === s) { cur = null; onend(); } }; s.start(0, Math.max(0, L[1] - .03), L[2] + .08); cur = s; this.played++; return true;
+        s.onended = () => { if (cur === s) { cur = null; onend(); } }; s.start(0, Math.max(0, L[1] - .03), L[2] + .08); cur = s; this.played++;
+        const t0 = ac.currentTime; setTimeout(() => { if (cur === s && ac.currentTime - t0 < .1) { stop(); this.stalled++; if (stalled) stalled(text); } }, 450);   // started, but the clock is not moving: nothing is coming out
+        return true;
       }
     };
   })();
@@ -230,7 +236,7 @@
       say(text) {
         text = tr(text); sub.textContent = text; sub.classList.add('on');
         if (!G.opts.sound) return;
-        if (G.opts.rec !== false && Rec.play(text, () => { Snd.duck(false); if (B.phase === 'shut') Snd.done(); })) { Snd.duck(true, 30); return; }
+        if (G.opts.rec !== false && Rec.play(text, () => { Snd.duck(false); if (B.phase === 'shut') Snd.done(); }, t => { if (!tts && !waiting && SS && sub.classList.contains('on')) speak(t); })) { Snd.duck(true, 30); return; }
         if (tts) { Snd.duck(true, 2 + text.length * .09); try { const p = tts.speak(text, { voice: G.opts.voice, rate: light() ? .85 : .9, language: 'en' }); p && p.catch && p.catch(() => { }); } catch (e) { } }
         else if (!waiting && SS) speak(text);
       },
@@ -1221,7 +1227,7 @@
     try {
       if (typeof D.requestPermission === 'function') {
         tiltState = 'asking'; syncTilt();
-        D.requestPermission().then(s => { if (s === 'granted') go(); else { tiltState = 'denied'; syncTilt(); } }).catch(() => { tiltState = 'denied'; syncTilt(); });
+        D.requestPermission().then(s => { Snd.wake(); if (s === 'granted') go(); else { tiltState = 'denied'; syncTilt(); } }).catch(() => { tiltState = 'denied'; syncTilt(); });
       } else go();
     } catch (e) { tiltState = 'none'; syncTilt(); }
   }
@@ -1255,7 +1261,7 @@
     if (G.ix === 0) { hint(TOUCH ? 'Drag to look around. Hold down to walk, slide to look.' : 'Drag to look around. Hold the mouse down to walk.', 7000); setTimeout(() => { if (G.mode === 'play' && room.id === 'desk' && room.n === 0) hint(!TOUCH ? 'Hold Space to shut your eyes.' : G.sensor && !G.opts.noTilt ? 'Lay the phone face-down to shut your eyes. Or hold the eye.' : 'Hold the eye to shut your eyes.'); }, 9000); }
   }
   $('begin').addEventListener('click', () => {
-    Snd.init(); initSensors(); Voice.unlock(); stayAwake(); Snd.box(.05, -1); Rec.keep();
+    Snd.init(); Voice.unlock(); stayAwake(); Snd.box(.05, -1); Rec.keep(); initSensors();
     $('how').textContent = howText();
     overlay('title', false); overlay('card', true); G.mode = 'card';
   });
