@@ -2,7 +2,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: forty-six rooms, six house rules. Current version: v3.5 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: forty-nine rooms, six house rules. Current version: v3.6 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -114,6 +114,13 @@ Every room states its aim in plain words about a second after you enter (the hin
 - **Packing Room** (day): Pour with two crates and two loose boards wired to one latch; you tip the floor from a gallery. From the start: right, away, right, towards you, left. No dead ends, and a bell on the rail puts the crates back at the next blink. Rooms opt in with `R.pourMove(dx, dz)`.
 - **Lost Property** (day): a key under one of six floorboards, picked at random. Walk, blink, and the House says warmer or colder; blink within 0.9 m of the spot and the board lifts.
 - **Hide and Seek** (day): the Lodger hides behind a different piece of furniture on every blink, on the side nearest the wall. Walk round and touch him, three times.
+
+## Sizes, dry eyes, a paper copy (v3.6)
+
+- **Tall and Small** (dawn): shut the eyes looking up (pitch over 0.3 rad) and you grow; looking down and you shrink. The key is on top of the wardrobe; the door is in the skirting board. Rooms set the eye height with `R.eyeH`.
+- **The Long Stare** (night): after six seconds open the eyes shut on their own (a bar above the eye button shows it). On every blink the Tenant comes half the distance to you. Fetch the key from the far end and get back.
+- **Yesterday's Guest** (dawn): a paper copy of you stands wherever you stood one blink ago. Two gates, each open only while the copy stands on its loose board.
+- The room chooser has Day, Night and Dawn headings.
 
 ## The House's voice
 
