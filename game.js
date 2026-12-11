@@ -89,13 +89,13 @@
 
   // ------------------------------------------------------------------ sound (all synthesised)
   const Snd = (function () {
-    let ac = null, master, noise, ambGain, busE, busC, padGain;
+    let ac = null, master, duckG, noise, ambGain, busE, busC, padGain, duckT = 0;
     const bedE = () => !light() ? 1 : fright() ? .3 : 0; // at dawn the night's hum has not quite left
     function init() {
       if (ac) { if (ac.state !== 'running') ac.resume(); return; }
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       ac = new AC(); master = ac.createGain(); master.gain.value = G.opts.sound ? .9 : 0;
-      const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
+      const comp = ac.createDynamicsCompressor(); duckG = ac.createGain(); master.connect(duckG); duckG.connect(comp); comp.connect(ac.destination);
       const len = ac.sampleRate * 2; noise = ac.createBuffer(1, len, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       const s = ac.createBufferSource(); s.buffer = noise; s.loop = true; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 170;
       busE = ac.createGain(); busE.gain.value = bedE(); busE.connect(master); busC = ac.createGain(); busC.gain.value = light() ? 1 : 0; busC.connect(master);
@@ -132,6 +132,9 @@
     const D5 = 587.33, Fs5 = 739.99, TUNE_C = [D5, Fs5, A5, B5, A5, Fs5, E5, D5, Fs5, A5, D6, B5, A5, Fs5, D5];
     return {
       init,
+      // while the House is speaking, everything else drops well back so the voice carries. secs is a backstop in case the device never says it has finished.
+      duck(v, secs) { clearTimeout(duckT); if (!ac) return; duckG.gain.setTargetAtTime(v ? .16 : 1, ac.currentTime, v ? .06 : .35); if (v) duckT = setTimeout(() => this.duck(false), (secs || 6) * 1000); },
+      flick(pan) { nz({ dur: .14, f0: 2100, f1: 900, q: 1.2, gain: .06, pan }); },
       setOn(v) { if (ac) master.gain.setTargetAtTime(v ? .9 : 0, ac.currentTime, .05); },
       setSkin() { if (!ac) return; busE.gain.setTargetAtTime(bedE(), ac.currentTime, .4); busC.gain.setTargetAtTime(light() ? 1 : 0, ac.currentTime, .4); },
       dark(v) { if (ac) { ambGain.gain.setTargetAtTime(v ? .6 : .22, ac.currentTime, .25); padGain.gain.setTargetAtTime(v ? 1 : .55, ac.currentTime, .9); } },
@@ -179,6 +182,7 @@
         const u = new SpeechSynthesisUtterance(text), v = chosen();
         if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
         u.rate = light() ? .8 : .82; u.pitch = !light() ? .6 : fright() ? .86 : 1; u.volume = vol == null ? 1 : vol; cur = u; // keep a reference: Safari drops utterances that get collected
+        if (u.volume > 0) { Snd.duck(true, 2.5 + text.length * .11); u.onend = u.onerror = () => { if (cur === u) Snd.duck(false); }; }
         SS.speak(u);
       } catch (e) { }
     }
@@ -191,11 +195,11 @@
       say(text) {
         text = tr(text); sub.textContent = text; sub.classList.add('on');
         if (!G.opts.sound) return;
-        if (tts) { try { const p = tts.speak(text, { voice: G.opts.voice, rate: light() ? .85 : .9, language: 'en' }); p && p.catch && p.catch(() => { }); } catch (e) { } }
+        if (tts) { Snd.duck(true, 2 + text.length * .09); try { const p = tts.speak(text, { voice: G.opts.voice, rate: light() ? .85 : .9, language: 'en' }); p && p.catch && p.catch(() => { }); } catch (e) { } }
         else if (!waiting && SS) speak(text);
       },
       stop() {
-        sub.classList.remove('on');
+        sub.classList.remove('on'); cur = null; Snd.duck(false);
         try { if (tts) { const p = tts.stop(); p && p.catch && p.catch(() => { }); } } catch (e) { }
         try { SS && SS.cancel(); } catch (e) { }
       }
@@ -250,7 +254,7 @@
     addWall(g, x0, z0, x1, z0, tex); addWall(g, x1, z0, x1, z1, tex); addWall(g, x1, z1, x0, z1, tex); addWall(g, x0, z1, x0, z0, tex);
     [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].forEach(p => { const s = new T.Mesh(new T.BoxGeometry(.05, 3, .05), mat(Tex.bone)); s.position.set(p[0], 1.5, p[1]); g.add(s); });
   }
-  function deco(g, a, x, y, z, rot, shadow) { const m = cutMesh(a, !!shadow); m.position.set(x, y, z); m.rotation.y = rot || 0; g.add(m); return m; }
+  function deco(g, a, x, y, z, rot, shadow) { const m = cutMesh(a, !!shadow); m.position.set(x, y, z); m.rotation.y = rot || 0; m.userData.h = a.H - a.pad * 2; g.add(m); return m; }
   function standing(a, rot) {
     const n = new T.Group(), m = cutMesh(a); m.rotation.y = rot || 0; n.add(m);
     const b = new T.Mesh(new T.CircleGeometry(Math.min(.28, a.W * .4), 18), mat(Tex.bone)); b.rotation.x = -Math.PI / 2; b.position.y = .006; b.scale.y = .6; b.rotation.z = rot || 0; b.receiveShadow = true; n.add(b);
@@ -302,6 +306,39 @@
     return moved;
   }
 
+  // ------------------------------------------------------------------ the House fidgets
+  // Things that are there one blink and gone the next: dressing only. Nothing here can be used, looked into moving, or bumped into,
+  // and nothing a puzzle needs is ever on the list. o: spots [[x,y,z,rot]..] it may move between, flip (may hang upside down),
+  // off (starts away), shy (only ever in the corner of your eye), fig (a figure: frights only).
+  function odd(R, m, o) {
+    const e = Object.assign({ m, at: 0, fl: false }, o || {}); if (!e.spots) e.spots = [[m.position.x, m.position.y, m.position.z, m.rotation.y]];
+    if (e.off || e.shy) m.visible = false; (R.odds || (R.odds = [])).push(e); return e;
+  }
+  function pose(e) { const s = e.spots[e.at], m = e.m; m.position.set(s[0], s[1] + (e.fl ? m.userData.h || 0 : 0), s[2]); m.rotation.y = s[3] || 0; m.rotation.z = e.fl ? Math.PI : 0; }
+  function fidget(R) {
+    const L = R.odds; if (!L || R.n < 2) return;   // the first blinks are left alone: the rule has to be learned in a room that holds still
+    const p = phase(), n = p === 'day' ? (Math.random() < .6 ? 1 : 0) : p === 'night' ? 2 : 1 + (Math.random() < .5 ? 1 : 0);
+    const pool = L.filter(e => !e.shy && e !== R.lastOdd);
+    for (let i = 0; i < n && pool.length; i++) {
+      const e = pool.splice(Math.random() * pool.length | 0, 1)[0], m = e.m, ways = ['vis'];
+      if (m.visible && e.spots.length > 1) ways.push('move'); if (m.visible && e.flip) ways.push('flip');
+      const w = ways[Math.random() * ways.length | 0];
+      if (w === 'vis') m.visible = !m.visible; else if (w === 'flip') e.fl = !e.fl; else e.at = (e.at + 1 + (Math.random() * (e.spots.length - 1) | 0)) % e.spots.length;
+      if (w !== 'vis') pose(e); R.lastOdd = e; R.fidgets = (R.fidgets || 0) + 1;
+    }
+    L.forEach(e => { if (!e.shy) return; e.at = Math.random() * e.spots.length | 0; pose(e); e.seenT = 0; e.m.visible = (!e.fig || fright()) && Math.random() < (p === 'day' ? .45 : .75); });
+  }
+  // the shy ones go the moment you look straight at them
+  const v3 = new T.Vector3();
+  function shyUpdate(dt) {
+    const L = room.odds; if (!L) return;
+    for (let i = 0; i < L.length; i++) {
+      const e = L[i]; if (!e.shy || !e.m.visible) continue;
+      v3.set(e.m.position.x, 1.2, e.m.position.z).project(cam);
+      if (v3.z < 1 && Math.abs(v3.x) < .5 && Math.abs(v3.y) < .8) { e.seenT += dt; if (e.seenT > .09) { e.m.visible = false; const s = e.spots[e.at]; Snd.flick(panOf({ x: s[0], z: s[2] })); } }
+    }
+  }
+
   // ------------------------------------------------------------------ rooms
   function caption(text, ms) { const c = $('caption'); c.textContent = tr(text); c.classList.add('on'); clearTimeout(caption.t); caption.t = setTimeout(() => c.classList.remove('on'), ms || 3200); }
   function hint(text, ms) { const h = $('hint'); clearTimeout(hint.t); if (!text) { h.classList.remove('on'); return; } h.textContent = tr(text); h.classList.add('on'); if (ms) hint.t = setTimeout(() => h.classList.remove('on'), ms); }
@@ -313,8 +350,15 @@
     shell(g, -3, 3, -4, 3.4, Tex.wall);
     const top = new T.Mesh(new T.BoxGeometry(6, .07, .8), mat(Tex.wood)); top.position.set(0, 1.05, -1.62); top.castShadow = top.receiveShadow = true; g.add(top);
     const front = new T.Mesh(new T.PlaneGeometry(6, 1.02), mat(rep(Tex.panel, 6, 1))); front.position.set(0, .51, -1.27); front.receiveShadow = true; g.add(front);
-    deco(g, art('deskLamp'), -1.75, 1.09, -1.6, 0, true); deco(g, art('bell'), .6, 1.09, -1.45, 0, true); deco(g, art('bills'), 1.55, 1.09, -1.6, -.1, true);
-    deco(g, art('keyBoard'), -.5, 1.5, -3.97); deco(g, art('clock'), 1.75, 1.95, -3.97); deco(g, art('portrait', G.wrong ? 1 : 0), -2.25, 1.55, -3.97);
+    const H = Math.PI / 2;
+    deco(g, art('deskLamp'), -1.75, 1.09, -1.6, 0, true); odd(R, deco(g, art('bell'), .6, 1.09, -1.45, 0, true), { spots: [[.6, 1.09, -1.45, 0], [-.9, 1.09, -1.5, 0]] }); odd(R, deco(g, art('bills'), 1.55, 1.09, -1.6, -.1, true));
+    deco(g, art('keyBoard'), -.5, 1.5, -3.97);
+    odd(R, deco(g, art('clock'), 1.75, 1.95, -3.97), { spots: [[1.75, 1.95, -3.97, 0], [2.97, 1.95, 1.2, -H]] });
+    odd(R, deco(g, art('portrait', G.wrong ? 1 : 0), -2.25, 1.55, -3.97), { spots: [[-2.25, 1.55, -3.97, 0], [-2.97, 1.55, 1.3, H]] });
+    odd(R, deco(g, art('portrait', G.wrong ? 1 : 0), 2.97, 1.55, 2.4, -H), { off: true });
+    odd(R, deco(g, art('chair'), -1.7, 0, -2.7, .5, true), { off: true });        // behind the desk, where nobody can walk
+    odd(R, deco(g, art('coatStand'), 2.3, 0, -3.1, -.2, true), { off: true });
+    odd(R, deco(g, art('door', 1), 0, 0, 3.37, Math.PI), { shy: true, spots: [[-1.3, 0, 3.37, Math.PI], [1.4, 0, 3.37, Math.PI]] });   // a door in the wall behind you, when you are not looking
     const rug = deco(g, art('rug'), 0, .008, 1.9); rug.rotation.x = -Math.PI / 2; rug.receiveShadow = true;
     lights(g, { spot: [.9, 2.95, 2.0, -.3, 0, -1.3, 1.15], points: [[-1.75, 1.6, -1.3, 0xf1b765, .95, 6.5]], amb: .5 });
     R.walk = [{ x0: -2.7, x1: 2.7, z0: -.85, z1: 3.1 }]; R.start = { x: 0, z: 2.4, yaw: 0 }; R.fog = [8, 26];
@@ -335,6 +379,7 @@
       if (G.hasKey && !s.k2) return ['k2', 'Take your key and walk your floor. I have bills to send.'];
       if (key.moved && !s.k) return ['k', 'Something came closer. Things in this house are fond of attention.'];
       if (!s.b) return ['b', 'You are the new caretaker. The last one never learned to blink properly.'];
+      if (R.fidgets >= 2 && !s.f) return ['f', 'I do tidy while you blink. If something has gone, I have only put it away.'];
       if (R.n >= 5 && !key.moved && !s.h1) return ['h1', 'Nothing in here ignores a good long look.'];
       if (R.n >= 8 && !key.moved && !s.h2) return ['h2', 'Whatever you saw last misses you the most.'];
       return null;
@@ -351,8 +396,15 @@
     const lint = new T.Mesh(new T.PlaneGeometry(1.24, .75), mat(Tex.bone)); lint.position.set(0, 2.625, -3); g.add(lint);
     [-.62, .62].forEach(x => { const s = new T.Mesh(new T.BoxGeometry(.07, 2.25, .09), mat(Tex.wood)); s.position.set(x, 1.125, -3); s.castShadow = true; g.add(s); });
     const fp = deco(g, art('fireplace'), -3.47, 0, -.9, Math.PI / 2); fp.receiveShadow = true;
-    deco(g, art('windowMoon'), 3.47, .95, 1.1, -Math.PI / 2); deco(g, art('portrait', G.wrong ? 1 : 0), -2.1, 1.55, -2.97); const clockM = deco(g, art('clock', 9), 2.2, 1.95, -2.97);
-    const rug = deco(g, art('rug'), 0, .008, .6); rug.rotation.x = -Math.PI / 2; rug.receiveShadow = true;
+    const H = Math.PI / 2, pt = () => art('portrait', G.wrong ? 1 : 0);
+    odd(R, deco(g, art('windowMoon'), 3.47, .95, 1.1, -H), { spots: [[3.47, .95, 1.1, -H], [-1.6, .95, 3.97, Math.PI], [-3.47, .95, 2.3, H]] });
+    odd(R, deco(g, pt(), -2.1, 1.55, -2.97), { flip: true }); const clockM = deco(g, art('clock', 9), 2.2, 1.95, -2.97);
+    // the pictures breed in the dark
+    [[-3.47, 1.55, 2.2, H], [3.47, 1.55, -1.3, -H], [1.5, 1.55, 3.97, Math.PI], [0, 1.55, 3.97, Math.PI], [-1.9, 1.55, 3.97, Math.PI], [1.2, 1.55, -2.97, 0]].forEach(q => odd(R, deco(g, pt(), q[0], q[1], q[2], q[3]), { off: true, flip: true }));
+    const side = deco(g, art('armchair'), 2.6, 1.9, 3.96, Math.PI); side.rotation.z = H; odd(R, side, { off: true });   // an armchair, sat on the wall
+    odd(R, deco(g, art('door', 2), -3.47, 0, -1.9, H), { off: true, spots: [[-3.47, 0, -1.9, H], [3.47, 0, 2.6, -H], [.4, 0, 3.97, Math.PI]] });   // a door where there was wallpaper
+    odd(R, deco(g, art('tenant'), 0, 0, 0, 0, true), { shy: true, fig: true, spots: [[-3.3, 0, 3.8, 2.4], [3.3, 0, 3.8, -2.4], [3.3, 0, -2.8, -.8], [-3.3, 0, -2.8, .8]] });   // a second one, in the corner of your eye
+    const rug = deco(g, art('rug'), 0, .008, .6); rug.rotation.x = -Math.PI / 2; rug.receiveShadow = true; odd(R, rug);
     lights(g, { spot: [0, 2.95, 1.6, 0, 0, -1.6, 1.05, 1.1], points: [[2.5, 1.55, -1.5, 0xf1b765, .8, 6], [0, 2.3, -4.3, 0x9bb34a, .75, 5]], amb: .42 });
     R.walk = [{ x0: -3.1, x1: 3.1, z0: -2.55, z1: 3.6 }, { x0: -.42, x1: .42, z0: -4.3, z1: -2.55 }]; R.start = { x: 0, z: 3.1, yaw: 0 }; R.fog = [8, 26];
 
@@ -385,6 +437,7 @@
       if (R.asleep && !s.z) return ['z', 'Who told you about the clock? No matter. It only wanted a nap.'];
       if (!s.b) return ['b', 'It cannot move while you stare at it. Nor can I. We have that in common.'];
       if (R.n >= 4 && !R.asleep && !s.m) return ['m', 'Do not trouble with the card on the mantel. It was not written for you.'];
+      if (R.fidgets >= 4 && !s.f) return ['f', 'Stop counting the pictures. There are as many as there need to be.'];
       if (!s.l) return ['l', 'I do not want it to reach you. I only want your rounds done by morning.'];
       return null;
     };
@@ -398,7 +451,14 @@
     flat(g, 2.6, 7.5, 0, 0, .25, rep(Tex.floor, 1.3, 3.75)); flat(g, 2.6, 28, 0, 3, -10, rep(Tex.ceil, 2.6, 28), true);
     addWall(g, -1.3, 4, -1.3, -24, tex); addWall(g, 1.3, -24, 1.3, 4, tex); addWall(g, 1.3, 4, -1.3, 4, tex);
     const edge = new T.Mesh(new T.PlaneGeometry(2.6, .34), mat(Tex.torn, { alphaTest: .5 })); edge.rotation.x = -Math.PI / 2; edge.position.set(0, .004, -3.62); g.add(edge);
-    const pw = G.wrong || fright() ? 1 : 0; deco(g, art('portrait', pw, 0), -1.27, 1.55, .6, Math.PI / 2); deco(g, art('portrait', pw), 1.27, 1.55, -1.4, -Math.PI / 2); deco(g, art('sconce'), -1.27, 1.7, -2.3, Math.PI / 2);
+    const H = Math.PI / 2, pw = G.wrong || fright() ? 1 : 0; odd(R, deco(g, art('portrait', pw, 0), -1.27, 1.55, .6, H), { flip: true }); odd(R, deco(g, art('portrait', pw), 1.27, 1.55, -1.4, -H), { flip: true }); deco(g, art('sconce'), -1.27, 1.7, -2.3, H);
+    // morning, and everything in its place, more or less
+    [[1.27, 1.55, 2.0, -H], [-1.27, 1.55, -1.1, H], [0, 1.55, 3.97, Math.PI]].forEach(q => odd(R, deco(g, art('portrait', pw), q[0], q[1], q[2], q[3]), { off: true, flip: true }));
+    odd(R, deco(g, art('door', 1), -1.27, 0, 2.3, H), { off: true, spots: [[-1.27, 0, 2.3, H], [1.27, 0, .4, -H], [-.3, 0, 3.97, Math.PI]] });   // a door that was not there yesterday
+    const up = deco(g, art('chair'), -.5, 3, -.6, .4); up.rotation.z = Math.PI; odd(R, up, { off: true });
+    const up2 = deco(g, art('musicTable'), .4, 3, 1.9, -.3); up2.rotation.z = Math.PI; odd(R, up2, { off: true });
+    odd(R, deco(g, art('windowMoon'), 1.27, .95, -2.4, -H), { off: true });
+    odd(R, deco(g, art('tenant'), 0, 0, 3.85, Math.PI, true), { shy: true, fig: true, spots: [[.75, 0, 3.85, Math.PI], [-.75, 0, 3.85, Math.PI]] });
     lights(g, { spot: [0, 2.95, 1.8, 0, 0, -1.2, 1.1, .95], points: [[-1.05, 1.9, -2.3, 0xf1b765, .8, 7]], amb: .4 });
     const bad = Math.random() < .5 ? -1 : 1, DX = .62, DW = 1.1, sideName = s => s < 0 ? 'left' : 'right'; // which door it waits behind: new every time
     R.walk = [{ x0: -1.0, x1: 1.0, z0: -3.3, z1: 3.6 }, { x0: -bad * DX - .36, x1: -bad * DX + .36, z0: -5.6, z1: -3.3, off: true }]; R.start = { x: 0, z: 2.6, yaw: 0 }; R.fog = [5, 21];
@@ -456,6 +516,7 @@
       if (h >= 1 && !s.h1) return ['h1', 'There. Doors are loyal to whoever looked at them last.'];
       if (h >= 3 && !s.h3) return ['h3', 'Do you hear a second sheet of paper? No. Neither do I.'];
       if (h >= 4 && !s.h4) return ['h4', 'I want nothing from you but your rounds. Believe that.'];
+      if (R.fidgets >= 3 && !s.f) return ['f', 'Everything is exactly where it was. Everything.'];
       if (R.n >= 4 && !h && !s.x) return ['x', 'You cannot walk to it. So do not walk.'];
       return null;
     };
@@ -498,6 +559,7 @@
       else Snd.strain(pan);
     }
     B.moved = moved; if (room.onStep) room.onStep(t, moved);
+    fidget(room);
     checkCaught();
   }
   function blinkUpdate(dt) {
@@ -579,6 +641,9 @@
     if (f || s) {
       G.walk = G.pending = null; const sp = 1.9 * dt / Math.hypot(f, s), sy = Math.sin(G.yaw), cy = Math.cos(G.yaw);
       moved = tryMove((-sy * f + cy * s) * sp, (-cy * f - sy * s) * sp);
+    } else if (holdDir()) {
+      // press and hold: walk the way the finger points for as long as it stays down
+      G.walk = G.pending = null; const st = 1.9 * dt; moved = tryMove(hv.x * st, hv.z * st);
     } else if (G.walk) {
       const dx = G.walk.x - G.x, dz = G.walk.z - G.z, d = Math.hypot(dx, dz);
       if (d < .04) endWalk();
@@ -587,6 +652,18 @@
     if (keys.ArrowLeft) G.yaw += 1.7 * dt; if (keys.ArrowRight) G.yaw -= 1.7 * dt;
     if (keys.ArrowUp) G.pitch = clamp(G.pitch + 1.2 * dt, -1, 1); if (keys.ArrowDown) G.pitch = clamp(G.pitch - 1.2 * dt, -1, 1);
     if (moved) { G.bob += moved * 4.4; G.stepAcc += moved; if (G.stepAcc > .72) { G.stepAcc = 0; Snd.step(); } }
+  }
+  // the held pointer, once it has stayed put long enough to count as a hold and not a tap or a drag
+  const HOLD = .22, hv = { x: 0, z: 0 };
+  let holdP = null;
+  function holdDir() {
+    const p = holdP; if (!p) return false;
+    if (p.palm || G.mode !== 'play' || B.phase !== 'open') { p.walking = false; return false; }
+    if (!p.walking) { if (p.moved >= 12 || ptrs.size !== 1 || now() - p.t < HOLD) return false; p.walking = true; hint(''); }
+    const r = canvas.getBoundingClientRect(); v2.set((p.x - r.left) / r.width * 2 - 1, -((p.y - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam);
+    let dx = ray.ray.direction.x, dz = ray.ray.direction.z, d = Math.hypot(dx, dz);
+    if (d < .2) { dx = -Math.sin(G.yaw); dz = -Math.cos(G.yaw); d = 1; } // looking at your own feet: go the way you face
+    hv.x = dx / d; hv.z = dz / d; return true;
   }
   function tap(cx, cy) {
     if (G.mode !== 'play' || B.phase !== 'open') return;
@@ -598,14 +675,13 @@
       if (d <= t.reach) { G.walk = null; t.use(); return; }
       const p = posOf(t), k = (t.reach - .35) / d; G.walk = clampWalk(p.x + (G.x - p.x) * k, p.z + (G.z - p.z) * k); G.pending = t; return;
     }
-    const o = ray.ray.origin, d = ray.ray.direction;
-    if (d.y < -.02) { const k = -o.y / d.y; G.walk = clampWalk(o.x + d.x * k, o.z + d.z * k); G.pending = null; }
   }
 
   // ------------------------------------------------------------------ input
   const ptrs = new Map();
   canvas.addEventListener('pointerdown', e => {
-    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: now(), moved: 0, palm: false });
+    const p = { x: e.clientX, y: e.clientY, t: now(), moved: 0, palm: false, walking: false }; ptrs.set(e.pointerId, p);
+    if (ptrs.size === 1 && (e.pointerType !== 'mouse' || e.button === 0)) holdP = p;
     if (ptrs.size >= 3) { src.palm = true; ptrs.forEach(p => p.palm = true); }
     try { canvas.setPointerCapture(e.pointerId); } catch (err) { }
   });
@@ -616,6 +692,7 @@
   });
   function ptrEnd(e, up) {
     const p = ptrs.get(e.pointerId); if (!p) return; ptrs.delete(e.pointerId);
+    if (p === holdP) holdP = null;
     if (up && !p.palm && p.moved < 12 && now() - p.t < .45) tap(e.clientX, e.clientY);
     if (ptrs.size === 0) src.palm = false;
   }
@@ -630,7 +707,7 @@
     if (e.code === 'Escape' && G.mode === 'play') openMenu();
   });
   addEventListener('keyup', e => { if (e.code === 'Space') src.key = false; else keys[e.code] = false; });
-  addEventListener('blur', () => { src.key = src.btn = false; for (const k in keys) keys[k] = false; });
+  addEventListener('blur', () => { holdP = null; src.key = src.btn = false; for (const k in keys) keys[k] = false; });
 
   // face-down sensing: lay the device screen-down and your eyes are shut. iOS asks for permission, and only from a tap.
   let faceT = 0, faceRaw = false, tiltState = 'off', tiltOn = false; // off | asking | on | denied | none
@@ -657,8 +734,8 @@
   }
   function howText() {
     return TOUCH
-      ? 'Drag to look. Tap the floor to walk, tap a thing to use it. To shut your eyes, ' + (G.sensor && !G.opts.noTilt ? 'lay the phone face-down on the table. Or hold the eye, or lay your palm on the screen.' : 'hold the eye, or lay your palm on the screen.') + ' The House speaks only in the dark.'
-      : 'Drag to look. Click the floor to walk, or use W A S D. Click a thing to use it. Hold Space to shut your eyes. The House speaks only in the dark.';
+      ? 'Drag to look. Hold down to walk, tap a thing to use it. To shut your eyes, ' + (G.sensor && !G.opts.noTilt ? 'lay the phone face-down on the table. Or hold the eye, or lay your palm on the screen.' : 'hold the eye, or lay your palm on the screen.') + ' The House speaks only in the dark.'
+      : 'Drag to look. Hold the mouse down to walk, or use W A S D. Click a thing to use it. Hold Space to shut your eyes. The House speaks only in the dark.';
   }
   function syncTilt() {
     const b = $('optTilt'); if (!b) return;
@@ -681,7 +758,7 @@
   }
   function startPlay() {
     document.body.classList.remove('veil'); document.body.classList.add('play'); G.mode = 'play';
-    if (G.ix === 0) { hint(TOUCH ? 'Drag to look around. Tap the floor to walk.' : 'Drag to look around. Click the floor to walk.', 7000); setTimeout(() => { if (G.mode === 'play' && room.id === 'desk' && room.n === 0) hint(!TOUCH ? 'Hold Space to shut your eyes.' : G.sensor && !G.opts.noTilt ? 'Lay the phone face-down to shut your eyes. Or hold the eye.' : 'Hold the eye to shut your eyes.'); }, 9000); }
+    if (G.ix === 0) { hint(TOUCH ? 'Drag to look around. Hold down to walk.' : 'Drag to look around. Hold the mouse down to walk.', 7000); setTimeout(() => { if (G.mode === 'play' && room.id === 'desk' && room.n === 0) hint(!TOUCH ? 'Hold Space to shut your eyes.' : G.sensor && !G.opts.noTilt ? 'Lay the phone face-down to shut your eyes. Or hold the eye.' : 'Hold the eye to shut your eyes.'); }, 9000); }
   }
   $('begin').addEventListener('click', () => {
     Snd.init(); initSensors(); Voice.unlock(); stayAwake(); Snd.box(.05, -1);
@@ -749,7 +826,7 @@
     blinkUpdate(dt);
     if (G.mode === 'play') {
       G.elapsed += dt;
-      if (B.phase === 'open') { moveUpdate(dt); gazeUpdate(dt); }
+      if (B.phase === 'open') { moveUpdate(dt); gazeUpdate(dt); shyUpdate(dt); }
       if (room.tick) room.tick();
     } else if (room && room.tick && B.phase !== 'shut') room.tick();
     if (B.phase === 'shut') return;
@@ -772,5 +849,5 @@
   const hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) try { hot.snapshot(() => ({ ix: G.ix, wrong: G.wrong, ledger: G.ledger })); } catch (e) { }
   if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
-  window.__shuteye = { G, B, src, get room() { return room; }, loadRoom, tap, applySkin, setGentle, phase };
+  window.__shuteye = { G, B, src, fidget, Snd, get room() { return room; }, loadRoom, tap, applySkin, setGentle, phase };
 })();
