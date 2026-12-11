@@ -2,7 +2,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: fourteen rooms, five house rules. Current version: v2.0 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: eighteen rooms, six house rules. Current version: v2.1 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -29,6 +29,13 @@ Through the Long Hall the shift goes on upstairs, and each room there runs on a 
 - **Lamp Room** (day): three hanging lamps on one cord. Tap a lamp to pull it down a notch; its neighbour goes up one. The door unlocks when all three hang level with the rail. A lamp you looked at last also comes down a notch in the dark.
 - **The Passage** (day): walk it again and again. If everything is as it was, go on through the far door; if anything has changed, go back. Four right in a row lets you out. Twelve possible changes.
 - **Twelve Doors** (night): every door can be opened and none is the way on. The way on is a hatch in the ceiling that the House has put away because nobody looks up. Look up, blink, pull the cord.
+
+## The top of the house (v2.1)
+
+- **Gallery** (day): six crooked pictures. Tap to straighten. Any picture that is out of view when your eyes shut slips again, so the last blink has to be taken from the back of the room with all six in front of you.
+- **Night Nursery** (night), Duration: the key is in a five-drawer tallboy and drops one drawer on every knock while your eyes are shut; the knocks get lower as it goes down. Count, then open the right drawer. A wrong drawer brings the Tenant a step closer.
+- **Place Settings** (night), Exchange: the door is behind a barred hatch. Sit in a chair and you become the first thing looked at; look at a chair on the far side and blink, and you trade places with it, chair and all.
+- **Ledger Room** (dawn), **Bargain**: three cords, each suspends one house rule for the room (LET IT WALK, LET IT GO, TRADE PLACES), and only one bargain may be struck. Each is a different way past the Tenant standing in the doorway.
 
 ## The House's voice
 

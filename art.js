@@ -680,6 +680,9 @@ window.Art = (function () {
   const ladder = () => cut(.55, 2.95, (g, H) => {
     rect(g, 4, 0, 12, H, '#6a4329', 3); rect(g, 84, 0, 12, H, '#6a4329', 3); for (let y = 24; y < H - 10; y += 48) rect(g, 14, y, 72, 9, '#6f4a2e', 2.4);
   }, { bw: 3.4, seed: 73 });
+  const sign = (text) => cut(.7, .2, (g, H) => {
+    rect(g, 0, 0, 100, H, BRASS, 1.4); rect(g, 3, 3, 94, H - 6, BONE, .8); g.fillStyle = INK; g.font = 'bold 9.5px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(text), 50, H / 2 + .5, 88);
+  }, { pad: 3, bw: 1.4 });
   const tenant = () => FIG === 'lodger' ? lodger() : tenantTorn();
 
   // Ledger glyph for the Approach rule: a shut eye, and a thing that has come closer. No words.
@@ -692,5 +695,5 @@ window.Art = (function () {
     g.beginPath(); g.moveTo(78, 30); g.lineTo(69, 30); g.moveTo(73, 26); g.lineTo(69, 30); g.lineTo(73, 34); g.stroke();
   }
 
-  return { setSkin(k, o) { o = o || {}; SK = k === 'calm' ? 'calm' : 'eerie'; FIG = o.fig || (SK === 'calm' ? 'lodger' : 'torn'); WR = o.wrong || (SK === 'calm' ? 'asleep' : 'holes'); OPEN = !!o.open; }, col: C, lodger, rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, noteCard, approachGlyph, bookshelf, dresser, sideboard, sofa, stool, plant, umbrellas, longClock, mirror, picture, stove, shelfJars, potRack, candles, vase, teaset, books, pigeonholes, trunk, boots, pendant, chandelier, cobweb, sack, crate, cat, noticeboard, telephone, radio, coatHooks, letters, bowl, bread, mop, cloche, plate, runner, board, tableSet, wardrobe, linen, dome, pear, bed, stairs, post, hatbox, moth, hatch: trapdoor, ladder, glow, BONE, INK, RUST, GREEN };
+  return { setSkin(k, o) { o = o || {}; SK = k === 'calm' ? 'calm' : 'eerie'; FIG = o.fig || (SK === 'calm' ? 'lodger' : 'torn'); WR = o.wrong || (SK === 'calm' ? 'asleep' : 'holes'); OPEN = !!o.open; }, col: C, lodger, rng, wall, floor, card, panel, tornEdge, crease, key, chair, coatStand, door, portrait, clock, keyBoard, deskLamp, bell, bills, armchair, floorLamp, fireplace, windowMoon, musicTable, sconce, rug, tenant, noteCard, approachGlyph, bookshelf, dresser, sideboard, sofa, stool, plant, umbrellas, longClock, mirror, picture, stove, shelfJars, potRack, candles, vase, teaset, books, pigeonholes, trunk, boots, pendant, chandelier, cobweb, sack, crate, cat, noticeboard, telephone, radio, coatHooks, letters, bowl, bread, mop, cloche, plate, runner, board, tableSet, wardrobe, linen, dome, pear, bed, stairs, post, hatbox, moth, hatch: trapdoor, ladder, sign, glow, BONE, INK, RUST, GREEN };
 })();
