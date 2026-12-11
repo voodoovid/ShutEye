@@ -1,0 +1,15 @@
+const { newPage, begin, IDS } = require('./run.js'); const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const { page } = await newPage(b); await begin(page);
+  const out = await page.evaluate(async () => { const T3 = THREE, o = [];
+    for (let ix = 0; ix < QA.S.ROOMS.length; ix++) { await QA.start(ix); const R = QA.S.room, odds = R.odds || []; R.group.updateMatrixWorld(true);
+      const oddM = new Set(odds.map(e => e.m)); const others = [];
+      R.group.traverse(m => { if (!m.isMesh || oddM.has(m)) return; let p = m, inOdd = false; while (p) { if (oddM.has(p)) inOdd = true; p = p.parent; } if (inOdd) return; const bx = new T3.Box3().setFromObject(m), s = bx.getSize(new T3.Vector3()); const big = [s.x, s.y, s.z].filter(v => v > 2.6).length; if (big >= 1 && (s.x * s.y > 5 || s.z * s.y > 5 || s.x * s.z > 5)) return; if (s.x < .03 && s.z < .03) return; /* threads */ if (m.material && m.material.visible === false) return; const mp = m.material && m.material.map; others.push({ bx, name: (m.userData.thing && m.userData.thing.id) || '', m }); });
+      const nameOf = m => { const a = m.userData.a; return a ? (a.W.toFixed(2) + 'x' + a.H.toFixed(2)) : '?'; };
+      const hit = (A, B) => { const i = A.clone().intersect(B); if (i.isEmpty()) return 0; const s = i.getSize(new T3.Vector3()), d = [s.x, s.y, s.z].sort((a, b) => b - a); return d[0] > .12 && d[1] > .12 ? d[0] * d[1] : 0; };
+      odds.forEach((e, k) => { if (e.shy) return; e.spots.forEach((s, j) => { const m = e.m, keep = [m.position.clone(), m.rotation.y]; m.position.set(s[0], s[1], s[2]); if (!m.userData.flat) m.rotation.y = s[3] || 0; m.updateMatrixWorld(true); const bx = new T3.Box3().setFromObject(m).expandByScalar(.02);
+          others.forEach(q => { const a = hit(bx, q.bx); if (a > .03) o.push((ix + 1) + ' ' + R.id + ': odd#' + k + (e.secret ? ' SPARE DOOR' : '') + (e.roam ? ' cat' : '') + ' spot ' + j + ' [' + s.slice(0, 3).join(',') + '] overlaps ' + (q.name || 'deco') + ' at [' + q.bx.getCenter(new T3.Vector3()).toArray().map(v => v.toFixed(1)).join(',') + '] area ' + a.toFixed(2)); });
+          // against the other odd things at their home spots
+          odds.forEach((f, k2) => { if (f === e || f.shy || k2 < k) return; f.spots.forEach((s2, j2) => { const m2 = f.m, k2p = [m2.position.clone(), m2.rotation.y]; m2.position.set(s2[0], s2[1], s2[2]); if (!m2.userData.flat) m2.rotation.y = s2[3] || 0; m2.updateMatrixWorld(true); const b2 = new T3.Box3().setFromObject(m2); const a = hit(bx, b2); if (a > .03) o.push((ix + 1) + ' ' + R.id + ': odd#' + k + (e.secret ? ' SPARE DOOR' : '') + ' spot ' + j + ' overlaps odd#' + k2 + ' spot ' + j2 + ' area ' + a.toFixed(2)); m2.position.copy(k2p[0]); m2.rotation.y = k2p[1]; m2.updateMatrixWorld(true); }); });
+          m.position.copy(keep[0]); m.rotation.y = keep[1]; m.updateMatrixWorld(true); }); });
+    } return o; });
+  console.log(out.join('\n')); console.log(out.length + ' overlaps'); await b.close(); })();
