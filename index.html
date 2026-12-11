@@ -235,7 +235,9 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
     <div class="row"><span>The House's voice</span><button id="optVoice">Default</button></div>
     <div class="row"><span>Face-down sensing</span><button id="optTilt">Turn on</button></div>
     <div class="row"><span>This room</span><button id="optRoom">Start over</button></div>
-    <div class="row" style="margin-bottom:16px"><span>The whole shift</span><button id="optNight">Start over</button></div>
+    <div class="row"><span>The whole shift</span><button id="optNight">Start over</button></div>
+    <div class="row" id="rowUpdate" style="display:none"><span>New version ready <small style="opacity:.7">(restarts this room)</small></span><button id="optUpdate">Update</button></div>
+    <p id="build" style="margin:10px 0 16px;font-size:12px;opacity:.55;text-align:right"></p>
     <button class="go" data-close="menu">Back to the house</button>
   </div>
 </section>
@@ -261,6 +263,7 @@ h1 span:nth-child(6){transform:rotate(1.5deg)} h1 span:nth-child(7){transform:ro
   </div>
 </section>
 
+<script src="update.js"></script>
 <script src="three.min.js"></script>
 <script src="art.js"></script>
 <script src="game.js"></script>

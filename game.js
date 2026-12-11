@@ -23,7 +23,7 @@
   const keys = {};
   let room = null;
 
-  function save() { try { localStorage.setItem('shuteye.v1', JSON.stringify({ ix: G.ix, wrong: G.wrong, ledger: G.ledger, opts: G.opts })); } catch (e) { } }
+  function save() { try { localStorage.setItem('shuteye.v1', JSON.stringify({ ix: G.ix, wrong: G.wrong, ledger: G.ledger, blinks: G.blinks, caught: G.caught, elapsed: Math.round(G.elapsed), opts: G.opts })); } catch (e) { } }
   function load() { try { return JSON.parse(localStorage.getItem('shuteye.v1') || 'null'); } catch (e) { return null; } }
 
   // ------------------------------------------------------------------ how each phase is lit, and what the House says in it
@@ -483,6 +483,7 @@
     $('stBlinks').textContent = G.blinks; const s = Math.floor(G.elapsed); $('stTime').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); $('stCaught').textContent = G.caught;
     document.body.classList.remove('play'); document.body.classList.add('veil'); $('end').classList.add('on');
     G.ix = 0; save();
+    if (Upd) Upd.safe();
   }
 
   // ------------------------------------------------------------------ blinking
@@ -526,6 +527,7 @@
     } else if (B.phase === 'opening') { if (B.t > .26) B.phase = 'open'; }
   }
   function onOpen(ts) {
+    if (G.mode === 'moving' && Upd && Upd.ready) { Voice.stop(); Upd.apply(); return; }   // a new build is waiting: take it now, in the dark, with the room just saved
     document.body.classList.remove('shut'); Voice.stop(); Snd.dark(false);
     if (B.lineId && ts - B.lineT > 1.3) room.said[B.lineId] = true;
     const tn = room.tenant; if (tn && tn.active) faceMe(tn);
@@ -671,7 +673,8 @@
 
   // ------------------------------------------------------------------ screens
   function overlay(id, on) { $(id).classList.toggle('on', on); }
-  function openMenu() { G.mode = 'pause'; syncTilt(); syncOpts(); overlay('menu', true); }
+  function syncUpdate() { $('rowUpdate').style.display = Upd && Upd.ready ? '' : 'none'; $('build').textContent = Upd && Upd.current ? 'Build ' + Upd.current : ''; }
+  function openMenu() { G.mode = 'pause'; syncTilt(); syncOpts(); syncUpdate(); overlay('menu', true); }
   function drawLedger() {
     const s = $('slots'); s.textContent = '';
     for (let i = 0; i < 6; i++) { const d = document.createElement('div'); if (i < G.ledger) { const c = document.createElement('canvas'); c.width = 300; c.height = 200; A.approachGlyph(c); d.appendChild(c); } s.appendChild(d); }
@@ -721,6 +724,14 @@
   $('gentleT').addEventListener('click', () => setGentle(!gentle(), false));
   $('optGentle').addEventListener('click', () => setGentle(!gentle(), true));
   window.__syncVoice = () => syncOpts();
+  // updates (update.js): reload straight away only where nothing is lost; mid-room it waits for the next dark between rooms, or the menu button
+  const Upd = window.ShutEyeUpdate || null;
+  if (Upd) {
+    Upd.idle = () => G.mode === 'title' || G.mode === 'card' || $('end').classList.contains('on');
+    Upd.beforeReload = save;
+    Upd.onReady = () => syncUpdate();
+    $('optUpdate').addEventListener('click', () => Upd.apply());
+  }
   $('optRoom').addEventListener('click', () => { overlay('menu', false); G.mode = 'moving'; forceDark(1.6, () => loadRoom(G.ix)); });
   function newNight() { G.wrong = G.ledger = G.blinks = G.caught = 0; G.elapsed = 0; G.ledgerSeen = false; $('btnLedger').classList.remove('new'); }
   $('optNight').addEventListener('click', () => { overlay('menu', false); newNight(); G.mode = 'moving'; forceDark(1.6, () => loadRoom(0)); });
@@ -753,6 +764,7 @@
     const from = d && d.ix != null ? d : s;
     G.wrong = from.wrong || 0; G.ledger = from.ledger || 0; G.ledgerSeen = !!G.ledger;
     G.ix = clamp(from.ix || 0, 0, ROOMS.length - 1);
+    if (G.ix > 0) { G.blinks = s.blinks || 0; G.caught = s.caught || 0; G.elapsed = s.elapsed || 0; }   // shift totals survive an update reload
     applySkin();
     loadRoom(G.ix);
     syncOpts(); syncGentle(); frame();
