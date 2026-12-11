@@ -4,7 +4,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: forty-nine rooms, six house rules. Current version: v4.2 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: fifty-three rooms, seven house rules. Current version: v4.3 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -127,6 +127,17 @@ Every room states its aim in plain words about a second after you enter (the hin
 ## The name (v3.7)
 
 The game is called **BlinkFold**, with the line "No peeking. Solve the house." Changed on the title screen, the page title, the Home Screen name and manifest, the pause menu build line and the landscape notice. Not changed: the repository, the URL, `localStorage` keys (`shuteye.v1`, `shuteye.build`) and the `ShutEyeUpdate` global.
+
+## Folding (v4.3)
+
+The seventh house rule is **Fold**: what is paper can be creased. Touch a FOLD tab, shut your eyes, and the House makes the crease in the dark, then finishes pressing it flat while you watch. Four rooms use it:
+
+- **The Pleat** (day): a hole in the floor. Pleat the strip with the hole away and the far floor meets yours. The House will not fold the strip you stand on.
+- **Folding Table** (day): a sheet takes three folds, valley or mountain. The chart gives the boat and the hat; the key borrows from both.
+- **Shut Like a Book** (night): three creases across the far page. Fold along the right one and the key lands at your feet; the wrong ones bring the Tenant or drop the key in the gap.
+- **Paper Stairs** (dawn): printed stairs crease upright to reach a ledge, but stand across the door until they are pressed flat again.
+
+`folder()`, `foldTab()` and `tabTick()` in `game.js` are the shared pieces. The title line now reads "The house moves when you're not looking. So no peeking. Solve the house." The room's aim now shows 1.2 seconds after you arrive even if the House is speaking (found by the bug hunt).
 
 ## The House's voice
 
