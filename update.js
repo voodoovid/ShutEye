@@ -3,7 +3,8 @@
    So: every 15 seconds while visible, and whenever the app comes back to the front, fetch version.json
    (stamped on every deploy by tools/stamp.js). If it differs from the build this copy last loaded,
    download the new files, check them against the stamp, then reload, but only at a safe moment
-   (title, end screen, or the dark between rooms), which the game signals through ShutEyeUpdate.safe(). */
+   (title, end screen, or the dark between rooms), which the game signals through ShutEyeUpdate.safe().
+   version.json is written by the Stamp version workflow; never by hand. */
 (function () {
   'use strict';
   const KEY = 'shuteye.build', EVERY = 15000, URL_ = 'version.json';
