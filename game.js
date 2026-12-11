@@ -4,7 +4,7 @@
   const T = THREE, A = window.Art, $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const now = () => performance.now() / 1000;
-  const VERSION = 'v4.1';   // shown in the game; bump on every release
+  const VERSION = 'v4.2';   // shown in the game; bump on every release
   const TOUCH = window.matchMedia && matchMedia('(pointer:coarse)').matches;
 
   // ------------------------------------------------------------------ state
@@ -92,7 +92,7 @@
   // ------------------------------------------------------------------ sound (all synthesised)
   const Snd = (function () {
     const MIX = .4, DUCK = .6;   // music and effects sit permanently under the House's voice (about 8 dB down); while it speaks they only dip a little more
-    let ac = null, master, duckG, noise, ambGain, busE, busC, padGain, duckT = 0;
+    let ac = null, master, duckG, noise, ambGain, busE, busC, padGain, duckT = 0, X = null, pend = null;   // X: sound.js (room ambience, theme, foley, frights), made once the audio is
     const bedE = () => !light() ? 1 : fright() ? .3 : 0; // at dawn the night's hum has not quite left
     // iOS stops the audio clock whenever a system sheet comes up (the motion-sensor question, a call, the app switcher) and does not always start it again
     function wakeAudio() { if (ac && ac.state !== 'running') { try { const p = ac.resume(); p && p.catch && p.catch(() => { }); } catch (e) { } } }
@@ -116,6 +116,7 @@
         const pg = ac.createGain(); pg.gain.value = v[1]; const lfo = ac.createOscillator(); lfo.frequency.value = v[2]; const lg = ac.createGain(); lg.gain.value = v[1] * .6; lfo.connect(lg); lg.connect(pg.gain);
         po.connect(pg); pg.connect(padGain); po.start(); lfo.start();
       });
+      try { X = window.BlinkSound ? window.BlinkSound(ac, master, noise, { phase, fright }) : null; if (X && pend) X.room(pend[0], pend[1], pend[2]); } catch (e) { X = null; }
     }
     function out(pan) { const g = ac.createGain(); if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = clamp(pan || 0, -1, 1); g.connect(p); p.connect(master); } else g.connect(master); return g; }
     function rough(n) { const a = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = Math.sin(Math.PI * i / (n - 1)) * (.35 + Math.random() * .65); a[0] = 0; a[n - 1] = 0; return a; }
@@ -140,27 +141,29 @@
     let vOut = null;
     return {
       init,
-      get ctx() { return ac; }, wake: wakeAudio,
+      get ctx() { return ac; }, wake: wakeAudio, get x() { return X; }, get beds() { return [busE, busC]; },
+      // sound.js, by name: Snd.fx('page'). Quietly does nothing before the first tap or if the file is missing.
+      fx(name, a, b, c) { if (name === 'room') pend = [a, b, c]; if (!X || !X[name]) return false; try { X[name](a, b, c); } catch (e) { } return true; },
       // the recorded voice has its own way out: well above everything else, never ducked, with a limiter so it can be pushed hard
       voiceOut() { if (!vOut) { vOut = ac.createGain(); vOut.gain.value = 2.2; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 4; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .15; vOut.connect(lim); lim.connect(ac.destination); } return vOut; },
       // while the House is speaking, everything else drops well back so the voice carries. secs is a backstop in case the device never says it has finished.
       duck(v, secs) { clearTimeout(duckT); if (!ac) return; duckG.gain.setTargetAtTime(v ? DUCK : 1, ac.currentTime, v ? .06 : .35); if (v) duckT = setTimeout(() => this.duck(false), (secs || 6) * 1000); },
       flick(pan) { nz({ dur: .14, f0: 2100, f1: 900, q: 1.2, gain: .06, pan }); },
       setOn(v) { if (ac) master.gain.setTargetAtTime(v ? MIX : 0, ac.currentTime, .05); },
-      setSkin() { if (!ac) return; busE.gain.setTargetAtTime(bedE(), ac.currentTime, .4); busC.gain.setTargetAtTime(light() ? 1 : 0, ac.currentTime, .4); },
-      dark(v) { if (ac) { ambGain.gain.setTargetAtTime(v ? .6 : .22, ac.currentTime, .25); padGain.gain.setTargetAtTime(v ? 1 : .55, ac.currentTime, .9); } },
+      setSkin() { if (!ac) return; busE.gain.setTargetAtTime(bedE(), ac.currentTime, .4); busC.gain.setTargetAtTime(light() ? 1 : 0, ac.currentTime, .4); if (X) X.skin(); },
+      dark(v) { if (ac) { ambGain.gain.setTargetAtTime(v ? .6 : .22, ac.currentTime, .25); padGain.gain.setTargetAtTime(v ? 1 : .55, ac.currentTime, .9); if (X) X.fold(v, { n: room ? room.n : 0, forced: now() < B.forced || G.mode !== 'play' }); } },
       slide(pan, d) { const g = near(d) * (light() ? .32 : .55); nz({ dur: .78, f0: 650, f1: 2700, q: .9, gain: g, pan, rough: 26 }); for (let k = 0; k < 5; k++) nz({ t: .45 + Math.random() * .45, dur: .03, type: 'highpass', f0: 3400, gain: g * .5, pan }); },
       strain(pan) { nz({ dur: .22, f0: 500, f1: 800, q: 2, gain: .12, pan }); },
       drag(pan, d) { const g = near(d);
         if (!torn()) { nz({ dur: .9, f0: 900, f1: 1900, q: .8, gain: g * .3, pan, rough: 22 }); [0, .16, .3].forEach(t => nz({ t: .25 + t, dur: .09, f0: 1500, q: 1.2, gain: g * .16, pan })); return; }
         nz({ dur: 1.25, type: 'lowpass', f0: 520, f1: 240, q: 2, gain: g * .8, pan, rough: 34 }); tone({ f: 60, f1: 41, dur: 1.0, gain: g * .4, pan }); for (let k = 0; k < 7; k++) nz({ t: .1 + Math.random() * 1, dur: .04, type: 'bandpass', f0: 1500, q: 3, gain: g * .35, pan }); },
       haul(pan, d) { const g = near(d * .5) * (light() ? .55 : 1); nz({ dur: 1.7, type: 'lowpass', f0: 150, f1: 90, q: 1, gain: g * 1.1, pan, rough: 30 }); nz({ dur: 1.3, f0: 500, f1: 1800, q: .8, gain: g * .35, pan, rough: 30 }); nz({ t: .3, dur: 1.1, type: 'lowpass', f0: 380, q: 3, gain: g * .28, pan: -pan * .5, rough: 22 }); },
-      step() { nz({ dur: .07, type: 'lowpass', f0: 280, gain: .13 }); },
+      step() { if (X) { X.step(); return; } nz({ dur: .07, type: 'lowpass', f0: 280, gain: .13 }); },
       ping() { tone({ f: 2093, dur: .7, gain: .12 }); tone({ t: .09, f: 3136, dur: .9, gain: .1 }); },
-      rattle() { [0, .09, .2].forEach(t => nz({ t, dur: .06, type: 'lowpass', f0: 520, gain: .3 })); },
+      rattle() { if (X) X.locked(); [0, .09, .2].forEach(t => nz({ t, dur: .06, type: 'lowpass', f0: 520, gain: .3 })); },
       creak() { if (light()) { tone({ type: 'triangle', f: 110, f1: 150, dur: .6, gain: .04, lp: 700 }); nz({ dur: .5, f0: 700, f1: 1000, q: 5, gain: .035 }); return; } tone({ type: 'sawtooth', f: 88, f1: 172, dur: .75, gain: .09, lp: 900 }); nz({ dur: .7, f0: 700, f1: 1200, q: 6, gain: .08 }); },
-      sting() { if (!fright()) { [D5, Fs5, A5, D6].forEach((f, i) => { tone({ t: i * .11, f, dur: 2.4, gain: .07, att: .01, pan: i % 2 ? .3 : -.3 }); tone({ t: i * .11, f: f * 2, dur: .8, gain: .012, att: .01 }); }); return; } [110, 116.5, 233.1, 659, 698].forEach((f, i) => tone({ type: 'sawtooth', f, f1: f * .97, dur: 1.7, gain: .13, att: .004, lp: 2400, pan: i % 2 ? .4 : -.4 })); nz({ dur: .55, f0: 1400, f1: 300, q: .6, gain: .9, rough: 16 }); tone({ f: 46, dur: 1.4, gain: .5 }); },
-      latch(up) { nz({ dur: .08, type: 'lowpass', f0: 420, gain: .4 }); tone({ t: .07, f: up ? 520 : 310, f1: up ? 790 : 200, dur: .3, gain: .1 }); nz({ t: .1, dur: .05, type: 'highpass', f0: 2600, gain: .08 }); },
+      sting() { if (!fright()) { [D5, Fs5, A5, D6].forEach((f, i) => { tone({ t: i * .11, f, dur: 2.4, gain: .07, att: .01, pan: i % 2 ? .3 : -.3 }); tone({ t: i * .11, f: f * 2, dur: .8, gain: .012, att: .01 }); }); return; } if (X) X.suck(1.2); [110, 116.5, 233.1, 659, 698].forEach((f, i) => tone({ type: 'sawtooth', f, f1: f * .97, dur: 1.7, gain: .13, att: .004, lp: 2400, pan: i % 2 ? .4 : -.4 })); nz({ dur: .55, f0: 1400, f1: 300, q: .6, gain: .9, rough: 16 }); tone({ f: 46, dur: 1.4, gain: .5 }); },
+      latch(up) { if (up && X) X.solved(); nz({ dur: .08, type: 'lowpass', f0: 420, gain: .4 }); tone({ t: .07, f: up ? 520 : 310, f1: up ? 790 : 200, dur: .3, gain: .1 }); nz({ t: .1, dur: .05, type: 'highpass', f0: 2600, gain: .08 }); },
       // the House has finished speaking: for anyone lying face-down, who cannot see that it has
       done() { tone({ t: .25, f: 1318.5, dur: .5, gain: .05, att: .01 }); tone({ t: .37, f: 987.8, dur: .7, gain: .04, att: .01 }); },
       swap(a, b) { nz({ dur: .5, f0: 700, f1: 2600, q: .9, gain: .3, pan: a, rough: 20 }); nz({ t: .12, dur: .5, f0: 2600, f1: 700, q: .9, gain: .3, pan: b, rough: 20 }); tone({ t: .5, f: 880, dur: .5, gain: .05 }); },
@@ -178,7 +181,7 @@
         if (light() && !(fright() && Math.random() < .3)) { const f = 2300 + Math.random() * 900, n = 2 + (Math.random() * 3 | 0); for (let k = 0; k < n; k++) tone({ t: k * .13, f: f * (k % 2 ? 1.12 : 1), f1: f * 1.3, dur: .09, gain: .022, att: .01, pan }); return; }
         nz({ dur: .05, f0: 4200, q: 9, gain: .07, pan }); nz({ t: .13, dur: .05, f0: 3700, q: 9, gain: .06, pan }); },
       scratch() { nz({ dur: .4, f0: 2500, q: 1.5, gain: .2, rough: 14 }); },
-      box(vol, missing) { const c = light(); (c ? TUNE_C : TUNE).forEach((f, i) => { if (i === missing && fright()) return; const t = c ? i * .52 : i * .43 + (i % 2) * .03; tone({ t, f, dur: 1.2, gain: vol, att: .003 }); tone({ t, f: f * 3, dur: .35, gain: vol * .14, att: .002 }); }); }
+      box(vol, missing) { if (X) { X.phrase(vol, missing, G.ix); return; } const c = light(); (c ? TUNE_C : TUNE).forEach((f, i) => { if (i === missing && fright()) return; const t = c ? i * .52 : i * .43 + (i % 2) * .03; tone({ t, f, dur: 1.2, gain: vol, att: .003 }); tone({ t, f: f * 3, dur: .35, gain: vol * .14, att: .002 }); }); }
     };
   })();
   function buzz(p) { try { navigator.vibrate && navigator.vibrate(fright() ? p : 15); } catch (e) { } }
@@ -2596,6 +2599,7 @@
     room = ROOMS[ix](); scene.add(room.group); Rec.keep(['common', ROOMS[ix].name].concat(ROOMS[ix + 1] ? [ROOMS[ix + 1].name] : []));
     G.x = room.start.x; G.z = room.start.z; G.yaw = room.start.yaw; G.pitch = 0; G.walk = G.pending = G.last = G.gaze = G.swA = G.swB = G.seat = null;
     scene.fog.near = room.fog[0]; scene.fog.far = room.fog[1];
+    Snd.fx('room', ROOMS[ix].name, !!room.beat, ix);
     save();
   }
   function forceDark(dur, fn, line) { B.forced = now() + dur; B.onDark = fn; B.line = line || null; }
@@ -2605,14 +2609,14 @@
     'Keep them shut. Up we go. The attic keeps its own time.', 'Keep them shut. Nearly morning. One more room. I have mixed it up a little.',
     'First floor, walked. Keep them shut. There are more rooms than there were. I have been busy.', 'Keep them shut. The pantry next. I am owed something in there.', 'Keep them shut. Square. Now, the gate room. Bring both hands.', 'Keep them shut. The music room. I have been practising.', 'Keep them shut. Something for a steady hand next. Hold the telephone as if it were full.', 'Keep them shut. Steady hands. Now your feet. I have waxed the next floor.', 'Keep them shut. Steady. Now the clock shop. None of them agree, and all of them are mine.', 'Keep them shut. Twelve. Now, a safe. I have forgotten the numbers, so I shall have to tell you them.', 'Keep them shut. The library. Somebody has put my ledgers back in the wrong order. It may have been me.', 'Keep them shut. In order. The packing room next. You may stay on the gallery and give orders.', 'Keep them shut. Packed. The gallery next. Do not touch anything. Well. Touch everything.', 'Keep them shut. You have earned a sit down. The conservatory. Nothing in it bites.', 'Keep them shut. The Lodger is in the next room. He wants a game. Humour him.', 'Keep them shut. I shall turn the next room for you. Several times.', 'Keep them shut. Lost property next. Something was handed in. I have mislaid it.', 'Keep them shut. A passage next. Do pay attention in it.', 'Keep them shut. You have a good eye. It has got dark again. Mind the doors.',
     'Keep them shut, and climb. The night nursery. Somebody is asleep in it. Use your ears.', 'Keep them shut. The counting room. Its lock has ears. So do count.', 'Keep them shut. Down to the boiler. Mind your hands. It is hot, and it has company.', 'Keep them shut. We shall take the lift. It is shy. It only runs in the dark.', 'Keep them shut. Fourth floor. The lamp is out in the next room. You will manage.', 'Keep them shut. You found your way. The next door is shy. Do not stare.', 'Keep them shut. Out. Now meet the family. They change when they are not watched.', 'Keep them shut. The long gallery. You will have to wait for the door. You will not be waiting alone.', 'Keep them shut. The next room is let already. You will not see the guest. Watch the floor.', 'Keep them shut while you can. The air is dry in the long room. You will see.', 'Keep them shut. Dinner is served again. You are on the wrong side of it.', 'Keep them shut. It is nearly morning. I was cleaning a door, and it came apart.', 'Keep them shut. The sun is up. I have let some of it in next door. Do not waste it.', 'Keep them shut. Warm. I could not settle on a size for the next room. Nor for you.', 'Keep them shut. Mind the next room. I have not finished the floor.', 'Keep them shut. Across. Down to the cellar now. It is a little damp at this hour.', 'Keep them shut. Up again. I made a copy of you while you were crossing. Come and meet it.', 'Keep them shut. A plain room next. Nothing in it but my paper. Do admire it.', 'Keep them shut. I ran short of rooms after that, so I hung a glass.', 'Keep them shut. One more before the ledger. I made it twice, to be sure.', 'Keep them shut. Last of all, the ledger room. Bring a pen.'];
-  function nextRoom() { if (room) { G.done[room.id] = 1; } document.body.classList.add('folding'); G.loop = null; G.mode = 'moving'; hint(''); forceDark(9, () => { loadRoom(G.ix + 1); Snd.box(.035, G.ix === ROOMS.length - 1 ? 6 : -1); }, BETWEEN[G.ix]); }
+  function nextRoom() { if (room) { G.done[room.id] = 1; } Snd.fx('doorShut'); document.body.classList.add('folding'); G.loop = null; G.mode = 'moving'; hint(''); forceDark(9, () => { loadRoom(G.ix + 1); Snd.box(.035, G.ix === ROOMS.length - 1 ? 6 : -1); }, BETWEEN[G.ix]); }
   function finish() {
     G.mode = 'end'; G.walk = null; if (room) G.done[room.id] = 1;
     forceDark(8.5, () => { Snd.box(.06, 6); }, 'Signed, and filed. That is the house walked, as far as it goes today. I am still building. Do come back. Bring your eyes.');
   }
   function showEnd() {
     $('stBlinks').textContent = G.blinks; const s = Math.floor(G.elapsed); $('stTime').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); $('stCaught').textContent = G.caught;
-    document.body.classList.remove('play'); document.body.classList.add('veil'); $('end').classList.add('on');
+    document.body.classList.remove('play'); document.body.classList.add('veil'); $('end').classList.add('on'); Snd.fx('play', false); Snd.fx('theme');
     G.ix = 0; save();
     if (Upd) Upd.safe();
   }
@@ -2665,7 +2669,7 @@
   }
   function caughtNow(tn) {
     if (G.mode === 'caught') return; G.seat = null;
-    G.yaw = Math.atan2(-(tn.x - G.x), -(tn.z - G.z)); G.pitch = .04; G.mode = 'caught'; Snd.sting(); buzz([220, 60, 320]);
+    G.yaw = Math.atan2(-(tn.x - G.x), -(tn.z - G.z)); G.pitch = .04; G.mode = 'caught'; Snd.sting(); if (fright()) Snd.fx('heart'); buzz([220, 60, 320]);
     setTimeout(() => forceDark(5.5, () => { const said = room.said, keep = G.loop; G.wrong++; G.caught++; loadRoom(G.ix); G.loop = keep; Object.assign(room.said, said); G.mode = 'moving'; }, 'Too close. Let me fold that back for you. I have kept one small thing for my trouble.'), 1250);
   }
   function onOpen(ts) {
@@ -2854,11 +2858,13 @@
     for (let i = 0; i < 6; i++) { const d = document.createElement('div'); if (i < G.ledger) { if (i === 0) { const c = document.createElement('canvas'); c.width = 300; c.height = 200; A.approachGlyph(c); d.appendChild(c); } else { d.className = 'rule'; const b = document.createElement('b'); b.textContent = RULES[i][0]; const m = document.createElement('small'); m.textContent = RULES[i][1]; d.appendChild(b); d.appendChild(m); } } s.appendChild(d); }
   }
   function startPlay() {
-    document.body.classList.remove('veil'); document.body.classList.add('play'); G.mode = 'play';
+    document.body.classList.remove('veil'); document.body.classList.add('play'); G.mode = 'play'; Snd.fx('title', false); Snd.fx('play', true);
     if (G.ix === 0) { hint(TOUCH ? 'Drag to look around. Hold down to walk, slide to look.' : 'Drag to look around. Hold the mouse down to walk.', 7000); setTimeout(() => { if (G.mode === 'play' && room.id === 'desk' && room.n === 0) hint(!TOUCH ? 'Hold Space to shut your eyes.' : 'Hold the eye button to shut your eyes. Let go to open them.'); }, 9000); }
   }
+  // the title music starts with the first finished touch anywhere on the title screen: no page may make a sound before that
+  ['pointerup', 'touchend'].forEach(ev => $('title').addEventListener(ev, () => { if (G.mode === 'title' || !G.mode) { Snd.init(); Snd.fx('title', true); } }));
   $('begin').addEventListener('click', () => {
-    Snd.init(); Voice.unlock(); stayAwake(); Snd.box(.05, -1); Rec.keep(); initSensors();
+    Snd.init(); Voice.unlock(); stayAwake(); if (!Snd.fx('title', true)) Snd.box(.05, -1); Rec.keep(); initSensors();
     $('how').textContent = howText();
     overlay('title', false); overlay('card', true); G.mode = 'card';
   });
@@ -2868,7 +2874,7 @@
   const LAND = window.matchMedia ? matchMedia('(orientation: landscape) and (max-height: 540px) and (pointer: coarse)') : null;
   function onLand() { if (!LAND) return; if (LAND.matches) { if (G.mode === 'play' && B.phase === 'open') { G.mode = 'pause'; G.turned = true; G.walk = null; } } else if (G.turned) { G.turned = false; if (G.mode === 'pause' && !document.querySelector('.overlay.on')) G.mode = 'play'; } }
   if (LAND) { LAND.addEventListener ? LAND.addEventListener('change', onLand) : LAND.addListener(onLand); }
-  $('btnLedger').addEventListener('click', () => { if (G.mode !== 'play') return; $('btnLedger').classList.remove('new'); drawLedger(); G.mode = 'pause'; overlay('ledger', true); });
+  $('btnLedger').addEventListener('click', () => { if (G.mode !== 'play') return; $('btnLedger').classList.remove('new'); drawLedger(); Snd.fx('page'); G.mode = 'pause'; overlay('ledger', true); });
   document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { overlay(b.dataset.close, false); G.noteOpen = false; G.mode = 'play'; }));
   function syncOpts() {
     $('optSound').textContent = G.opts.sound ? 'On' : 'Off'; $('optRec').textContent = !Rec.ok || G.opts.rec === false ? 'Phone' : 'Natural'; $('optSub').textContent = G.opts.sub ? 'On' : 'Off'; $('optInvX').textContent = G.opts.invX ? 'On' : 'Off'; $('optInvY').textContent = G.opts.invY ? 'On' : 'Off';
