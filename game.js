@@ -4,7 +4,7 @@
   const T = THREE, A = window.Art, $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const now = () => performance.now() / 1000;
-  const VERSION = 'v2.8';   // shown in the game; bump on every release
+  const VERSION = 'v2.8.1';   // shown in the game; bump on every release
   const TOUCH = window.matchMedia && matchMedia('(pointer:coarse)').matches;
 
   // ------------------------------------------------------------------ state
@@ -1940,12 +1940,13 @@
 
   // ------------------------------------------------------------------ looking, walking, touching
   const NDC = [[0, 0], [.07, 0], [-.07, 0], [0, .09], [0, -.09]], v2 = new T.Vector2();
+  const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };   // a thing inside a hidden group cannot be looked at or touched
   function gazeUpdate(dt) {
     let hit = null;
     for (let i = 0; i < NDC.length && !hit; i++) {
       v2.set(NDC[i][0], NDC[i][1]); ray.setFromCamera(v2, cam);
       const hs = ray.intersectObjects(room.hits, false);
-      for (let k = 0; k < hs.length; k++) { let t = hs[k].object.userData.thing; if (!hs[k].object.visible) continue; t = t.host || t; if (t === G.seat) continue; if (t.lookable && !t.gone) { hit = t; break; } }
+      for (let k = 0; k < hs.length; k++) { let t = hs[k].object.userData.thing; if (!shown(hs[k].object)) continue; t = t.host || t; if (t === G.seat) continue; if (t.lookable && !t.gone) { hit = t; break; } }
     }
     if (hit !== G.gaze) { G.gaze = hit; G.gazeT = 0; } else G.gazeT += dt;
     if (hit && G.gazeT > .12) {
@@ -2006,7 +2007,7 @@
     if (G.mode !== 'play' || B.phase !== 'open') return;
     const r = canvas.getBoundingClientRect(); v2.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam);
     const hs = ray.intersectObjects(room.hits, false);
-    const h = hs.find(h => { const t = h.object.userData.thing; return t.use && !t.gone && t !== G.seat && h.object.visible && (t.ng !== 2 || t.ghostUse); });
+    const h = hs.find(h => { const t = h.object.userData.thing; return t.use && !t.gone && t !== G.seat && shown(h.object) && (t.ng !== 2 || t.ghostUse); });
     if (h) {
       const t = h.object.userData.thing, d = distTo(t);
       if (d <= t.reach) { G.walk = null; t.use(); return; }
