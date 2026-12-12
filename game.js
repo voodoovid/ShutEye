@@ -4,7 +4,7 @@
   const T = THREE, A = window.Art, $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const now = () => performance.now() / 1000;
-  const VERSION = 'v4.4.2';   // shown in the game; bump on every release
+  const VERSION = 'v4.4.3';   // shown in the game; bump on every release
   const TOUCH = window.matchMedia && matchMedia('(pointer:coarse)').matches;
 
   // ------------------------------------------------------------------ state
@@ -2632,12 +2632,22 @@
     const n = new T.Group(), post = new T.Mesh(new T.BoxGeometry(.04, .8, .04), new T.MeshBasicMaterial({ color: 0xc39a45 })); post.position.y = .4; n.add(post);
     const m = cutMesh(art('sign', (o && o.text) || 'FOLD'), false); const sc0 = (o && o.sc) || 1.9; m.position.y = .78; m.scale.set(sc0, sc0, 1); n.add(m);
     const gl = glow(n, 0, .98, .03, 1.5); gl.visible = false;
-    const grab = new T.Mesh(new T.BoxGeometry(1.0, 1.3, .4), new T.MeshBasicMaterial({ visible: false })); grab.position.y = .65; n.add(grab); n.rotation.y = rot || 0;
-    const t = thing(R, Object.assign({ id: 'tab' + id, tab: id, node: n, x, z, lookable: false, solid: false, fixed: true, reach: 2.4, far: 'A paper tab. It says FOLD.',
-      use() { R.pick = R.pick === id ? null : id; Snd.tick(); buzz(10); caption(R.pick === id ? 'Crease chosen. Shut your eyes and the House folds there.' : 'Crease let go.', 3400); } }, o || {}));
+    const ga = art('sign', (o && o.text) || 'FOLD'), grab = new T.Mesh(new T.BoxGeometry(ga.W * sc0 * 1.06, ga.H * sc0 * 1.15, .08), new T.MeshBasicMaterial({ visible: false })); grab.position.y = .78; n.add(grab);   // the touch and gaze box is the sign itself, so a nearer sign never answers for one behind it n.rotation.y = rot || 0;
+    const t = thing(R, Object.assign({ id: 'tab' + id, tab: id, node: n, x, z, lookable: false, solid: false, fixed: true, reach: 2.4, far: 'A paper sign. Look at it and shut your eyes, and the House folds there.',
+      use() { R.pick = id; Snd.tick(); buzz(10); caption('Chosen. Now shut your eyes and the House folds there.', 3400); } }, o || {}));
     t.gl = gl; t.sign = m; t.sc0 = sc0; (R.tabs || (R.tabs = [])).push(t); return t;
   }
-  const tabTick = R => (R.tabs || []).forEach(t => { const on = R.pick === t.tab, s = t.sc0 * (on ? 1.25 : 1); t.gl.visible = on; t.sign.scale.set(s, s, 1); });
+  // A sign is chosen by looking at it (the mark in the middle of the screen) when the eyes shut, or by touching it first. Looking needs no touch and no walking.
+  const TABAIM = [[0, 0], [0, .1], [0, -.1], [.14, 0], [-.14, 0]];
+  function tabTick(R) {
+    if (G.mode === 'play' && B.phase === 'open') {
+      let gz = null;
+      for (let i = 0; i < TABAIM.length && gz == null; i++) { v2.set(TABAIM[i][0], TABAIM[i][1]); ray.setFromCamera(v2, cam); const hs = ray.intersectObjects(R.hits, false); for (let k = 0; k < hs.length; k++) { if (!shown(hs[k].object)) continue; const t = hs[k].object.userData.thing; if (t && t.tab !== undefined) gz = t.tab; break; } }
+      if (gz != null && gz !== R.gazeTab && now() - (R.gazeSaid || 0) > 5) { R.gazeSaid = now(); caption('You are looking at a sign. Shut your eyes now and the House folds there.', 3000); }
+      R.gazeTab = gz;
+    }
+    (R.tabs || []).forEach(t => { const on = R.pick === t.tab || (R.pick == null && R.gazeTab === t.tab), s = t.sc0 * (on ? 1.25 : 1); t.gl.visible = on; t.sign.scale.set(s, s, 1); });
+  }
 
   // Room: the pleat (day). Teaches Fold. Five strips of floor; the middle one is a hole. Touch a strip's tab and blink: that strip is
   // pleated away and everything beyond it comes two metres nearer. One pleat at a time. Fold the hole away.
@@ -2663,7 +2673,7 @@
     const key = thing(R, { id: 'key', name: 'the key', node: hanging(art('key'), 1.22), x: -1.2, z: -3, hang: true, solid: false, fixed: true, lookable: false, reach: 1.8, far: 'A key, hanging beyond the gap.', use() { R.keyTaken = true; takeKey(key, 'The key to the pleated room.'); } });
     const door = thing(R, { id: 'door', node: standing(art('door', 50), 0), x: 0, z: -5.55, r: .4, reach: 1.8, solid: false, lookable: false, far: 'The door, at the far end.',
       use() { if (!G.hasKey) { Snd.rattle(); caption('Locked. The key hangs just beyond the gap.', 4000); return; } Snd.creak(); G.done.pleat = 1; nextRoom(); } });
-    const tabs = [1, 2, 3].map(i => foldTab(R, i, 1.3, 0, 0));
+    const tabs = [1, 2, 3].map(i => foldTab(R, i, [0, -1.5, 1.3, -.2][i], 0, 0));   // spread sideways: from the start no sign stands in front of another
     const pose = () => {
       P.forEach((p, i) => { const c = Math.max(.02, 1 - f[i]), th = Math.acos(c); p.pg.position.set(0, .012, zs(i, f)); p.hA.rotation.x = th; p.hB.position.z = -L * c; p.hB.rotation.x = -th; p.hA.visible = p.hB.visible = f[i] < .985; });
       endG.position.z = zs(N, f) + .02; door.node.position.z = zs(N, f) + .45; key.node.position.z = zs(3, f) - L / 2 * (1 - f[3]);
@@ -2690,11 +2700,11 @@
     R.debug = () => ({ want, z: +G.z.toFixed(1), walk: R.walk.length });
     R.line = () => {
       const s = R.said;
-      if (!s.a) return ['a', 'This room is mine to fold. See the tabs. Touch one, then rest your eyes, and I will put a pleat in the floor just there. I am allowed to finish a fold while you watch. It is only tidying.'];
+      if (!s.a) return ['a', 'This room is mine to fold. See the signs. Look at one, then rest your eyes, and I will put a pleat in the floor just there. I am allowed to finish a fold while you watch. It is only tidying.'];
       if (G.hasKey && !s.k) return ['k', 'The key. And you never crossed the gap. The gap crossed you.'];
       if (want[PIT] && !s.f) return ['f', 'There. A hole is only paper with nothing printed on it. It folds as well as anything.'];
       if (R.folds && !want[PIT] && !s.g) return ['g', 'A pleat. What was two strides away is none. But you have folded good floor, and kept the hole.'];
-      if (R.n >= 5 && !R.folds && !s.h) return ['h', 'Touch a tab that says fold. Then rest your eyes. I cannot fold while you are watching the crease.'];
+      if (R.n >= 5 && !R.folds && !s.h) return ['h', 'Look straight at a sign that says fold. Then rest your eyes. I cannot fold while you are watching the crease.'];
       return null;
     };
     return R;
@@ -2712,7 +2722,7 @@
     R.walk = [{ x0: -2.6, x1: 2.6, z0: -.85, z1: 3.2 }]; R.start = { x: 0, z: 2.2, yaw: 0 }; R.fog = [12, 34];
     const gap = new T.Mesh(new T.PlaneGeometry(6, 1), new T.MeshBasicMaterial({ color: 0x0a0806 })); gap.rotation.x = -H2; gap.position.set(0, .012, -1.5); g.add(gap);
     const CR = [-2, -3, -4.5], GAP0 = -2, GAP1 = -1, creaseM = new T.MeshBasicMaterial({ color: 0xa2472a });
-    CR.forEach((c, i) => { const m = new T.Mesh(new T.PlaneGeometry(6, .05), creaseM); m.rotation.x = -H2; m.position.set(0, .013, c - (i ? 0 : .04)); g.add(m); foldTab(R, i, -1.7 + i * .25, c - (i ? 0 : .12), .25, { reach: 14, far: null }); });
+    CR.forEach((c, i) => { const m = new T.Mesh(new T.PlaneGeometry(6, .05), creaseM); m.rotation.x = -H2; m.position.set(0, .013, c - (i ? 0 : .04)); g.add(m); foldTab(R, i, [-1.7, 0, 1.7][i], c - (i ? 0 : .12), 0, { reach: 14, far: null }); });
     const page = new T.Mesh(new T.PlaneGeometry(6, 1), new T.MeshBasicMaterial({ color: 0xe6dcc3, side: T.DoubleSide, transparent: true, opacity: .93 })), pageG = new T.Group(); page.rotation.x = -H2; pageG.add(page); pageG.visible = false; g.add(pageG);
     const KEY0 = [1.6, -6.5], kn = new T.Group(), km = cutMesh(art('key')); km.position.y = .82; km.scale.set(.7, .7, 1); kn.add(km); const st = new T.Mesh(new T.BoxGeometry(.3, .8, .3), mat(Tex.wood)); st.position.y = .4; kn.add(st);
     const key = thing(R, { id: 'key', name: 'the key', node: kn, x: KEY0[0], z: KEY0[1], solid: false, fixed: true, lookable: false, reach: 1.9, far: 'A key on a stand. On the far page.', use() { takeKey(key, 'The key. It came across with the fold.'); } });
@@ -2785,7 +2795,7 @@
     R.debug = () => ({ up, h: +hAt(G.x, G.z).toFixed(2) });
     R.line = () => {
       const s = R.said;
-      if (!s.a) return ['a', 'I ran out of card for a staircase. So I printed one. Touch the tab and rest, and I will crease it upright. Touch it again, and I will press it flat.'];
+      if (!s.a) return ['a', 'I ran out of card for a staircase. So I printed one. Look at the sign and rest, and I will crease it upright. Do it again, and I will press it flat.'];
       if (G.hasKey && up && !s.k) return ['k', 'The key. Now, the door is behind the stairs, is it not. How thoughtless of me.'];
       if (up && !s.u) return ['u', 'Up they come. Every other crease the other way. A concertina. Tread softly. They are only paper.'];
       if (G.hasKey && !up && !s.w) return ['w', 'Flat again. You fold a tidy room. I may keep you.'];
@@ -2811,7 +2821,7 @@
     const pn = new T.Group(), sh = {}; [['s0', art('sheet', 0)], ['s1', art('sheet', 1)], ['s2', art('sheet', 2)]].concat(Object.keys(NAMES).map(k => [k, art('fold3', k)])).forEach(q => { const m = cutMesh(q[1], false); m.visible = false; pn.add(m); sh[q[0]] = m; });
     let seq = '', cur = 's0'; const show = k => { cur = k; Object.keys(sh).forEach(q => { sh[q].visible = q === k; }); }; show('s0');
     const paper = thing(R, { id: 'paper', name: 'the sheet', node: pn, x: 0, z: -1.7, solid: false, fixed: true, lookable: false, reach: 2.2,
-      use() { if (cur === 'key') { takeKey(paper, 'A paper key. Stiff enough to turn.'); return; } caption(seq.length < 3 ? 'A sheet of paper, folded ' + ['not at all', 'once', 'twice'][seq.length] + '. Touch VALLEY or MOUNTAIN, then shut your eyes.' : NAMES[cur] + ' Touch SMOOTH FLAT and shut your eyes to start again.', 4600); } });
+      use() { if (cur === 'key') { takeKey(paper, 'A paper key. Stiff enough to turn.'); return; } caption(seq.length < 3 ? 'A sheet of paper, folded ' + ['not at all', 'once', 'twice'][seq.length] + '. Look at VALLEY or MOUNTAIN, then shut your eyes.' : NAMES[cur] + ' Touch SMOOTH FLAT and shut your eyes to start again.', 4600); } });
     pn.position.y = .9;
     foldTab(R, 'V', -.75, -1.05, 0, { text: 'V: VALLEY', sc: 1.15, far: 'A paper tab. It says VALLEY.' }); foldTab(R, 'M', .75, -1.05, 0, { text: 'M: MOUNTAIN', sc: 1.15, far: 'A paper tab. It says MOUNTAIN.' }); foldTab(R, 'F', 0, -.8, 0, { text: 'SMOOTH FLAT', sc: 1.0, far: 'A paper tab. It says SMOOTH FLAT.' });
     thing(R, { id: 'door', node: standing(art('door', 53), 0), x: 2.1, z: -3.15, r: .4, reach: 1.8, solid: false, lookable: false,
@@ -2819,7 +2829,7 @@
     R.onStep = () => {
       const pk = R.pick; R.pick = null; R.msg = ''; R.say = null; if (pk == null || G.hasKey) return;
       if (pk === 'F') { seq = ''; show('s0'); R.msg = 'The sheet has been smoothed flat.'; }
-      else if (seq.length >= 3) { R.msg = 'It will not take another fold. Touch SMOOTH FLAT to start again.'; return; }
+      else if (seq.length >= 3) { R.msg = 'It will not take another fold. Look at SMOOTH FLAT and shut your eyes to start again.'; return; }
       else { seq += pk; R.folds = (R.folds || 0) + 1; if (seq.length < 3) { show('s' + seq.length); R.msg = (pk === 'V' ? 'A valley fold. ' : 'A mountain fold. ') + (3 - seq.length) + ' to go.'; } else { const k = MAP[seq] || 'crumple'; show(k); R.made = k; R.msg = NAMES[k]; R.say = { boat: 'A boat. Very nice. It will not open a door.', hat: 'A hat. It suits you. It is not a key.', dart: 'A dart. Do not throw it at the cat.', key: 'A key. Paper. But then, so is the lock.', crumple: 'That is not anything. That is a crumple. Smooth it flat.' }[k]; } }
       Snd.slide(0, 2); buzz([20, 40, 20]); F.go('p', x => { pn.scale.set(x, 1, 1); }, .15, 1);
     };
@@ -2883,6 +2893,8 @@
   function checkCaught() { const t = room.tenant; if (t && t.active && distTo(t) < 1.0) B.caught = true; }
   function doStep() {
     B.stepped = true; G.blinks++; room.n++;
+    if (room.tabs && room.pick == null && room.gazeTab != null) room.pick = room.gazeTab;   // the sign you were looking at when your eyes shut
+    if (room.tabs) room.gazeTab = null;
     const t = B.target, a = G.seat || G.swA, b = G.swB; let moved = 0; G.swA = G.swB = null;
     if (room.exchange && a && b && a !== b && !a.gone && !b.gone) { swap(a, b); if (G.seat) { G.x = G.seat.x; G.z = G.seat.z; } moved = 1; Snd.swap(panOf(a), panOf(b)); buzz([20, 30, 20]); room.swaps = (room.swaps || 0) + 1; }
     else if (t && !t.gone && !room.beat) {
@@ -3205,10 +3217,10 @@
     sizes: 'Take the key from the top of the wardrobe, then leave by the tiny door. Shut your eyes while looking up to grow, or while looking down to shrink.',
     dry: 'Fetch the key from the far end and get back to the door. Your eyes shut on their own every six seconds. On every blink the Tenant comes half the distance to you.',
     echo: 'Open the two gates. A gate is open while your paper copy stands on its loose board. The copy stands wherever you were standing one blink ago.',
-    pleat: 'Cross the gap and take the key. Touch a FOLD tab, then shut your eyes: the House pleats that strip of floor away and everything beyond it comes nearer.',
-    half: 'Bring the key over to your side. Touch a FOLD tab, then shut your eyes: everything beyond that crease lands the same distance on your side of it. What lands in the gap falls.',
-    steps: 'Get the key from the ledge, then leave by the door beside the stairs. Touch the FOLD tab and shut your eyes to fold the printed stairs upright, or flat again.',
-    origami: 'Fold the sheet into a key. Touch VALLEY or MOUNTAIN, then shut your eyes: one fold. Three folds make a shape. The chart on the wall says which folds make a key.',
+    pleat: 'Cross the gap and take the key. Look straight at a FOLD sign (or touch it), then shut your eyes: the House pleats that strip of floor away and everything beyond it comes nearer.',
+    half: 'Bring the key over to your side. Look straight at a FOLD sign (or touch it), then shut your eyes: everything beyond that crease lands the same distance on your side of it. What lands in the gap falls.',
+    steps: 'Get the key from the ledge, then leave by the door beside the stairs. Look straight at the FOLD sign and shut your eyes to fold the printed stairs upright, or flat again.',
+    origami: 'Fold the sheet into a key. Look straight at VALLEY or MOUNTAIN (or touch it), then shut your eyes: one fold. Three folds make a shape. The chart on the wall says which folds make a key.',
     solve: 'You are the piece. Each blink the House slides you one square the way you are facing. Reach the red square. Squares with an eye send you back.',
     twin: 'Touch the one thing that does not match its twin. Three times.', ledger: 'Get past the Tenant in the doorway. Pull one cord. One bargain only.'
   };
