@@ -4,7 +4,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: fifty-three rooms, seven house rules. Current version: v4.3 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: fifty-four rooms, seven house rules. Current version: v4.4 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -138,6 +138,10 @@ The seventh house rule is **Fold**: what is paper can be creased. Touch a FOLD t
 - **Paper Stairs** (dawn): printed stairs crease upright to reach a ledge, but stand across the door until they are pressed flat again.
 
 `folder()`, `foldTab()` and `tabTick()` in `game.js` are the shared pieces. The title line now reads "The house moves when you're not looking. So no peeking. Solve the house." The room's aim now shows 1.2 seconds after you arrive even if the House is speaking (found by the bug hunt).
+
+## The House Solves You (v4.4)
+
+A dawn room near the end where the roles swap: you are the piece on the House's board. You cannot walk. Each blink it slides you one square the way you face; squares with an eye send you back to the corner; the red square by the door is where you fit.
 
 ## The House's voice
 
