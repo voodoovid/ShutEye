@@ -6,7 +6,8 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const root = path.join(__dirname, '..');
 // Everything the browser loads. Add new shipped files here (or new folders to DIRS).
-const FILES = ['index.html', 'update.js', 'sw.js', 'game.js', 'sound.js', 'art.js', 'three.min.js', 'manifest.webmanifest'];
+// The game moved to github.com/voodoovid/BlinkFold. What is left here is the page that sends players across.
+const FILES = ['index.html', 'manifest.webmanifest'];
 const DIRS = ['icons'];
 for (const d of DIRS) for (const f of fs.readdirSync(path.join(root, d)).sort()) FILES.push(d + '/' + f);
 
