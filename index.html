@@ -133,7 +133,7 @@ body.shut .chip,body.shut #inv{opacity:0;pointer-events:none}
 button:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
 
 /* cards and overlays */
-.overlay{position:fixed;inset:0;z-index:30;display:none;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.overlay{position:fixed;inset:0;z-index:30;display:none;overflow:auto;touch-action:pan-y}
 .overlay.on{display:flex}
 /* the title: the name cut out of card and pinned across the top of the house; the way in at the bottom, under the thumb */
 body.veil:has(#title.on) #view{filter:none}
@@ -285,7 +285,7 @@ h1 .w2 span:nth-child(1){--r:2.5deg;--y:0px;background-color:var(--rust);color:v
   <div class="paper">
     <h2>Rooms</h2>
     <p class="sub">Step straight into any room</p>
-    <div id="roomList" style="max-height:56vh;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:0 0 16px"></div>
+    <div id="roomList" style="max-height:56vh;overflow-y:auto;margin:0 0 16px"></div>
     <button class="go" data-close="rooms">Back to the house</button>
   </div>
 </section>
@@ -338,5 +338,18 @@ h1 .w2 span:nth-child(1){--r:2.5deg;--y:0px;background-color:var(--rust);color:v
 <script src="art.js"></script>
 <script src="sound.js"></script>
 <script src="game.js"></script>
+<script>
+/* iOS, mostly as a Home Screen app: after a reload (the update check reloads the page) the page can be drawn a little lower than where touches land,
+   so a press on one button reaches the one above it. Putting the page back at the top and making the browser measure the screen again clears it. */
+(function () {
+  var m = document.querySelector('meta[name="viewport"]'), c = m && m.getAttribute('content');
+  function fix() { try { if (window.scrollX || window.scrollY) window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (e) { } }
+  function remeasure() { fix(); if (!m) return; m.setAttribute('content', c + ', minimum-scale=1'); requestAnimationFrame(function () { m.setAttribute('content', c); fix(); }); }
+  window.addEventListener('load', function () { remeasure(); setTimeout(remeasure, 400); setTimeout(remeasure, 1500); });
+  window.addEventListener('pageshow', remeasure); window.addEventListener('orientationchange', function () { setTimeout(remeasure, 300); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) remeasure(); });
+  window.addEventListener('scroll', fix, { passive: true }); document.addEventListener('touchstart', fix, { passive: true, capture: true });
+})();
+</script>
 </body>
 </html>

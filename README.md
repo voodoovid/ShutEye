@@ -4,7 +4,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: fifty-four rooms, seven house rules. Current version: v4.4 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: fifty-four rooms, seven house rules. Current version: v4.4.1 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -142,6 +142,10 @@ The seventh house rule is **Fold**: what is paper can be creased. Touch a FOLD t
 ## The House Solves You (v4.4)
 
 A dawn room near the end where the roles swap: you are the piece on the House's board. You cannot walk. Each blink it slides you one square the way you face; squares with an eye send you back to the corner; the red square by the door is where you fit.
+
+## v4.4.1
+
+On iPhone the title buttons could be drawn below where presses landed, so "Go back on shift" toggled Gentle. Not reproducible off-device; the likely cause is iOS mis-measuring the screen after the update reload. The page now resets its scroll position and re-measures the screen on load, on return and on every touch, and the old `-webkit-overflow-scrolling` rule is gone.
 
 ## The House's voice
 
