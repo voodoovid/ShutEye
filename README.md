@@ -4,7 +4,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: fifty-four rooms, seven house rules. Current version: v4.4.2 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: fifty-four rooms, seven house rules. Current version: v4.4.3 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -150,6 +150,10 @@ On iPhone the title buttons could be drawn below where presses landed, so "Go ba
 ## v4.4.2
 
 v4.4.1 did not cure the iPhone touch offset: a screenshot showed an empty strip along the bottom, the page drawn about a status bar's height above where touches land (FOLD signs and menu buttons did not answer where drawn). The script at the end of `index.html` (`BFView`) now keeps menus from passing their scrolling on to the page, nudges the page back on load and on return, passes presses on to what is drawn under the finger when the screen measures short by the same amount the touches are shifted, and prints the measurements at the bottom of the pause menu. Unconfirmed until tried on the phone.
+
+## v4.4.3
+
+Fold signs are now chosen by **looking** at them: aim the mark in the middle of the screen at a sign and shut your eyes. The sign lifts and glows while it is aimed at, and a caption says so. Touching a sign still works, and a second touch no longer un-chooses it. Before, a sign had to be touched from within reach, which failed on the phone and could not reach the far signs at all.
 
 ## The House's voice
 
