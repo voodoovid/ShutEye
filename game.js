@@ -2632,7 +2632,7 @@
     const n = new T.Group(), post = new T.Mesh(new T.BoxGeometry(.04, .8, .04), new T.MeshBasicMaterial({ color: 0xc39a45 })); post.position.y = .4; n.add(post);
     const m = cutMesh(art('sign', (o && o.text) || 'FOLD'), false); const sc0 = (o && o.sc) || 1.9; m.position.y = .78; m.scale.set(sc0, sc0, 1); n.add(m);
     const gl = glow(n, 0, .98, .03, 1.5); gl.visible = false;
-    const grab = new T.Mesh(new T.BoxGeometry(1.0, 1.3, .4), new T.MeshBasicMaterial({ visible: false })); grab.position.y = .65; n.add(grab); n.rotation.y = rot || 0;
+    const ga = art('sign', (o && o.text) || 'FOLD'), grab = new T.Mesh(new T.BoxGeometry(ga.W * sc0 * 1.06, ga.H * sc0 * 1.15, .08), new T.MeshBasicMaterial({ visible: false })); grab.position.y = .78; n.add(grab);   // the touch and gaze box is the sign itself, so a nearer sign never answers for one behind it n.rotation.y = rot || 0;
     const t = thing(R, Object.assign({ id: 'tab' + id, tab: id, node: n, x, z, lookable: false, solid: false, fixed: true, reach: 2.4, far: 'A paper sign. Look at it and shut your eyes, and the House folds there.',
       use() { R.pick = id; Snd.tick(); buzz(10); caption('Chosen. Now shut your eyes and the House folds there.', 3400); } }, o || {}));
     t.gl = gl; t.sign = m; t.sc0 = sc0; (R.tabs || (R.tabs = [])).push(t); return t;
@@ -2673,7 +2673,7 @@
     const key = thing(R, { id: 'key', name: 'the key', node: hanging(art('key'), 1.22), x: -1.2, z: -3, hang: true, solid: false, fixed: true, lookable: false, reach: 1.8, far: 'A key, hanging beyond the gap.', use() { R.keyTaken = true; takeKey(key, 'The key to the pleated room.'); } });
     const door = thing(R, { id: 'door', node: standing(art('door', 50), 0), x: 0, z: -5.55, r: .4, reach: 1.8, solid: false, lookable: false, far: 'The door, at the far end.',
       use() { if (!G.hasKey) { Snd.rattle(); caption('Locked. The key hangs just beyond the gap.', 4000); return; } Snd.creak(); G.done.pleat = 1; nextRoom(); } });
-    const tabs = [1, 2, 3].map(i => foldTab(R, i, 1.3, 0, 0));
+    const tabs = [1, 2, 3].map(i => foldTab(R, i, [0, -1.5, 1.3, -.2][i], 0, 0));   // spread sideways: from the start no sign stands in front of another
     const pose = () => {
       P.forEach((p, i) => { const c = Math.max(.02, 1 - f[i]), th = Math.acos(c); p.pg.position.set(0, .012, zs(i, f)); p.hA.rotation.x = th; p.hB.position.z = -L * c; p.hB.rotation.x = -th; p.hA.visible = p.hB.visible = f[i] < .985; });
       endG.position.z = zs(N, f) + .02; door.node.position.z = zs(N, f) + .45; key.node.position.z = zs(3, f) - L / 2 * (1 - f[3]);
@@ -2722,7 +2722,7 @@
     R.walk = [{ x0: -2.6, x1: 2.6, z0: -.85, z1: 3.2 }]; R.start = { x: 0, z: 2.2, yaw: 0 }; R.fog = [12, 34];
     const gap = new T.Mesh(new T.PlaneGeometry(6, 1), new T.MeshBasicMaterial({ color: 0x0a0806 })); gap.rotation.x = -H2; gap.position.set(0, .012, -1.5); g.add(gap);
     const CR = [-2, -3, -4.5], GAP0 = -2, GAP1 = -1, creaseM = new T.MeshBasicMaterial({ color: 0xa2472a });
-    CR.forEach((c, i) => { const m = new T.Mesh(new T.PlaneGeometry(6, .05), creaseM); m.rotation.x = -H2; m.position.set(0, .013, c - (i ? 0 : .04)); g.add(m); foldTab(R, i, -1.7 + i * .25, c - (i ? 0 : .12), .25, { reach: 14, far: null }); });
+    CR.forEach((c, i) => { const m = new T.Mesh(new T.PlaneGeometry(6, .05), creaseM); m.rotation.x = -H2; m.position.set(0, .013, c - (i ? 0 : .04)); g.add(m); foldTab(R, i, [-1.7, 0, 1.7][i], c - (i ? 0 : .12), 0, { reach: 14, far: null }); });
     const page = new T.Mesh(new T.PlaneGeometry(6, 1), new T.MeshBasicMaterial({ color: 0xe6dcc3, side: T.DoubleSide, transparent: true, opacity: .93 })), pageG = new T.Group(); page.rotation.x = -H2; pageG.add(page); pageG.visible = false; g.add(pageG);
     const KEY0 = [1.6, -6.5], kn = new T.Group(), km = cutMesh(art('key')); km.position.y = .82; km.scale.set(.7, .7, 1); kn.add(km); const st = new T.Mesh(new T.BoxGeometry(.3, .8, .3), mat(Tex.wood)); st.position.y = .4; kn.add(st);
     const key = thing(R, { id: 'key', name: 'the key', node: kn, x: KEY0[0], z: KEY0[1], solid: false, fixed: true, lookable: false, reach: 1.9, far: 'A key on a stand. On the far page.', use() { takeKey(key, 'The key. It came across with the fold.'); } });
