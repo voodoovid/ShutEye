@@ -4,7 +4,7 @@
 
 The house only moves when you're not looking. So stop looking.
 
-A papercraft puzzle game, as a web prototype: fifty-four rooms, seven house rules. Current version: v4.4.1 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
+A papercraft puzzle game, as a web prototype: fifty-four rooms, seven house rules. Current version: v4.4.2 (shown on the title screen and in the pause menu; bump `VERSION` in `game.js` on every release).
 
 Play: https://voodoovid.github.io/ShutEye/
 
@@ -146,6 +146,10 @@ A dawn room near the end where the roles swap: you are the piece on the House's 
 ## v4.4.1
 
 On iPhone the title buttons could be drawn below where presses landed, so "Go back on shift" toggled Gentle. Not reproducible off-device; the likely cause is iOS mis-measuring the screen after the update reload. The page now resets its scroll position and re-measures the screen on load, on return and on every touch, and the old `-webkit-overflow-scrolling` rule is gone.
+
+## v4.4.2
+
+v4.4.1 did not cure the iPhone touch offset: a screenshot showed an empty strip along the bottom, the page drawn about a status bar's height above where touches land (FOLD signs and menu buttons did not answer where drawn). The script at the end of `index.html` (`BFView`) now keeps menus from passing their scrolling on to the page, nudges the page back on load and on return, passes presses on to what is drawn under the finger when the screen measures short by the same amount the touches are shifted, and prints the measurements at the bottom of the pause menu. Unconfirmed until tried on the phone.
 
 ## The House's voice
 
