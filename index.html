@@ -1,392 +1,45 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="BlinkFold: no peeking. Solve the house. A papercraft puzzle game where the house only moves when you're not looking.">
-<meta name="theme-color" id="themeColor" content="#0e0b09">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="BlinkFold">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BlinkFold has moved</title>
+<meta name="theme-color" content="#0e0b09">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<title>BlinkFold</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=IM+Fell+English:ital@0;1&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://voodoovid.github.io/BlinkFold/">
 <style>
-:root{
-  --sat:env(safe-area-inset-top,0px); --sar:env(safe-area-inset-right,0px); --sab:env(safe-area-inset-bottom,0px); --sal:env(safe-area-inset-left,0px);
-  /* one visual world, by choice: a paper model on a desk at night */
-  --bone:#e6dcc3; --bone-dim:#b9ad8f; --rust:#a2472a; --green:#9bb34a; --ink:#1d1712; --night:#0e0b09; --lamp:#f1b765;
-  --display:"Abril Fatface","Rockwell Extra Bold",Georgia,serif;
-  --body:"IM Fell English",Georgia,"Times New Roman",serif;
-  --typed:"Special Elite","Courier New",Courier,monospace;
-  /* layout: full-bleed 3D view; controls on the edges; cards pinned bottom-left like notes taped to the desk */
-  /* roles that change with the skin */
-  --fg:#e6dcc3; --fg-dim:#b9ad8f; --tsh:0 1px 0 #000,0 0 12px #000; --chipbg:rgba(14,11,9,.55); --chipbd:rgba(230,220,195,.45); --veil:rgba(14,11,9,.72); --lid:#050403; --drop:rgba(0,0,0,.55); --edge:#8f8468;
-  color-scheme:dark;
-}
-/* daylight rooms (day and dawn): the same paper model on the same desk, with the curtains open */
-body.calm{--bone:#fdf9ee; --bone-dim:#8a7d72; --rust:#d98a6a; --green:#8fbf9f; --ink:#4a403a; --night:#f3ead8; --lamp:#f3cd77;
-  --fg:#4a403a; --fg-dim:#7a6e64; --tsh:0 1px 0 #fffaf0,0 0 12px #fffaf0; --chipbg:rgba(255,251,240,.72); --chipbd:rgba(74,64,58,.4); --veil:rgba(243,234,216,.74); --lid:#35140c; --drop:rgba(90,70,50,.34); --edge:#cdbb9c;
-  color-scheme:light}
-body.calm.veil #view{filter:blur(5px) brightness(1.03) saturate(.9)}
-body.calm #vignette{background:radial-gradient(ellipse at 50% 46%,rgba(255,250,236,0) 50%,rgba(250,236,208,.16) 80%,rgba(226,196,150,.5) 100%)}
-body[data-phase="dawn"] #vignette{background:radial-gradient(ellipse at 50% 46%,rgba(255,240,236,0) 48%,rgba(240,214,214,.2) 80%,rgba(190,150,165,.52) 100%)}
-/* grading: each phase gets its own light. Day is honey from above; night is cold and green at the edges; dawn is rosy on top and faintly sour underneath */
-#grade{position:fixed;inset:0;pointer-events:none;z-index:2;background:linear-gradient(180deg,rgba(40,70,52,.14) 0%,rgba(20,30,24,0) 40%,rgba(8,20,14,.22) 100%)}
-body[data-phase="day"] #grade{background:linear-gradient(180deg,rgba(255,206,130,.17) 0%,rgba(255,226,170,0) 46%,rgba(150,96,50,.1) 100%)}
-body[data-phase="dawn"] #grade{background:linear-gradient(180deg,rgba(255,150,150,.17) 0%,rgba(255,200,190,0) 44%,rgba(96,140,92,.15) 100%)}
-body.shut #grade{display:none}
-body.calm #grain{opacity:.1}
-body.calm #title{background:linear-gradient(180deg,rgba(255,250,236,.42) 0%,rgba(255,250,236,.06) 30%,rgba(255,250,236,0) 46%,rgba(255,249,234,.8) 66%,rgba(255,249,234,.97) 100%)}
-body.calm #dark{background:radial-gradient(ellipse at 50% 40%,#6e2f19 0%,#35140c 70%)}
-body.calm #sub{color:rgba(255,226,192,.75)}
-body.calm .paper{box-shadow:0 18px 50px rgba(90,70,50,.3),4px 5px 0 rgba(90,70,50,.25)}
-body.calm .paper .go{box-shadow:3px 4px 0 rgba(217,138,106,.9)}
-body.calm #eye{border-color:rgba(74,64,58,.5)}
-body.calm .moodb[aria-pressed="true"]{background:#e9a88c;border-color:#e9a88c}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;width:100%;position:fixed;inset:0;margin:0;background:var(--night);color:var(--fg);font-family:var(--body);overflow:hidden;overscroll-behavior:none;
-  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
-#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;transition:filter .6s}
-body.veil #view{filter:blur(5px) brightness(.5) saturate(.8)}
-#vignette{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 46%,rgba(14,11,9,0) 42%,rgba(14,11,9,.5) 78%,rgba(14,11,9,.9) 100%)}
-#grain{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:.2;mix-blend-mode:overlay;background-size:256px 256px}
-
-/* reticle: a pencil mark that brackets whatever you are looking at */
-#reticle{position:fixed;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:4;pointer-events:none;opacity:.55;transition:opacity .2s}
-#reticle::before{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:var(--fg)}
-#reticle i{position:absolute;inset:0;opacity:0;transform:scale(1.5);transition:opacity .18s,transform .18s;
-  background:
-   linear-gradient(var(--fg),var(--fg)) 0 0/9px 2px no-repeat,linear-gradient(var(--fg),var(--fg)) 0 0/2px 9px no-repeat,
-   linear-gradient(var(--fg),var(--fg)) 100% 0/9px 2px no-repeat,linear-gradient(var(--fg),var(--fg)) 100% 0/2px 9px no-repeat,
-   linear-gradient(var(--fg),var(--fg)) 0 100%/9px 2px no-repeat,linear-gradient(var(--fg),var(--fg)) 0 100%/2px 9px no-repeat,
-   linear-gradient(var(--fg),var(--fg)) 100% 100%/9px 2px no-repeat,linear-gradient(var(--fg),var(--fg)) 100% 100%/2px 9px no-repeat}
-#reticle.on{opacity:.95} #reticle.on i{opacity:1;transform:none}
-/* something you can use: a lamp-coloured ring. Dashed while it is out of reach, whole and beating once you can touch it */
-#reticle::after{content:"";position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;border:2px dashed var(--lamp);opacity:0;transform:scale(.6);transition:opacity .18s,transform .18s;box-shadow:0 0 0 1px rgba(29,23,18,.35)}
-#reticle.use{opacity:1} #reticle.use::after{opacity:.75;transform:none}
-#reticle.use.near::after{border-style:solid;border-width:3px;opacity:1;animation:beat 1.1s ease-in-out infinite}
-#reticle.use::before{background:var(--lamp);box-shadow:0 0 0 1px rgba(29,23,18,.5)}
-@keyframes beat{50%{transform:scale(1.14)}}
-body:not(.play) #reticle,body:not(.play) .hud{opacity:0;pointer-events:none}
-
-#caption{position:fixed;left:calc(16px + var(--sal));right:calc(16px + var(--sar));bottom:calc(132px + var(--sab));z-index:6;text-align:center;pointer-events:none;font-family:var(--typed);font-size:15px;letter-spacing:.02em;
-  color:var(--fg);text-shadow:var(--tsh);opacity:0;transition:opacity .35s}
-#caption.on{opacity:1}
-#hint{position:fixed;left:calc(16px + var(--sal));right:calc(16px + var(--sar));top:calc(64px + var(--sat));z-index:6;text-align:center;pointer-events:none;font-style:italic;font-size:17px;line-height:1.35;color:var(--fg);
-  text-shadow:var(--tsh);opacity:0;transition:opacity .6s;text-wrap:balance}
-#hint.on{opacity:.9}
-#said{position:fixed;left:calc(18px + var(--sal));right:calc(18px + var(--sar));top:calc(58px + var(--sat));z-index:6;text-align:center;pointer-events:none;font-style:italic;font-size:18px;line-height:1.38;color:var(--fg);text-wrap:balance;opacity:0;transition:opacity .6s;padding:10px 14px;border-radius:10px;background:var(--chipbg);border:1px solid var(--chipbd)}
-#said.on{opacity:.96}
-body.shut #said,body.veil #said{opacity:0}
-#heard p{margin:0 0 8px;font-style:italic;font-size:14px;line-height:1.35;opacity:.85}
-#heardH{margin:14px 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
-#ver{opacity:.6;font-size:13px;letter-spacing:.08em}
-
-/* eyelids */
-.lid{position:fixed;left:-25%;width:150%;height:64%;background:var(--lid);z-index:20;pointer-events:none;transition:transform .3s cubic-bezier(.2,.7,.3,1)}
-#lidT{top:0;border-radius:0 0 50% 50%/0 0 36% 36%;transform:translateY(-103%)}
-#lidB{bottom:0;border-radius:50% 50% 0 0/36% 36% 0 0;transform:translateY(103%)}
-body.shut .lid{transform:none;transition:transform .16s cubic-bezier(.5,0,.9,.5)}
-#dark{position:fixed;inset:0;background:var(--lid);z-index:21;pointer-events:none;opacity:0;transition:opacity .1s;display:flex;align-items:flex-end;justify-content:center;padding:0 24px 30vh}
-body.shut #dark{opacity:1;transition:opacity .1s .13s}
-#sub{max-width:30em;margin:0;text-align:center;font-style:italic;font-size:19px;line-height:1.4;color:rgba(230,220,195,.5);text-wrap:balance;opacity:0;transition:opacity .5s}
-#sub.on{opacity:1}
-#tip{position:fixed;left:24px;right:24px;top:calc(20vh + var(--sat));z-index:22;margin:0;text-align:center;font-family:var(--typed);font-size:16px;line-height:1.45;color:rgba(230,220,195,.72);text-wrap:balance;pointer-events:none;opacity:0;transition:opacity .3s}
-body.shut #tip.on{opacity:1}
-#turn{display:none;position:fixed;inset:0;z-index:99;background:#0e0b09;color:#e6dcc3;align-items:center;justify-content:center;text-align:center;font-family:var(--typed);font-size:18px;line-height:1.5;padding:24px}
-@media (orientation:landscape) and (max-height:540px) and (pointer:coarse){#turn{display:flex}}
-body.shut #turn{display:none}   /* never over the dark: with the eye held and the phone leaned, the screen may turn, and the lean still counts */
-body.nosub #sub{display:none}
-/* between rooms, in the dark: a little paper room folding itself up */
-#fold{position:fixed;left:50%;top:calc(24vh + var(--sat));width:84px;height:84px;margin-left:-42px;z-index:22;pointer-events:none;opacity:0;transition:opacity .4s;perspective:260px}
-body.shut.folding #fold{opacity:.5;transition:opacity .6s .5s}
-#fold b{position:absolute;display:block;border:1.5px solid rgba(230,220,195,.8);background:rgba(230,220,195,.1)}
-#fold .fl{left:12px;top:50px;width:60px;height:26px;transform:rotateX(64deg);transform-origin:50% 0}
-#fold .bk{left:12px;top:14px;width:60px;height:36px;transform-origin:50% 100%;animation:foldB 2.6s ease-in-out infinite}
-#fold .lf{left:12px;top:14px;width:22px;height:36px;transform-origin:0 50%;animation:foldL 2.6s ease-in-out infinite}
-#fold .rt{left:50px;top:14px;width:22px;height:36px;transform-origin:100% 50%;animation:foldR 2.6s ease-in-out infinite}
-@keyframes foldB{0%,12%{transform:rotateX(-84deg)}45%,70%{transform:rotateX(0)}100%{transform:rotateX(-84deg)}}
-@keyframes foldL{0%,22%{transform:rotateY(0);opacity:0}55%,70%{transform:rotateY(62deg);opacity:1}100%{transform:rotateY(0);opacity:0}}
-@keyframes foldR{0%,22%{transform:rotateY(0);opacity:0}55%,70%{transform:rotateY(-62deg);opacity:1}100%{transform:rotateY(0);opacity:0}}
-
-/* HUD */
-.hud{position:fixed;z-index:25;transition:opacity .4s}
-#eye{left:50%;bottom:calc(26px + var(--sab));width:92px;height:92px;margin-left:-46px;border-radius:50%;border:2px solid var(--chipbd);background:var(--chipbg);color:var(--fg);
-  display:grid;place-items:center;cursor:pointer;padding:0;touch-action:none}
-#eye svg{width:54px;height:54px;pointer-events:none}
-#eye .open{transition:opacity .12s} #eye .closed{opacity:0;transition:opacity .12s}
-body.shut #eye{border-color:rgba(230,220,195,.12);background:transparent}
-body.shut #eye .open{opacity:0} body.shut #eye .closed{opacity:.28}
-.chip{top:calc(14px + var(--sat));height:44px;min-width:44px;padding:0 12px;border-radius:4px;border:1.5px solid var(--chipbd);background:var(--chipbg);color:var(--fg);
-  font-family:var(--typed);font-size:13px;letter-spacing:.08em;cursor:pointer;display:flex;align-items:center;gap:8px}
-#btnMenu{left:calc(14px + var(--sal))} #btnLedger{right:calc(14px + var(--sar))}
-#btnLedger.new{border-color:var(--green);box-shadow:0 0 0 3px rgba(155,179,74,.25);animation:pulse 1.6s ease-in-out 4}
-@keyframes pulse{50%{box-shadow:0 0 0 9px rgba(155,179,74,0)}}
-#inv{right:calc(14px + var(--sar));top:calc(68px + var(--sat));width:44px;height:44px;display:none;place-items:center;border-radius:4px;border:1.5px dashed var(--chipbd);background:var(--chipbg)}
-#inv.on{display:grid}
-body.shut .chip,body.shut #inv{opacity:0;pointer-events:none}
-button:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
-
-/* cards and overlays */
-.overlay{position:fixed;inset:0;z-index:30;display:none;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
-.overlay.on{display:flex}
-/* the title: the name cut out of card and pinned across the top of the house; the way in at the bottom, under the thumb */
-body.veil:has(#title.on) #view{filter:none}
-#title{flex-direction:column;align-items:stretch;justify-content:space-between;padding:calc(34px + var(--sat)) calc(22px + var(--sar)) calc(30px + var(--sab)) calc(22px + var(--sal));
-  background:linear-gradient(180deg,rgba(14,11,9,.5) 0%,rgba(14,11,9,.08) 30%,rgba(14,11,9,0) 46%,rgba(14,11,9,.74) 68%,rgba(14,11,9,.95) 100%)}
-#title .block{max-width:640px}
-h1{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(50px,21.5vw,128px);line-height:1;perspective:700px}
-h1 .w{display:flex;flex-wrap:nowrap;gap:.05em;margin:0 0 .13em}
-h1 .w2{margin-left:.62em}
-h1 span{display:inline-block;padding:.03em .13em .1em;background:var(--bone);color:var(--ink);border-radius:2px;
-  box-shadow:1px 1px 0 var(--edge),2px 3px 0 var(--edge),3px 4px 0 var(--edge),7px 11px 14px var(--drop);
-  background-image:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,0) 45%,rgba(60,40,20,.12));
-  transform-origin:50% 0;animation:pin .7s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(var(--i)*70ms + 250ms)}
-h1 .w1 span:nth-child(1){--r:-4deg;--y:0px} h1 .w1 span:nth-child(2){--r:3deg;--y:7px} h1 .w1 span:nth-child(3){--r:-2deg;--y:-2px} h1 .w1 span:nth-child(4){--r:4deg;--y:5px} h1 .w1 span:nth-child(5){--r:-3deg;--y:-3px}
-h1 .w2 span:nth-child(1){--r:2.5deg;--y:0px;background-color:var(--rust);color:var(--bone)} h1 .w2 span:nth-child(2){--r:-3deg;--y:6px} h1 .w2 span:nth-child(3){--r:3deg;--y:-2px} h1 .w2 span:nth-child(4){--r:-2deg;--y:4px}
-@keyframes pin{0%{opacity:0;transform:translateY(calc(var(--y) - 26px)) rotate(var(--r)) rotateX(-80deg)}100%{opacity:1;transform:translateY(var(--y)) rotate(var(--r)) rotateX(0)}}
-/* the mark of the house: one shut eye, the same that is stamped on the wallpaper. Now and then it opens. */
-.motif{display:block;width:74px;height:40px;margin:0 0 10px -4px;color:var(--rust);overflow:visible}
-.motif .lash{transition:opacity .2s} .motif .ball{transform-origin:37px 20px;animation:peek 9s ease-in-out infinite}
-@keyframes peek{0%,86%,100%{transform:scaleY(0);opacity:0}89%,96%{transform:scaleY(1);opacity:1}}
-.tag{font-size:21px;font-style:italic;line-height:1.35;margin:0 0 20px;max-width:22em;text-wrap:balance}
-.go{font-family:var(--typed);font-size:17px;letter-spacing:.06em;color:var(--ink);background:var(--lamp);border:0;border-radius:3px;padding:15px 22px 12px;cursor:pointer;box-shadow:3px 4px 0 var(--drop)}
-.go:active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--drop)}
-/* mood: two paper tabs, the chosen one lifted off the desk */
-.mood{display:flex;gap:10px;margin:0 0 18px}
-.moodb{font-family:var(--typed);font-size:15px;letter-spacing:.06em;line-height:1.25;text-align:left;min-height:48px;padding:9px 16px 6px;border:1.5px solid var(--chipbd);border-radius:3px;background:var(--chipbg);color:var(--fg);cursor:pointer}
-.moodb small{display:block;font-size:11px;letter-spacing:.08em;opacity:.75}
-.moodb[aria-pressed="true"]{background:var(--bone);color:var(--ink);border-color:var(--bone);box-shadow:2px 3px 0 var(--drop);transform:rotate(-1deg)}
-.fine{font-family:var(--typed);font-size:12.5px;line-height:1.6;color:var(--fg-dim);margin:18px 0 0;max-width:34em}
-.fine b{color:var(--fg);font-weight:400}
-
-.paper{margin:auto;width:min(430px,calc(100% - 32px));background:var(--bone);color:var(--ink);padding:26px 24px 24px;font-family:var(--typed);font-size:15px;line-height:1.55;
-  box-shadow:0 18px 50px rgba(0,0,0,.7),4px 5px 0 rgba(0,0,0,.5);transform:rotate(-.8deg);position:relative}
-.paper::before{content:"";position:absolute;left:50%;top:-11px;width:86px;height:24px;margin-left:-43px;background:rgba(222,200,130,.7);transform:rotate(2deg)}
-.paper h2{font-family:var(--display);font-weight:400;font-size:27px;line-height:1.05;margin:0 0 4px;text-wrap:balance}
-.paper .sub{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--rust);margin:0 0 14px;border-bottom:1.5px solid var(--ink);padding-bottom:10px}
-.paper ol{margin:0 0 16px;padding-left:22px} .paper li{margin:0 0 7px} .paper p{margin:0 0 14px}
-.paper .go{background:var(--ink);color:var(--bone);box-shadow:3px 4px 0 rgba(162,71,42,.9)}
-.paper .law{font-family:var(--body);font-style:italic;font-size:19px;line-height:1.3}
-#card,#ledger,#menu,#rooms,#end,#note{background:var(--veil);padding:24px 0}
-/* the card: written stretched, so it only reads when you sight along the screen, edge-on */
-#noteStage{height:min(40vh,300px);margin:0 0 12px;border:1.5px dashed rgba(29,23,18,.35);display:grid;place-items:center;overflow:hidden;perspective:520px}
-#noteTurn{transform-origin:50% 50%;will-change:transform}
-#noteInk{font-family:var(--display);font-size:15px;letter-spacing:.02em;white-space:nowrap;padding:0 6px;transform:scaleY(13);opacity:0;transition:opacity .25s;
-  background:repeating-linear-gradient(90deg,rgba(29,23,18,.3) 0 1.5px,transparent 1.5px 7px)}
-#noteHelp{font-size:14px;line-height:1.45}
-#noteTilt{width:100%;margin:0 0 16px;accent-color:var(--rust);display:none;touch-action:pan-x}
-.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 16px}
-.slots div{aspect-ratio:1.5;border:1.5px dashed rgba(29,23,18,.45);display:grid;place-items:center}
-.slots canvas{width:100%;height:100%}
-.slots .rule{border-style:solid;padding:4px;text-align:center;align-content:center;gap:2px}.slots .rule b{font-size:13px;letter-spacing:.06em}.slots .rule small{font-size:9.5px;line-height:1.2;opacity:.8}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px dashed rgba(29,23,18,.35);padding:9px 0}
-.row button{font-family:var(--typed);font-size:14px;background:transparent;color:var(--ink);border:1.5px solid var(--ink);border-radius:3px;padding:7px 12px 5px;cursor:pointer;min-width:92px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px;text-align:center}
-.stats b{display:block;font-family:var(--display);font-weight:400;font-size:30px;font-variant-numeric:tabular-nums}
-.stats span{font-size:11px;letter-spacing:.1em;text-transform:uppercase}
-/* iPhone first: one thumb. Everything you press sits in the bottom third; words sit above it; nothing hides under the notch or the home bar. */
-@media (max-width:600px),(max-height:480px){
-  .chip{top:auto;bottom:calc(46px + var(--sab));height:52px;min-width:52px;font-size:13px}
-  #btnMenu{left:calc(16px + var(--sal));justify-content:center} #btnLedger{right:calc(16px + var(--sar))}
-  #inv{top:auto;bottom:calc(108px + var(--sab));right:calc(16px + var(--sar));width:52px;height:52px}
-  #eye{bottom:calc(30px + var(--sab));width:96px;height:96px;margin-left:-48px}
-  #hint{top:calc(18px + var(--sat));font-size:18px}
-  #caption{bottom:calc(174px + var(--sab));font-size:16px;line-height:1.35;left:calc(20px + var(--sal));right:calc(20px + var(--sar));text-wrap:balance}
-  #dark{padding-bottom:36vh} #sub{font-size:20px}
-  .fine{font-size:13.5px}
-  .paper{font-size:16px;padding:24px 20px 22px}
-  .row{padding:7px 0} .row button{min-height:40px;font-size:15px}
-  .moodb{min-height:52px}
-}
-/* a phone held sideways: still playable, just tighter */
-@media (max-height:480px){
-  #noteStage{height:150px}
-  h1{font-size:clamp(26px,12vh,48px)} h1 .w{display:inline-flex;margin-right:.3em} h1 .w2{margin-left:0} .motif{display:none} .tag{font-size:18px;margin-bottom:12px} .mood{margin-bottom:12px;display:inline-flex;vertical-align:middle;margin-right:12px} .fine{margin-top:10px}
-  #title{padding-top:calc(14px + var(--sat));padding-bottom:calc(16px + var(--sab))}
-  #caption{bottom:calc(20px + var(--sab));left:calc(84px + var(--sal));right:auto;max-width:calc(50% - 150px);text-align:left}
-  #eye{width:84px;height:84px;margin-left:-42px;bottom:calc(14px + var(--sab))} .chip,#inv{bottom:calc(20px + var(--sab))} #inv{right:calc(120px + var(--sar))}
-  #dark{padding-bottom:30vh}
-  #card,#ledger,#menu,#rooms,#end,#note{padding:14px 0}
-}
-@media (prefers-reduced-motion:reduce){.lid{transition-duration:.01s!important}#btnLedger.new,#fold b,#reticle.use.near::after,h1 span,.motif{animation:none!important}}
-@media (min-width:800px){#title{padding:calc(48px + var(--sat)) calc(56px + var(--sar)) calc(56px + var(--sab)) calc(56px + var(--sal))}#caption{bottom:calc(140px + var(--sab));font-size:16px}#hint{font-size:19px}}
+  html, body { height: 100%; margin: 0; background: #0e0b09; color: #e9dcc3; font: 17px/1.5 Georgia, serif; }
+  main { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; }
+  h1 { font-size: 28px; margin: 0 0 8px; letter-spacing: .04em; }
+  p { max-width: 22em; margin: 8px 0; opacity: .85; }
+  a.go { display: inline-block; margin-top: 18px; padding: 12px 26px; border: 1px solid #e9dcc3; border-radius: 4px; color: #e9dcc3; text-decoration: none; }
+  small { opacity: .6; }
 </style>
 </head>
-<body class="veil">
-<canvas id="view" aria-label="The house"></canvas>
-<div id="grade"></div><div id="vignette"></div><div id="grain"></div>
-<div id="reticle"><i></i></div>
-<div id="hint" role="status"></div>
-<div id="caption" role="status"></div>
-<div id="said" role="status"></div>
-<div id="lidT" class="lid"></div><div id="lidB" class="lid"></div>
-<div id="dark"><p id="sub"></p></div>
-<div id="fold" aria-hidden="true"><b class="fl"></b><b class="bk"></b><b class="lf"></b><b class="rt"></b></div>
-
-<button id="btnMenu" class="hud chip" aria-label="Menu">II</button>
-<button id="btnLedger" class="hud chip" aria-label="The Ledger">LEDGER</button>
-<div id="inv" class="hud" aria-label="Key in hand"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#c39a45" stroke-width="2.4"><circle cx="8" cy="8" r="5"/><path d="M11.5 11.5 23 23M18 18l3-3M21 21l2.5-2.5"/></svg></div>
-<button id="eye" class="hud" aria-label="Hold to shut your eyes">
-  <svg viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-    <g class="open"><path d="M5 27c7-10 15-14 22-14s15 4 22 14c-7 10-15 14-22 14S12 37 5 27Z"/><circle cx="27" cy="27" r="6.5"/></g>
-    <g class="closed"><path d="M5 25c7 9 15 12 22 12s15-3 22-12M12 33l-3 5M22 37l-1 6M32 37l1 6M42 33l3 5"/></g>
-  </svg>
-</button>
-
-<section id="title" class="overlay on">
-  <h1 aria-label="BlinkFold"><div class="w w1" aria-hidden="true"><span style="--i:0">B</span><span style="--i:1">l</span><span style="--i:2">i</span><span style="--i:3">n</span><span style="--i:4">k</span></div><div class="w w2" aria-hidden="true"><span style="--i:5">F</span><span style="--i:6">o</span><span style="--i:7">l</span><span style="--i:8">d</span></div></h1>
-  <div class="block">
-    <svg class="motif" viewBox="0 0 74 40" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 16 Q37 40 68 16"/><path class="lash" d="M18 27l-5 8M37 31v9M56 27l5 8"/><g class="ball"><path d="M6 16 Q37 -8 68 16" /><circle cx="37" cy="17" r="6" fill="currentColor" stroke="none"/></g></svg>
-    <p class="tag" id="tag">The house moves when you&rsquo;re not looking. So no peeking. Solve the house.</p>
-    <div class="mood">
-      <button id="gentleT" class="moodb" aria-pressed="false">Gentle<small id="gentleTS">off: a few real frights</small></button>
-    </div>
-    <button id="begin" class="go">Begin the day shift</button>
-    <p class="fine"><b>Headphones on, sound up.</b> On iPhone, flip the silent switch off and hold the phone upright. Fifty-four rooms so far, seven house rules, and paper moths behind the spare doors. Over an hour. <span id="ver"></span></p>
-  </div>
-</section>
-
-<section id="card" class="overlay">
-  <div class="paper">
-    <h2>Wrenfold Boarding House</h2>
-    <p class="sub" id="cardSub">Caretaker's terms</p>
-    <ol>
-      <li id="term1">Walk every floor once before dark.</li>
-      <li id="term2">The house has had no guests for forty years. Send the bills anyway.</li>
-    </ol>
-    <p class="law" id="law">While your eyes are open, nothing moves. While they are shut, the house does.</p>
-    <p id="how"></p>
-    <button id="clockin" class="go">Clock in</button>
-  </div>
-</section>
-
-<section id="ledger" class="overlay">
-  <div class="paper">
-    <h2>The Ledger</h2>
-    <p class="sub">Rules of the house, as proven</p>
-    <div class="slots" id="slots"></div>
-    <p id="moths" class="sub" style="margin:0 0 12px"></p>
-    <p id="heardH">What the House said</p>
-    <div id="heard"></div>
-    <button class="go" data-close="ledger">Close</button>
-  </div>
-</section>
-
-<p id="tip"></p>
-<div id="turn"><div><b>Turn the phone upright.</b><br>BlinkFold is played in portrait. Nothing moves until you do.<br><small style="opacity:.7">To stop the screen turning at all, switch on Portrait Orientation Lock in Control Centre.</small></div></div>
-
-<section id="rooms" class="overlay">
-  <div class="paper">
-    <h2>Rooms</h2>
-    <p class="sub">Step straight into any room</p>
-    <div id="roomList" style="max-height:56vh;overflow-y:auto;margin:0 0 16px"></div>
-    <button class="go" data-close="rooms">Back to the house</button>
-  </div>
-</section>
-
-<section id="menu" class="overlay">
-  <div class="paper">
-    <h2>Paused</h2>
-    <p class="sub" id="menuSub">Nothing moves while you read this</p>
-    <p id="aim" style="margin:0 0 10px;font-size:14px;line-height:1.45"></p>
-    <div class="row"><span>Gentle <small style="opacity:.7">(softens the frights)</small></span><button id="optGentle">Off</button></div>
-    <div class="row"><span>Sound</span><button id="optSound">On</button></div>
-    <div class="row"><span>Words in the dark</span><button id="optSub">On</button></div>
-    <div class="row"><span>Invert looking left and right <small style="opacity:.7">(steering too)</small></span><button id="optInvX">Off</button></div>
-    <div class="row"><span>Invert looking up and down</span><button id="optInvY">Off</button></div>
-    <div class="row" style="display:none"><span>House voice <small style="opacity:.7">(Natural is louder; Phone is the old one)</small></span><button id="optRec">Natural</button></div>
-    <div class="row"><span>The phone's own voice</span><button id="optVoice">Default</button></div>
-    <div class="row"><span>Motion sensing <small style="opacity:.7">(lean and face-down)</small></span><button id="optTilt">Turn on</button></div>
-    <div class="row"><span>This room</span><button id="optRoom">Start over</button></div>
-    <div class="row"><span>Go to a room <small style="opacity:.7">(all open while the House is being built)</small></span><button id="optRooms">Choose</button></div>
-    <div class="row"><span>The whole shift</span><button id="optNight">Start over</button></div>
-    <div class="row" id="rowUpdate" style="display:none"><span>New version ready <small style="opacity:.7">(restarts this room)</small></span><button id="optUpdate">Update</button></div>
-    <p id="build" style="margin:10px 0 16px;font-size:12px;opacity:.55;text-align:right"></p>
-    <p id="viewdiag" style="margin:-10px 0 14px;font-size:10.5px;opacity:.5;text-align:right"></p>
-    <button class="go" data-close="menu">Back to the house</button>
-  </div>
-</section>
-
-<section id="note" class="overlay">
-  <div class="paper">
-    <h2>A card</h2>
-    <p class="sub">Left on the mantel</p>
-    <div id="noteStage"><div id="noteTurn"><div id="noteInk">IT SLEEPS AT FOUR</div></div></div>
-    <p id="noteHelp"></p>
-    <input id="noteTilt" type="range" min="0" max="86" value="0" aria-label="Tilt the card">
-    <button class="go" data-close="note">Put it back</button>
-  </div>
-</section>
-
-<section id="end" class="overlay">
-  <div class="paper">
-    <h2>Signed, and filed.</h2>
-    <p class="sub">End of the house so far &middot; <span id="endVer"></span></p>
-    <div class="stats"><div><b id="stBlinks">0</b><span>Blinks</span></div><div><b id="stTime">0:00</b><span>On shift</span></div><div><b id="stCaught">0</b><span id="stCaughtL">Too close</span></div></div>
-    <p>Fifty-four rooms, for now. The House is still building, and it has kept a note of the bargain you struck.</p>
-    <button id="again" class="go">Walk it again</button>
-  </div>
-</section>
-
-<script src="update.js"></script>
-<script src="three.min.js"></script>
-<script src="art.js"></script>
-<script src="sound.js"></script>
-<script src="game.js"></script>
+<body>
+<main>
+  <h1>BlinkFold</h1>
+  <p>The house has moved. Your progress came with it.</p>
+  <a class="go" id="go" href="https://voodoovid.github.io/BlinkFold/">Open BlinkFold</a>
+  <p><small>Playing from a Home Screen icon? Open the new address in Safari and add it to your Home Screen again, then delete this old icon.</small></p>
+</main>
 <script>
-/* iPhone, as a Home Screen app: iOS can leave the page drawn about a status bar's height above where touches land (an empty strip shows along the bottom),
-   so a press reaches whatever is drawn above the finger. Three guards:
-   1. menus no longer hand their scrolling on to the page, and the page is nudged back into place on load and on return to the app;
-   2. if the screen still measures short and touches report the same shift, every press is passed on to what is actually drawn under the finger;
-   3. the pause menu shows the measurements, so a report can say what the phone sees. */
+/* The game lives at /BlinkFold/ now (same site, so saved progress in this browser is shared).
+   Old copies still running here see version.json change, reload, land on this page and are sent across. */
 (function () {
-  var V = window.BFView = { d: 0, last: null }, S = [], map = {};
-  var app = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
-  function scr() { var s = window.screen || {}; return window.innerHeight >= window.innerWidth ? Math.max(s.height || 0, s.width || 0) : Math.min(s.height || 0, s.width || 0); }
-  function fix() { try { if (window.scrollX || window.scrollY) window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (e) { } }
-  function kick() {
-    fix();
-    try {
-      var h = document.documentElement, b = document.body, hs = h.getAttribute('style') || '', bs = b.getAttribute('style') || '';
-      h.style.position = 'static'; h.style.overflow = 'auto'; h.style.height = 'auto'; b.style.position = 'static'; b.style.height = 'calc(100vh + 4px)'; b.style.overflow = 'visible';
-      window.scrollTo(0, 2); window.scrollTo(0, 0);
-      h.setAttribute('style', hs); b.setAttribute('style', bs); fix();
-    } catch (e) { }
-  }
-  function diag() {
-    var e = document.getElementById('viewdiag'); if (!e) return; var vv = window.visualViewport;
-    e.textContent = 'screen ' + scr() + ' · view ' + window.innerHeight + (vv ? ' · vv ' + Math.round(vv.height) + '+' + Math.round(vv.offsetTop) + '/' + Math.round(vv.pageTop) : '') + ' · scroll ' + Math.round(window.scrollY || 0) + ' · touch ' + (V.last == null ? '?' : V.last) + ' · fix ' + V.d + (app ? ' · app' : ' · browser');
-  }
-  function measure(e) {
-    fix(); var t = e.touches && e.touches[0]; if (!t) return;
-    var v = Math.round(t.screenY - t.clientY); V.last = v; S.push(v); if (S.length > 3) S.shift();
-    var gap = scr() - window.innerHeight, ok = app && window.innerHeight >= window.innerWidth && gap >= 20 && gap <= 140 && S.length >= 2 && S.every(function (x) { return Math.abs(x - gap) <= 12; });
-    if (ok) V.d = gap; else if (Math.abs(v) < 8 || gap < 20) V.d = 0;
-    diag();
-  }
-  function at(e) { return document.elementFromPoint(e.clientX, e.clientY + V.d); }
-  function ptr(e) {
-    if (!V.d || !e.isTrusted) return;
-    var k = e.pointerId, to = e.type === 'pointerdown' ? (map[k] = at(e)) : map[k]; if (e.type === 'pointerup' || e.type === 'pointercancel') delete map[k];
-    e.stopImmediatePropagation(); if (!to) return;
-    try { to.dispatchEvent(new PointerEvent(e.type, { bubbles: true, cancelable: true, composed: true, pointerId: k, pointerType: e.pointerType, isPrimary: e.isPrimary, button: e.button, buttons: e.buttons, clientX: e.clientX, clientY: e.clientY + V.d, screenX: e.screenX, screenY: e.screenY })); } catch (err) { }
-  }
-  function click(e) { if (!V.d || !e.isTrusted) return; var to = at(e); e.stopImmediatePropagation(); e.preventDefault(); if (to && to.click) to.click(); }
-  ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, ptr, true); });
-  document.addEventListener('click', click, true);
-  document.addEventListener('touchstart', measure, { passive: true, capture: true });
-  window.addEventListener('scroll', fix, { passive: true });
-  window.addEventListener('load', function () { kick(); setTimeout(kick, 600); diag(); });
-  window.addEventListener('pageshow', kick); window.addEventListener('resize', diag);
-  window.addEventListener('orientationchange', function () { setTimeout(kick, 300); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) kick(); });
-  V.kick = kick; V.diag = diag;
+  var NEW = '/BlinkFold/';
+  var go = function () { try { location.replace(NEW + location.search + location.hash); } catch (e) { location.href = NEW; } };
+  // Let go of any offline worker that was looking after this old address (leave every other game's alone).
+  var done = false, leave = function () { if (!done) { done = true; go(); } };
+  try {
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+      navigator.serviceWorker.getRegistrations().then(function (rs) {
+        return Promise.all(rs.filter(function (r) { return /\/ShutEye\/$/i.test(new URL(r.scope).pathname); }).map(function (r) { return r.unregister(); }));
+      }).then(leave, leave);
+      setTimeout(leave, 1500);
+    } else leave();
+  } catch (e) { leave(); }
 })();
 </script>
 </body>
